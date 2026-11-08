@@ -3,6 +3,7 @@
 #include "Core/Log.h"
 #include "Math/Vec.h"
 #include "Math/Mat.h"
+#include "Utility/Json.h"
 
 #include <string>
 
@@ -41,4 +42,6 @@ namespace SnackerEngine
 		~Shader();
 	};
 	//------------------------------------------------------------------------------------------------------
+	bool isOfType(const nlohmann::json& json, JsonTag<Shader> tag);
+	Shader parseJson(const nlohmann::json& json, JsonTag<Shader> tag);
 }

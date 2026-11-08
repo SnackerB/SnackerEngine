@@ -3,11 +3,13 @@
 //  taken from https://renenyffenegger.ch/notes/development/Base64/Encoding-and-decoding-base-64-with-cpp/
 //
 // Modified for SnackerEngine:
-//	- Moved function into SnackerEngine namespace
+//	- Moved functions into SnackerEngine namespace
 //	- added base64_decode_to_byte_vector()
 //	- decode() templated over the output container
-//	- changed include gurd to "# pragma once"
+//	- changed include guard to "# pragma once"
 //
+
+#pragma once
 
 #include <string>
 #include <string_view>

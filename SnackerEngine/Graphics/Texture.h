@@ -99,4 +99,6 @@ namespace SnackerEngine
 		bool saveInFile(const std::string& path, const bool& relativeToResourcePath = true);
 	};
 	//------------------------------------------------------------------------------------------------------
+	bool isOfType(const nlohmann::json& json, JsonTag<Texture> tag);
+	Texture parseJson(const nlohmann::json& json, JsonTag<Texture> tag);
 }

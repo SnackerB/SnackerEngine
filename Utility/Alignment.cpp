@@ -1,11 +1,8 @@
-#include "Alignment.h"
-#include "Json.h"
-
-#include "External/nlohmann_json/json.hpp"
+#include "Utility/Alignment.h"
 
 namespace SnackerEngine
 {
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<AlignmentHorizontal> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<AlignmentHorizontal>)
 	{
 		if (!json.is_string()) return false;
 		if (json == "LEFT" ||
@@ -14,7 +11,7 @@ namespace SnackerEngine
 		return false;
 	}
 
-	template<> AlignmentHorizontal parseJson(const nlohmann::json& json, JsonTag<AlignmentHorizontal> tag)
+	AlignmentHorizontal parseJson(const nlohmann::json& json, JsonTag<AlignmentHorizontal>)
 	{
 		if (json == "LEFT") return AlignmentHorizontal::LEFT;
 		if (json == "CENTER") return AlignmentHorizontal::CENTER;
@@ -22,16 +19,17 @@ namespace SnackerEngine
 		return AlignmentHorizontal::CENTER;
 	}
 
-	template<> nlohmann::json toJson(const AlignmentHorizontal& value)
+	nlohmann::json toJson(const AlignmentHorizontal& value)
 	{
 		switch (value) {
 			case AlignmentHorizontal::LEFT: return nlohmann::json("LEFT");
 			case AlignmentHorizontal::CENTER: return nlohmann::json("CENTER");
 			case AlignmentHorizontal::RIGHT: return nlohmann::json("RIGHT");
 		}
+		return nlohmann::json{};
 	}
 
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<AlignmentVertical> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<AlignmentVertical>)
 	{
 		if (!json.is_string()) return false;
 		if (json == "TOP" ||
@@ -40,16 +38,15 @@ namespace SnackerEngine
 		return false;
 	}
 
-	template<> AlignmentVertical parseJson(const nlohmann::json& json, JsonTag<AlignmentVertical> tag)
+	AlignmentVertical parseJson(const nlohmann::json& json, JsonTag<AlignmentVertical>)
 	{
 		if (json == "TOP") return AlignmentVertical::TOP;
 		if (json == "CENTER") return AlignmentVertical::CENTER;
 		if (json == "BOTTOM") return AlignmentVertical::BOTTOM;
 		return AlignmentVertical::CENTER;
-		return nlohmann::json();
 	}
 
-	template<> nlohmann::json toJson(const AlignmentVertical& value)
+	nlohmann::json toJson(const AlignmentVertical& value)
 	{
 		switch (value) {
 		case AlignmentVertical::TOP: return nlohmann::json("TOP");

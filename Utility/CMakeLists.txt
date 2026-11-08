@@ -1,6 +1,9 @@
-cmake_minimum_required(VERSION 3.15)
-set (CMAKE_CXX_STANDARD 23)
+cmake_minimum_required(VERSION 3.20)
 project(Utility)
+
+set (CMAKE_CXX_STANDARD 23)
+set (CMAKE_CXX_STANDARD_REQUIRED ON)
+set (CMAKE_CXX_EXTENSIONS OFF)
 
 ADD_LIBRARY( Utility STATIC
     Alignment.cpp
@@ -8,12 +11,12 @@ ADD_LIBRARY( Utility STATIC
     AnimationFunctions.cpp
     base64.cpp
     Buffer.cpp
-    Conversions.cpp
     Formatting.cpp
+    Interpolation.cpp
     Json.cpp
+    JsonPreprocessing.cpp
     Random.cpp
     Timer.cpp
-    Handles/EventHandle.cpp
-    Handles/VectorEventHandle.cpp)
+    Handles/EventHandle.cpp)
 
 target_include_directories(Utility PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)

@@ -55,5 +55,7 @@ namespace SnackerEngine
 		/// Destructor
 		~Font();
 	};
-	//------------------------------------------------------------------------------------------------------
+	
+	bool isOfType(const nlohmann::json& json, JsonTag<Font> tag);
+	Font parseJson(const nlohmann::json& json, JsonTag<Font> tag);
 }

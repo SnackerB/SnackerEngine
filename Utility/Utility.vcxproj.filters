@@ -42,13 +42,10 @@
     <ClCompile Include="Animatable.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Handles\VectorEventHandle.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="base64.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Conversions.cpp">
+    <ClCompile Include="Interpolation.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="JsonPreprocessing.cpp">
@@ -77,7 +74,7 @@
     <ClInclude Include="Timer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Assert\Assert.h">
+    <ClInclude Include="Assertions.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Keys.h">
@@ -92,19 +89,16 @@
     <ClInclude Include="Handles\VariableHandle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Handles\VectorEventHandle.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Handles\VectorVariableHandle.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="base64.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Conversions.h">
+    <ClInclude Include="Interpolation.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="JsonPreprocessing.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SmartPointerUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

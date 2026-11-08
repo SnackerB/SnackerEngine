@@ -1,10 +1,11 @@
 #pragma once
 
+#include "Utility/Formatting.h"
+#include "Utility/Json.h"
+
 #include <math.h>
 #include <ostream>
 #include <sstream>
-
-#include "Utility/Formatting.h"
 
 namespace SnackerEngine
 {
@@ -291,4 +292,44 @@ namespace SnackerEngine
 		return result.str();
 	}
 	//------------------------------------------------------------------------------------------------------
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec2i> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec3i> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec4i> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec2f> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec3f> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec4f> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec2d> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec3d> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Vec4d> tag);
+
+	Vec2i parseJson(const nlohmann::json& json, JsonTag<Vec2i> tag);
+	Vec3i parseJson(const nlohmann::json& json, JsonTag<Vec3i> tag);
+	Vec4i parseJson(const nlohmann::json& json, JsonTag<Vec4i> tag);
+	Vec2f parseJson(const nlohmann::json& json, JsonTag<Vec2f> tag);
+	Vec3f parseJson(const nlohmann::json& json, JsonTag<Vec3f> tag);
+	Vec4f parseJson(const nlohmann::json& json, JsonTag<Vec4f> tag);
+	Vec2d parseJson(const nlohmann::json& json, JsonTag<Vec2d> tag);
+	Vec3d parseJson(const nlohmann::json& json, JsonTag<Vec3d> tag);
+	Vec4d parseJson(const nlohmann::json& json, JsonTag<Vec4d> tag);
+
+	nlohmann::json toJson(const Vec2i& value);
+	nlohmann::json toJson(const Vec3i& value);
+	nlohmann::json toJson(const Vec4i& value);
+	nlohmann::json toJson(const Vec2f& value);
+	nlohmann::json toJson(const Vec3f& value);
+	nlohmann::json toJson(const Vec4f& value);
+	nlohmann::json toJson(const Vec2d& value);
+	nlohmann::json toJson(const Vec3d& value);
+	nlohmann::json toJson(const Vec4d& value);
+
+	/// Specializations of interpolate (defined in Vec.cpp)
+	template<> Vec2i interpolate(const Vec2i& a, const Vec2i& b, double percentage);
+	template<> Vec3i interpolate(const Vec3i& a, const Vec3i& b, double percentage);
+	template<> Vec4i interpolate(const Vec4i& a, const Vec4i& b, double percentage);
+	template<> Vec2f interpolate(const Vec2f& a, const Vec2f& b, double percentage);
+	template<> Vec3f interpolate(const Vec3f& a, const Vec3f& b, double percentage);
+	template<> Vec4f interpolate(const Vec4f& a, const Vec4f& b, double percentage);
+	template<> Vec2d interpolate(const Vec2d& a, const Vec2d& b, double percentage);
+	template<> Vec3d interpolate(const Vec3d& a, const Vec3d& b, double percentage);
+	template<> Vec4d interpolate(const Vec4d& a, const Vec4d& b, double percentage);
 }

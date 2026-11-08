@@ -1,7 +1,8 @@
 #pragma once
 
-#include <ostream>
+#include "Utility/Interpolation.h"
 
+#include <ostream>
 namespace SnackerEngine
 {
 	//------------------------------------------------------------------------------------------------------
@@ -82,4 +83,11 @@ namespace SnackerEngine
 	{
 		return Color4<T>(color.r * scalar, color.g * scalar, color.b * scalar, color.alpha);
 	}
+
+	bool isOfType(const nlohmann::json& json, JsonTag<Color3f> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Color4f> tag);
+	Color3f parseJson(const nlohmann::json& json, JsonTag<Color3f> tag);
+	Color4f parseJson(const nlohmann::json& json, JsonTag<Color4f> tag);
+	/// Specializations of interpolate (defined in Color.cpp)
+	template<> Color3f interpolate(const Color3f& a, const Color3f& b, double percentage);
 }

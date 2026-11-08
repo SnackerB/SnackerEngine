@@ -1,7 +1,7 @@
-#include "Random.h"
+#include "Utility/Random.h"
+#include "Utility/Assertions.h"
+
 #include <random>
-#include <ctime>
-#include <cstdint>
 
 namespace SnackerEngine
 {
@@ -29,6 +29,7 @@ namespace SnackerEngine
 
 	int randomInteger(int min, int max)
 	{
+		ASSERT(min <= max);
 		return std::uniform_int_distribution<>(min, max)(engine());
 	}
 

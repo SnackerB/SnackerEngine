@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Utility/Json.h"
 #include <functional>
 
 namespace SnackerEngine
@@ -19,5 +20,9 @@ namespace SnackerEngine
 		double easeOutBounce(double x);
 
 	}
+
+	/// Overloads for JSON parsing
+	bool isOfType(const nlohmann::json& json, JsonTag<AnimationFunction::AnimationFunction>);
+	AnimationFunction::AnimationFunction parseJson(const nlohmann::json& json, JsonTag<AnimationFunction::AnimationFunction>);
 
 }

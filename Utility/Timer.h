@@ -15,7 +15,7 @@ namespace SnackerEngine
 		/// Constructor using time step between updates. timeStep == 0.0 means the update function
 		/// should be called as often as possible.
 		explicit Timer(double timeStep = 0.0);
-		/// Constructor implicitly computing the timeStep = 1.0 / framesPerSecond
+		/// Factory function implicitly computing the timeStep = 1.0 / framesPerSecond
 		/// framesPerSeconds == 0 means the update function should be called as often as possible
 		static Timer fromFramesPerSecond(unsigned int framesPerSecond = 0);
 		/// Resets the timer to zero
@@ -26,7 +26,7 @@ namespace SnackerEngine
 		void setTimeStep(double timeStep);
 		void setFramesPerSecond(unsigned int framesPerSecond);
 		/// Returns true if the update method should be called.
-		/// The second return value is the time with which the update method should be callled
+		/// The second return value is the time with which the update method should be called
 		std::pair<bool, double> tick(double dt);
 	};
 

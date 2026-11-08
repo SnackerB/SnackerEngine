@@ -1,9 +1,9 @@
 #pragma once
 
-#include <functional>
-#include "AnimationFunctions.h"
-#include "Handles/VariableHandle.h"
-#include "Conversions.h"
+#include "Utility/AnimationFunctions.h"
+#include "Utility/Handles/VariableHandle.h"
+#include "Utility/Interpolation.h"
+
 #include <algorithm>
 
 namespace SnackerEngine
@@ -14,28 +14,28 @@ namespace SnackerEngine
 	protected:
 		double duration;
 		double time;
-		std::function<double(double)> animationFunction;
-		/// This function is called whenever the current value changes. Can be overwritten
-		virtual void onAnimate() {};
+		AnimationFunction::AnimationFunction animationFunction;
+		/// This function is called whenever the current value changes. Can be overridden
+		virtual void onAnimate() {}
 	public:
-		Animatable(double duration, std::function<double(double)> animationFunction = AnimationFunction::linear);
+		Animatable(double duration, AnimationFunction::AnimationFunction animationFunction = AnimationFunction::linear);
 		Animatable(const Animatable&) = default;
 		Animatable& operator=(const Animatable&) = default;
 		Animatable(Animatable&&) noexcept = default;
 		Animatable& operator=(Animatable&&) noexcept = default;
 		virtual ~Animatable() = default;
-		/// Updates the animation with timestep dt. Can be overwritten for custom animation procedure.
+		/// Updates the animation with timestep dt. Can be overridden for custom animation procedure.
 		virtual void update(double dt);
-		/// Returns true when the animation has fhinished
+		/// Returns true when the animation has finished
 		bool isFinished() const { return time >= duration; }
 		/// Getters
 		double getDuration() const { return duration; }
 		double getTime() const { return time; }
-		const std::function<double(double)>& getAnimationFunction() const { return animationFunction; }
+		const AnimationFunction::AnimationFunction& getAnimationFunction() const { return animationFunction; }
 		/// Setters
 		void setDuration(double duration);
 		void setTime(double time);
-		void setAnimationFunction(std::function<double(double)> animationFunction);
+		void setAnimationFunction(AnimationFunction::AnimationFunction animationFunction);
 	};
 
 	template<typename T>
@@ -46,11 +46,11 @@ namespace SnackerEngine
 		T stopVal;
 		VariableHandle<T> variableHandle;
 	protected:
-		/// This function is called whenever the current value changes. Can be overwritten
-		virtual void onAnimate(const T& currentVal);
+		/// This function is called whenever the current value changes. Can be overridden
+		virtual void onValueAnimate(const T& currentVal);
 	public:
-		ValueAnimatable(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction = AnimationFunction::linear);
-		/// Updates the animation with timestep dt. Can be overwritten for custom animation procedure.
+		ValueAnimatable(const T& startVal, const T& stopVal, double duration, AnimationFunction::AnimationFunction animationFunction = AnimationFunction::linear);
+		/// Updates the animation with timestep dt. Can be overridden for custom animation procedure.
 		virtual void update(double dt) override;
 		/// Getters
 		const T& getStartVal() const { return startVal; }
@@ -62,23 +62,24 @@ namespace SnackerEngine
 	};
 
 	template<typename T>
-	inline void ValueAnimatable<T>::onAnimate(const T& currentVal)
+	inline void ValueAnimatable<T>::onValueAnimate(const T& currentVal)
 	{
 		variableHandle = currentVal;
 	}
 
 	template<typename T>
-	inline ValueAnimatable<T>::ValueAnimatable(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction)
-		: Animatable(duration, animationFunction), startVal{ startVal }, stopVal{ stopVal } {}
+	inline ValueAnimatable<T>::ValueAnimatable(const T& startVal, const T& stopVal, double duration, AnimationFunction::AnimationFunction animationFunction)
+		: Animatable(duration, std::move(animationFunction)), startVal{ startVal }, stopVal{ stopVal } {}
 
 	template<typename T>
 	inline void ValueAnimatable<T>::update(double dt)
 	{
-		time = std::min(time + dt, duration);
+		time = std::max(0.0, std::min(time + dt, duration));
 		double percentage = 1.0;
 		if (duration > 0.0) percentage = time / duration;
 		percentage = animationFunction(percentage);
-		onAnimate(interpolate(startVal, stopVal, percentage));
+		onAnimate();
+		onValueAnimate(interpolate(startVal, stopVal, percentage));
 	}
 
 	template<typename T>

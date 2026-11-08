@@ -2,7 +2,7 @@
 
 #include "Gui/GuiElements/GuiTextBox.h"
 #include "Utility\Keys.h"
-#include "Utility/Conversions.h"
+#include "Utility/Interpolation.h"
 #include "Graphics/Renderer.h"
 #include "Utility\Formatting.h"
 #include "Gui\GuiManager.h"

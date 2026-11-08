@@ -1,6 +1,6 @@
-#include "AnimationFunctions.h"
-#include <math.h>
-#include "Utility/Json.h"
+#include "Utility/AnimationFunctions.h"
+
+#include <cmath>
 #include <numbers>
 
 namespace SnackerEngine
@@ -8,7 +8,7 @@ namespace SnackerEngine
 
 	namespace AnimationFunction
 	{
-		// Implementations taken from https://easings.net/de#easeOutElastic
+		// Implementations taken from https://easings.net
 		double linear(double x)
 		{
 			return x;
@@ -16,17 +16,17 @@ namespace SnackerEngine
 
 		double easeInOutSine(double x)
 		{
-			return -(cos(std::numbers::pi * x) - 1) / 2;
+			return -(std::cos(std::numbers::pi * x) - 1) / 2;
 		}
 
 		double easeInOutQuad(double x)
 		{
-			return x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2;
+			return x < 0.5 ? 2 * x * x : 1 - std::pow(-2 * x + 2, 2) / 2;
 		}
 
 		double easeInOutCubic(double x)
 		{
-			return x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2;
+			return x < 0.5 ? 4 * x * x * x : 1 - std::pow(-2 * x + 2, 3) / 2;
 		}
 
 		double easeInOutExponential(double x)
@@ -35,8 +35,8 @@ namespace SnackerEngine
 				? 0
 				: x == 1
 				? 1
-				: x < 0.5 ? pow(2, 20 * x - 10) / 2
-				: (2 - pow(2, -20 * x + 10)) / 2;
+				: x < 0.5 ? std::pow(2, 20 * x - 10) / 2
+				: (2 - std::pow(2, -20 * x + 10)) / 2;
 		}
 
 		double easeOutElastic(double x)
@@ -46,7 +46,7 @@ namespace SnackerEngine
 				? 0
 				: x == 1
 				? 1
-				: pow(2.0, -10.0 * x) * sin((x * 10.0 - 0.75) * c4) + 1.0;
+				: std::pow(2.0, -10.0 * x) * std::sin((x * 10.0 - 0.75) * c4) + 1.0;
 		}
 
 		double easeOutBounce(double x)
@@ -58,19 +58,22 @@ namespace SnackerEngine
 				return n1 * x * x;
 			}
 			else if (x < 2 / d1) {
-				return n1 * (x -= 1.5 / d1) * x + 0.75;
+				x -= 1.5 / d1;
+				return n1 * x * x + 0.75;
 			}
 			else if (x < 2.5 / d1) {
-				return n1 * (x -= 2.25 / d1) * x + 0.9375;
+				x -= 2.25 / d1;
+				return n1 * x * x + 0.9375;
 			}
 			else {
-				return n1 * (x -= 2.625 / d1) * x + 0.984375;
+				x -= 2.625 / d1;
+				return n1 * x * x + 0.984375;
 			}
 		}
 
 	}
 
-	template<> bool isOfType<AnimationFunction::AnimationFunction>(const nlohmann::json& json, JsonTag<AnimationFunction::AnimationFunction> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<AnimationFunction::AnimationFunction>)
 	{
 		return json.is_string() && (
 			json == "ANIMATION_FUNCTION_LINEAR" ||
@@ -83,7 +86,7 @@ namespace SnackerEngine
 			);
 	}
 
-	template<> AnimationFunction::AnimationFunction parseJson(const nlohmann::json& json, JsonTag<AnimationFunction::AnimationFunction> tag)
+	AnimationFunction::AnimationFunction parseJson(const nlohmann::json& json, JsonTag<AnimationFunction::AnimationFunction>)
 	{
 		if (json == "ANIMATION_FUNCTION_LINEAR") {
 			return AnimationFunction::linear;

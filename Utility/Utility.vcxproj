@@ -76,8 +76,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_WINDOWS;WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)Utility;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
@@ -99,8 +99,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_WINDOWS;WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)Utility;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -121,8 +121,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_WINDOWS;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)Utility;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
@@ -144,8 +144,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_WINDOWS;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)Utility;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -166,10 +166,9 @@
     <ClCompile Include="AnimationFunctions.cpp" />
     <ClCompile Include="base64.cpp" />
     <ClCompile Include="Buffer.cpp" />
-    <ClCompile Include="Conversions.cpp" />
     <ClCompile Include="Formatting.cpp" />
+    <ClCompile Include="Interpolation.cpp" />
     <ClCompile Include="Handles\EventHandle.cpp" />
-    <ClCompile Include="Handles\VectorEventHandle.cpp" />
     <ClCompile Include="Json.cpp" />
     <ClCompile Include="JsonPreprocessing.cpp" />
     <ClCompile Include="Random.cpp" />
@@ -178,20 +177,19 @@
   <ItemGroup>
     <ClInclude Include="Alignment.h" />
     <ClInclude Include="Animatable.h" />
-    <ClInclude Include="Assert\Assert.h" />
+    <ClInclude Include="Assertions.h" />
     <ClInclude Include="base64.h" />
     <ClInclude Include="Buffer.h" />
-    <ClInclude Include="Conversions.h" />
     <ClInclude Include="Formatting.h" />
+    <ClInclude Include="Interpolation.h" />
     <ClInclude Include="Handles\EventHandle.h" />
     <ClInclude Include="AnimationFunctions.h" />
     <ClInclude Include="Handles\VariableHandle.h" />
-    <ClInclude Include="Handles\VectorEventHandle.h" />
-    <ClInclude Include="Handles\VectorVariableHandle.h" />
     <ClInclude Include="Json.h" />
     <ClInclude Include="JsonPreprocessing.h" />
     <ClInclude Include="Keys.h" />
     <ClInclude Include="Random.h" />
+    <ClInclude Include="SmartPointerUtils.h" />
     <ClInclude Include="Timer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

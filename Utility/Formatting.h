@@ -1,120 +1,72 @@
 #pragma once
 
-#include <string>
+#include <cstdint>
+#include <functional>
 #include <optional>
-#include <memory>
+#include <string>
+#include <string_view>
 
 namespace SnackerEngine
 {
 
+	/// Returns a string representation of the given value. Should be implemented for newly added
+	/// types that might require being printed.
 	template<typename T>
-	std::string to_string(const T& val);
+	std::string to_string(const T& val) = delete;
 
+	/// Parses a value from the given string representation. If the string representation is invalid,
+	/// std::nullopt is returned. Should be implemented for newly added types that might require
+	/// being loaded from a file.
 	template<typename T>
-	std::optional<T> from_string(std::string_view string_view);
+	std::optional<T> from_string(std::string_view string_view) = delete;
 
 	template<typename T>
 	class Formatter
 	{
 	public:
-		Formatter() {};
-		// TODO: Maybe replace formatter via static functions.
-		virtual ~Formatter() = default;
-		virtual std::unique_ptr<Formatter<T>> clone() const = 0;
-		/// Takes a value and returns a formatted string
-		virtual std::string to_string(const T& val);
-		/// Takes a string and returns a value
-		virtual std::optional<T> from_string(std::string_view string_view);
-	};
-
-	class FloatFormatter : public Formatter<float>
-	{
+		using ToStringFunction = std::function<std::string(const T&)>;
+		using FromStringFunction = std::function<std::optional<T>(std::string_view)>;
 	private:
-		int digitsBeforeDecimal = -1;
-		int digitsAfterDecimal = -1;
+		ToStringFunction toStringFunction;
+		FromStringFunction fromStringFunction;
 	public:
-		FloatFormatter(int digitsBeforeDecimal = -1, int digitsAfterDecimal = -1);
-		std::unique_ptr<Formatter<float>> clone() const override 
-		{
-			return std::make_unique<FloatFormatter>(*this);
-		}
-		/// Takes a value and returns a formatted string
-		std::string to_string(const float& val) override;
-		/// Getters
-		int getDigitsBeforeDecimal() const { return digitsBeforeDecimal; }
-		int getDigitsAfterDecimal() const { return digitsAfterDecimal; }
-		/// Setters
-		void setDigitsBeforeDecimal(int digitsBeforeDecimal) { this->digitsBeforeDecimal = digitsBeforeDecimal; }
-		void setDigitsAfterDecimal(int digitsAfterDecimal) { this->digitsAfterDecimal = digitsAfterDecimal; }
+		/// Default constructor simply uses to_string and from_string
+		Formatter()
+			: toStringFunction([](const T& value) { return SnackerEngine::to_string(value); }),
+			fromStringFunction([](std::string_view text) { return SnackerEngine::from_string<T>(text); }) {}
+		/// Explicit constructor, passing toString and fromString functions. Note: The default for fromStringFunction is SnackerEngine::from_string,
+		/// which may not exist for some types.
+		explicit Formatter(ToStringFunction toStringFunction, FromStringFunction fromStringFunction = [](std::string_view text) { return SnackerEngine::from_string<T>(text); })
+			: toStringFunction(std::move(toStringFunction)), fromStringFunction(std::move(fromStringFunction)) {}
+		std::string to_string(const T& value) const { return toStringFunction(value); }
+		std::optional<T> from_string(std::string_view text) const { return fromStringFunction(text); }		
 	};
 
-	class DoubleFormatter : public Formatter<double>
-	{
-	private:
-		int digitsBeforeDecimal = -1;
-		int digitsAfterDecimal = -1;
-	public:
-		DoubleFormatter(int digitsBeforeDecimal = -1, int digitsAfterDecimal = -1);
-		std::unique_ptr<Formatter<double>> clone() const override
-		{
-			return std::make_unique<DoubleFormatter>(*this);
-		}
-		/// Takes a value and returns a formatted string
-		std::string to_string(const double& val) override;
-		/// Getters
-		int getDigitsBeforeDecimal() const { return digitsBeforeDecimal; }
-		int getDigitsAfterDecimal() const { return digitsAfterDecimal; }
-		/// Setters
-		void setDigitsBeforeDecimal(int digitsBeforeDecimal) { this->digitsBeforeDecimal = digitsBeforeDecimal; }
-		void setDigitsAfterDecimal(int digitsAfterDecimal) { this->digitsAfterDecimal = digitsAfterDecimal; }
-	};
+	/// Factories for formatters restricting the number of digits. Default values of -1 mean
+	/// "arbitrary amount of digits", i.e. the default formatters. Numbers are padded with zeros
+	/// in front, and only truncated to digits if truncate = true.
+	Formatter<float> makeFloatFormatter(int digitsBeforeDecimal = -1, int digitsAfterDecimal = -1, bool truncate = false);
+	Formatter<double> makeDoubleFormatter(int digitsBeforeDecimal = -1, int digitsAfterDecimal = -1, bool truncate = false);
+	Formatter<int> makeIntFormatter(int digits = -1, bool truncate = false);
+	Formatter<unsigned int> makeUnsignedIntFormatter(int digits = -1, bool truncate = false);
 
-	class IntFormatter : public Formatter<int>
-	{
-	private:
-		int digits = -1;
-	public:
-		IntFormatter(int digits = -1);
-		std::unique_ptr<Formatter<int>> clone() const override
-		{
-			return std::make_unique<IntFormatter>(*this);
-		}
-		/// Takes a value and returns a formatted string
-		std::string to_string(const int& val) override;
-		/// Getters
-		int getDigits() const { return digits; }
-		/// Setters
-		void setDigits(int digits) { this->digits = digits; }
-	};
+	/// Specializations for standard types (defined in Formatting.cpp)
+	template<> std::string to_string(const float& val);
+	template<> std::string to_string(const double& val);
+	template<> std::string to_string(const int& val);
+	template<> std::string to_string(const long long int& val);
+	template<> std::string to_string(const unsigned int& val);
+	template<> std::string to_string(const std::uint8_t& val);
+	template<> std::string to_string(const std::uint16_t& val);
+	template<> std::string to_string(const std::size_t& val);
 
-	class UnsignedFormatter : public Formatter<unsigned>
-	{
-	private:
-		int digits = -1;
-	public:
-		UnsignedFormatter(int digits = -1);
-		std::unique_ptr<Formatter<unsigned>> clone() const override
-		{
-			return std::make_unique<UnsignedFormatter>(*this);
-		}
-		/// Takes a value and returns a formatted string
-		std::string to_string(const unsigned& val) override;
-		/// Getters
-		int getDigits() const { return digits; }
-		/// Setters
-		void setDigits(int digits) { this->digits = digits; }
-	};
-
-	template<typename T>
-	inline std::string Formatter<T>::to_string(const T& val)
-	{
-		return SnackerEngine::to_string(val);
-	}
-
-	template<typename T>
-	inline std::optional<T> Formatter<T>::from_string(std::string_view string_view)
-	{
-		return SnackerEngine::from_string(string_view);
-	}
+	template<> std::optional<float> from_string(std::string_view string_view);
+	template<> std::optional<double> from_string(std::string_view string_view);
+	template<> std::optional<int> from_string(std::string_view string_view);
+	template<> std::optional<long long int> from_string(std::string_view string_view);
+	template<> std::optional<unsigned int> from_string(std::string_view string_view);
+	template<> std::optional<std::uint8_t> from_string(std::string_view string_view);
+	template<> std::optional<std::uint16_t> from_string(std::string_view string_view);
+	template<> std::optional<std::size_t> from_string(std::string_view string_view);
 
 }

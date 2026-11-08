@@ -1,5 +1,7 @@
-#include "JsonPreprocessing.h"
-#include "SnackerEngine\Core\Log.h"
+#include "Utility/JsonPreprocessing.h"
+
+#include <cmath>
+#include <cstdint>
 
 namespace SnackerEngine 
 {
@@ -7,7 +9,7 @@ namespace SnackerEngine
 	void preprocessJsonScaleNumericalValues(nlohmann::json& input, double scaleFactor)
 	{
 		if (input.is_number()) {
-			if (input.is_number_integer()) input = static_cast<int>(std::floor(static_cast<double>(input) * scaleFactor));
+			if (input.is_number_integer()) input = static_cast<std::int64_t>(std::floor(static_cast<double>(input) * scaleFactor));
 			else input = static_cast<double>(input) * scaleFactor;
 		}
 		else if (input.is_array() || input.is_object()) {
@@ -18,37 +20,42 @@ namespace SnackerEngine
 	std::set<std::string> preprocessJsonReplacePlaceholders(nlohmann::json& input, const std::vector<std::reference_wrapper<const nlohmann::json>>& lookupSources, bool logUnreadPlaceholders)
 	{
 		std::set<std::string> unreadPlaceholders{};
-		if (input.is_array()) {
-			for (auto& item : input) {
-				std::set<std::string> tempUnreadPlaceholders = preprocessJsonReplacePlaceholders(item, lookupSources, logUnreadPlaceholders);
-				if (logUnreadPlaceholders) unreadPlaceholders.merge(tempUnreadPlaceholders);
+		if (input.is_string()) {
+			const std::string& placeholder = input.get_ref<const std::string&>();
+			if (placeholder.starts_with('$') && placeholder.ends_with('$') && placeholder.size() > 2) {
+				auto lookupKey = placeholder.substr(1, placeholder.size() - 2);
+				bool foundPlaceholder = false;
+				for (const auto& ref : lookupSources) {
+					const nlohmann::json& lookupSource = ref.get();
+					if (lookupSource.is_object() && lookupSource.contains(lookupKey)) {
+						input = lookupSource.at(lookupKey);
+						foundPlaceholder = true;
+						break;
+					}
+				}
+				if (!foundPlaceholder && logUnreadPlaceholders) unreadPlaceholders.insert(lookupKey);
+			}
+		}
+		else if (input.is_array()) {
+			for (std::size_t i = 0; i < input.size(); ++i) {
+				std::set<std::string> tempUnreadPlaceholders = preprocessJsonReplacePlaceholders(input[i], lookupSources, logUnreadPlaceholders);
+				for (const std::string& placeholder : tempUnreadPlaceholders) {
+					unreadPlaceholders.insert(std::to_string(i) + "/" + placeholder);
+				}
 			}
 		}
 		else if (input.is_object()) {
 			for (auto& [key, value] : input.items()) {
-				if (value.is_string()) {
-					const std::string& placeholder = value.get_ref<const std::string&>();
-					if (placeholder.starts_with('$') && placeholder.ends_with('$') && placeholder.size() > 2) {
-						auto lookupKey = placeholder.substr(1, placeholder.size() - 2);
-						bool foundPlaceholder = false;
-						for (const auto& ref : lookupSources) {
-							const nlohmann::json& lookupSource = ref.get();
-							if (lookupSource.is_object() && lookupSource.contains(lookupKey)) {
-								value = lookupSource.at(lookupKey);
-								foundPlaceholder = true;
-								break;
-							}
-						}
-						if (!foundPlaceholder && logUnreadPlaceholders) unreadPlaceholders.insert(lookupKey);
-					}
+				std::set<std::string> tempUnreadPlaceholders = preprocessJsonReplacePlaceholders(value, lookupSources, logUnreadPlaceholders);
+				for (const std::string& placeholder : tempUnreadPlaceholders) {
+					unreadPlaceholders.insert(key + "/" + placeholder);
 				}
-				else preprocessJsonReplacePlaceholders(value, lookupSources);
 			}
 		}
 		return unreadPlaceholders;
 	}
 
-	// Helper function that merges templateJson into input recursively. This does not overwrite keys that are alreay present in input.
+	// Helper function that merges templateObject into input recursively. This does not overwrite keys that are already present in input.
 	static void deepRecursiveMerge(nlohmann::json& input, const nlohmann::json& templateObject) {
 		if (!input.is_object() || !templateObject.is_object()) {
 			return;
@@ -70,7 +77,10 @@ namespace SnackerEngine
 	{
 		std::set<std::string> unreadTemplates{};
 		if (input.is_array()) {
-			for (auto& item : input) preprocessJsonImportObjectTemplates(item, lookupSources);
+			for (std::size_t i = 0; i < input.size(); ++i) {
+				for (const std::string& path : preprocessJsonImportObjectTemplates(input[i], lookupSources, logUnreadTemplates))
+					unreadTemplates.insert(std::to_string(i) + "/" + path);
+			}
 		}
 		else if (input.is_object()) {
 			if (input.contains("objectTemplate")) {
@@ -95,12 +105,15 @@ namespace SnackerEngine
 							}
 						}
 						if (!foundTemplate && logUnreadTemplates) {
-							unreadTemplates.insert(std::string(templateName));
+							unreadTemplates.insert(templateName);
 						}
 					}
 				}
 			}
-			for (auto& item : input) preprocessJsonImportObjectTemplates(item, lookupSources);
+			for (auto& [key, value] : input.items()) {
+				for (const std::string& path : preprocessJsonImportObjectTemplates(value, lookupSources, logUnreadTemplates))
+					unreadTemplates.insert(key + "/" + path);
+			}
 		}
 		return unreadTemplates;
 	}

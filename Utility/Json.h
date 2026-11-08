@@ -1,37 +1,34 @@
 #pragma once
 
-#include "External/nlohmann_json/json.hpp"
-
-#include <typeinfo>
+#include <External/nlohmann_json/json.hpp>
 #include <optional>
-#include <fstream>
+#include <string>
 #include <unordered_set>
 #include <unordered_map>
 
 namespace SnackerEngine
 {
 	/// Tries to load a Json file from the given filepath. If the file is not found or the Json file could not
-	/// be parsed, a runtime exception is thrown and needs to be catched
+	/// be parsed, a runtime exception is thrown and needs to be caught
 	nlohmann::json loadJson(const std::string& filePath);
 
-	/// Tries to save a Json file from the given filepath. If an error occurs, a runtime exception is thrown
-	/// and needs to be catched
+	/// Tries to save a Json file to the given filepath. If an error occurs, a runtime exception is thrown
+	/// and needs to be caught
 	void saveJson(const nlohmann::json& json, const std::string& filePath);
 
-	// Struct used only for implementation, making the template specialization easier.
-	// With the tag one can simply use function overloading
+	/// Struct used only for implementation, enabling the use of function overloading.
 	template<class T>
 	struct JsonTag {};
 
-	/// Returns true if the given Json is of the template type
-	template<typename T> bool isOfType(const nlohmann::json& json, JsonTag<T> tag);
+	/// Returns true if the given Json is of the given type
+	template<typename T> bool isOfType(const nlohmann::json& json, JsonTag<T>) = delete;
 
 	/// Returns an instance of the given type, parsed from the Json. Is guaranteed to not throw
 	/// an exception if isOfType<T>(json) returned true.
-	template<typename T> T parseJson(const nlohmann::json& json, JsonTag<T> tag);
+	template<typename T> T parseJson(const nlohmann::json& json, JsonTag<T>) = delete;
 
-	// Gives a Json representation, that will be successfully parsed when calling parseJson.
-	template<typename T> nlohmann::json toJson(const T& value);
+	/// Gives a Json representation, that will be successfully parsed when calling parseJson.
+	template<typename T> nlohmann::json toJson(const T& value) = delete;
 
 	/// Returns an instance of the given type, parsed from the Json. If nothing could be parsed, an empty
 	/// optional will be returned.
@@ -42,7 +39,7 @@ namespace SnackerEngine
 	}
 
 	/// Parses a value from the given Json file and stores it in the variable "value". 
-	/// If nothing could be parsed, the variable is not changed. Returns true on success.
+	/// If nothing could be parsed, value is not changed. Returns true on success.
 	template<typename T> bool parseJson(T& value, const nlohmann::json& json)
 	{
 		if (isOfType(json, JsonTag<T>{})) {
@@ -55,6 +52,8 @@ namespace SnackerEngine
 	/// Struct for keeping track of parameterNames, such that we can print a warning if not all parameters were parsed!
 	struct ParameterNameSet {
 		std::unordered_set<std::string> parameterNames;
+		/// Attributes that were present, but of the wrong type
+		std::unordered_set<std::string> invalidParameterNames;
 		std::unordered_map<std::string, ParameterNameSet> nestedParameterNameSets;
 		ParameterNameSet* getNestedParameterNameSet(const std::string& name) {
 			auto it = nestedParameterNameSets.find(name);
@@ -62,35 +61,71 @@ namespace SnackerEngine
 		}
 	};
 
+	/// Result of parsing a single attribute
+	enum class ParseResult
+	{
+		PARSED,			///< Attribute found and successfully parsed
+		MISSING,		///< Attribute not present in Json
+		INVALID_TYPE,	///< Attribute present, but of the wrong type
+	};
+
 	/// Parses a value from the given Json file and stores it in the variable "value". 
 	/// If nothing could be parsed, the variable is not changed. Additionally, if a set of parameter names
-	/// is given and a item of the given name was found, it is erased off the set (this can be used for keeping track
-	/// if all values in the file were read!). Returns true on success
-	template<typename T> bool parseJson(T& value, const std::string& attributeName, const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
+	/// is given and an item of the given name was found, it is erased off the set (this can be used for keeping track
+	/// if all values in the file were read!). A corresponding ParseResult is returned. If the given name was found but
+	/// the type was wrong, the name is added to parameterNameSet->invalidParameterNames.
+	template<typename T> ParseResult parseJson(T& value, const std::string& attributeName, const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 	{
-		if (json.contains(attributeName)) {
-			const nlohmann::json& attributeJson = json[attributeName];
-			if (isOfType(attributeJson, JsonTag<T>{})) value = parseJson(attributeJson, JsonTag<T>{});
-			else return false;
-			if (parameterNameSet) parameterNameSet->parameterNames.erase(attributeName);
+		auto it = json.find(attributeName);
+		if (it == json.end()) return ParseResult::MISSING;
+		if (parameterNameSet) parameterNameSet->parameterNames.erase(attributeName);
+		if (!isOfType(*it, JsonTag<T>{})) {
+			if (parameterNameSet) parameterNameSet->invalidParameterNames.insert(attributeName);
+			return ParseResult::INVALID_TYPE;
 		}
-		return true;
+		value = parseJson(*it, JsonTag<T>{});
+		return ParseResult::PARSED;
 	}
 
 	/// Parses a value from the given Json file and returns it as an optional.
-	/// If nothing could be parsed, the variable is not changed. Additionally, if a set of parameter names
-	/// is given and a item of the given name was found, it is erased off the set (this can be used for keeping track
+	/// If nothing could be parsed, std::nullopt is returned. Additionally, if a set of parameter names
+	/// is given and an item of the given name was found, it is erased off the set (this can be used for keeping track
 	/// if all values in the file were read!)
 	template<typename T> std::optional<T> parseJson(const std::string& attributeName, const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 	{
-		if (json.contains(attributeName)) {
-			const nlohmann::json& attributeJson = json[attributeName];
-			if (isOfType(attributeJson, JsonTag<T>{})) {
-				if (parameterNameSet) parameterNameSet->parameterNames.erase(attributeName);
-				return std::make_optional<T>(parseJson(attributeJson, JsonTag<T>{}));
-			}
-			else return {};
-		}
+		auto it = json.find(attributeName);
+		if (it == json.end()) return {};
+		if (parameterNameSet) parameterNameSet->parameterNames.erase(attributeName);
+		if (isOfType(*it, JsonTag<T>{})) return parseJson(*it, JsonTag<T>{});
+		if (parameterNameSet) parameterNameSet->invalidParameterNames.insert(attributeName);
 		return {};
 	}
+
+	/// Overloads for standard types (defined in Json.cpp)
+	bool isOfType(const nlohmann::json& json, JsonTag<std::string>);
+	bool isOfType(const nlohmann::json& json, JsonTag<std::size_t>);
+	bool isOfType(const nlohmann::json& json, JsonTag<int>);
+	bool isOfType(const nlohmann::json& json, JsonTag<long long int>);
+	bool isOfType(const nlohmann::json& json, JsonTag<unsigned int>);
+	bool isOfType(const nlohmann::json& json, JsonTag<float>);
+	bool isOfType(const nlohmann::json& json, JsonTag<double>);
+	bool isOfType(const nlohmann::json& json, JsonTag<bool>);
+
+	std::string parseJson(const nlohmann::json& json, JsonTag<std::string>);
+	std::size_t parseJson(const nlohmann::json& json, JsonTag<std::size_t>);
+	int parseJson(const nlohmann::json& json, JsonTag<int>);
+	long long int parseJson(const nlohmann::json& json, JsonTag<long long int>);
+	unsigned int parseJson(const nlohmann::json& json, JsonTag<unsigned int>);
+	float parseJson(const nlohmann::json& json, JsonTag<float>);
+	double parseJson(const nlohmann::json& json, JsonTag<double>);
+	bool parseJson(const nlohmann::json& json, JsonTag<bool>);
+
+	nlohmann::json toJson(const std::string& value);
+	nlohmann::json toJson(const std::size_t& value);
+	nlohmann::json toJson(const int& value);
+	nlohmann::json toJson(const long long int& value);
+	nlohmann::json toJson(const unsigned int& value);
+	nlohmann::json toJson(const float& value);
+	nlohmann::json toJson(const double& value);
+	nlohmann::json toJson(const bool& value);
 }

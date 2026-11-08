@@ -1,11 +1,11 @@
-#include "Animatable.h"
+#include "Utility/Animatable.h"
 
 namespace SnackerEngine
 {
 
 
-	Animatable::Animatable(double duration, std::function<double(double)> animationFunction)
-		: duration{ duration }, time{ 0.0 }, animationFunction{ animationFunction } {}
+	Animatable::Animatable(double duration, AnimationFunction::AnimationFunction animationFunction)
+		: duration{ duration }, time{ 0.0 }, animationFunction{ std::move(animationFunction) } {}
 
 	void Animatable::update(double dt)
 	{
@@ -25,9 +25,9 @@ namespace SnackerEngine
 		update(0.0);
 	}
 
-	void Animatable::setAnimationFunction(std::function<double(double)> animationFunction)
+	void Animatable::setAnimationFunction(AnimationFunction::AnimationFunction animationFunction)
 	{
-		this->animationFunction = animationFunction;
+		this->animationFunction = std::move(animationFunction);
 		update(0.0);
 	}
 
