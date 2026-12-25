@@ -13,7 +13,7 @@ namespace SnackerEngine
 	{
 		return SERPID(static_cast<unsigned int>((std::rand() % 9999) + 1));
 	}
-	
+
 	template<>
 	std::string to_string(const SERPID& serpID)
 	{
@@ -24,19 +24,7 @@ namespace SnackerEngine
 		return result;
 	}
 
-	template<>
-	bool isOfType(const nlohmann::json& json, JsonTag<SERPID> tag)
-	{
-		return json.is_number_integer() && static_cast<int>(json) >= 0 && static_cast<int>(json) < 10000;
-	}
-
 	template<> 
-	SERPID parseJSON(const nlohmann::json& json, JsonTag<SERPID> tag)
-	{
-		return static_cast<unsigned int>(json);
-	}
-	
-	template<>
 	std::optional<SERPID> from_string(std::string_view string_view)
 	{
 		if (string_view.length() != 4) return {};
@@ -44,6 +32,17 @@ namespace SnackerEngine
 			if (!std::isdigit(c)) return {};
 		}
 		return static_cast<unsigned int>(std::stoul(string_view.data()));
+	}
+
+	bool isOfType(const nlohmann::json& json, JsonTag<SERPID> tag)
+	{
+		return isOfType(json, JsonTag<unsigned int>{}) && 
+			parseJson(json, JsonTag<unsigned int>{}) < 10000;
+	}
+
+	SERPID parseJson(const nlohmann::json& json, JsonTag<SERPID> tag)
+	{
+		return static_cast<unsigned int>(json);
 	}
 
 }

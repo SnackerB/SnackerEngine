@@ -38,6 +38,8 @@ namespace SnackerEngine
 		SERPID getDestination() { return SERPID(destination); };
 	};
 
+	template<> std::string to_string(const SERPHeader& header);
+
 	class SERPMessage
 	{
 	private:
@@ -110,6 +112,8 @@ namespace SnackerEngine
 		RequestStatusCode getRequestStatusCode() const;
 	};
 
+	template<> std::string to_string(const SERPRequest& request);
+
 	class SERPResponse : public SERPMessage
 	{
 	private:
@@ -140,5 +144,6 @@ namespace SnackerEngine
 		ResponseStatusCode getResponseStatusCode() const;
 	};
 
+	template<> std::string to_string(const SERPResponse& response);
 
 }

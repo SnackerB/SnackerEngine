@@ -33,4 +33,7 @@ namespace SnackerEngine
 	/// Checks if the given response status code is a client or server error response code
 	bool isErrorResponse(ResponseStatusCode code);
 
+	template<> std::string to_string(const RequestStatusCode& requestStatusCode);
+	template<> std::string to_string(const ResponseStatusCode& responseStatusCode);
+
 }

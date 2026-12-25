@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Utility/Json.h"
+
 #include <string>
 #include <optional>
 
@@ -28,5 +30,11 @@ namespace SnackerEngine
 
 	/// Creates a random SERPID in the range [1, 9999]
 	SERPID getRandomSerpID();
+
+	template<> std::string to_string(const SERPID& serpID);
+	template<> std::optional<SERPID> from_string(std::string_view string_view);
+
+	bool isOfType(const nlohmann::json& json, JsonTag<SERPID> tag);
+	SERPID parseJson(const nlohmann::json& json, JsonTag<SERPID> tag);
 
 }
