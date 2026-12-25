@@ -69,7 +69,7 @@ namespace SnackerEngine
 
 	template<typename T>
 	inline ValueAnimatable<T>::ValueAnimatable(const T& startVal, const T& stopVal, double duration, AnimationFunction::AnimationFunction animationFunction)
-		: Animatable(duration, std::move(animationFunction)), startVal{ startVal }, stopVal{ stopVal } {}
+		: Animatable(duration, std::move(animationFunction)), startVal{ startVal }, stopVal{ stopVal }, variableHandle{ startVal } {}
 
 	template<typename T>
 	inline void ValueAnimatable<T>::update(double dt)

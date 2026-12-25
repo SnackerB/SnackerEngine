@@ -19,4 +19,4 @@ ADD_LIBRARY( Utility STATIC
     Timer.cpp
     Handles/EventHandle.cpp)
 
-target_include_directories(Utility PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_include_directories(Utility PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

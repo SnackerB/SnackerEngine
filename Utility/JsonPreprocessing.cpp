@@ -9,7 +9,7 @@ namespace SnackerEngine
 	void preprocessJsonScaleNumericalValues(nlohmann::json& input, double scaleFactor)
 	{
 		if (input.is_number()) {
-			if (input.is_number_integer()) input = static_cast<std::int64_t>(std::floor(static_cast<double>(input) * scaleFactor));
+			if (input.is_number_integer()) input = static_cast<std::int64_t>(std::round(static_cast<double>(input) * scaleFactor));
 			else input = static_cast<double>(input) * scaleFactor;
 		}
 		else if (input.is_array() || input.is_object()) {

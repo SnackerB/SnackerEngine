@@ -2,6 +2,7 @@
 
 #include <utility>
 #include <string>
+#include <concepts>
 
 namespace SnackerEngine
 {
@@ -15,8 +16,10 @@ namespace SnackerEngine
 		/// Constructor using time step between updates. timeStep == 0.0 means the update function
 		/// should be called as often as possible.
 		explicit Timer(double timeStep = 0.0);
+		/// Integers are forbidden, since they could be mistaken for frames per second. Use fromFramesPerSecond() instead.
+		template<std::integral T> explicit Timer(T) = delete;
 		/// Factory function implicitly computing the timeStep = 1.0 / framesPerSecond
-		/// framesPerSeconds == 0 means the update function should be called as often as possible
+		/// framesPerSecond == 0 means the update function should be called as often as possible
 		static Timer fromFramesPerSecond(unsigned int framesPerSecond = 0);
 		/// Resets the timer to zero
 		void reset();

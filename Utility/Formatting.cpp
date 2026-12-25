@@ -135,6 +135,15 @@ namespace SnackerEngine
 		else if (truncate && current > wanted) text.erase(start, current - wanted);
 	}
 
+	/// Shortest representation without exponent
+	template<typename T>
+	static std::string toFixedStringHelper(T value)
+	{
+		char buffer[400]; // enough for every double
+		const std::to_chars_result result = std::to_chars(buffer, buffer + sizeof(buffer), value, std::chars_format::fixed);
+		return std::string(buffer, result.ptr);
+	}
+
 	template<typename T>
 	static std::string floatingPointToString(T value, int digitsBeforeDecimal, int digitsAfterDecimal, bool truncate)
 	{
@@ -142,7 +151,7 @@ namespace SnackerEngine
 		// Fixed number of decimals (rounded), or shortest representation if unrestricted
 		std::string result = digitsAfterDecimal >= 0
 			? std::format("{:.{}f}", value, digitsAfterDecimal)
-			: std::format("{}", value);
+			: toFixedStringHelper(value);
 		const std::size_t signLength = (!result.empty() && result[0] == '-') ? 1 : 0;
 		const std::size_t pointPosition = result.find('.');
 		const std::size_t integerEnd = pointPosition == std::string::npos ? result.size() : pointPosition;
