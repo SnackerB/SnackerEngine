@@ -1,9 +1,14 @@
-cmake_minimum_required(VERSION 3.15)
-set (CMAKE_CXX_STANDARD 23)
+cmake_minimum_required(VERSION 3.20)
 project(Math)
+
+set (CMAKE_CXX_STANDARD 23)
+set (CMAKE_CXX_STANDARD_REQUIRED ON)
+set (CMAKE_CXX_EXTENSIONS OFF)
 
 ADD_LIBRARY( Math STATIC
     Vec.cpp
+    VecJson.cpp
     VectorAlgorithms.cpp)
 
-target_include_directories(Math PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_include_directories(Math PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(Math PUBLIC Utility)

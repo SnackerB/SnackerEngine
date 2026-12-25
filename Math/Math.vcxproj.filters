@@ -27,12 +27,18 @@
     <ClInclude Include="VectorAlgorithms.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="VecJson.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Vec.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="VectorAlgorithms.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="VecJson.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
