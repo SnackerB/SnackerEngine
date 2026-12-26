@@ -77,9 +77,9 @@ namespace SnackerEngine
 		this->target = target;
 		direction = target - position;
 		direction.normalize();
-		Vec3f right = cross(up, direction);	// The "right" vector.
+		Vec3f right = cross(direction, up);	// The "right" vector.
 		right.normalize();
-		up = cross(direction, right);	// The "up" vector.
+		up = cross(right, direction); // The "up" vector.
 		computeView();
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -109,9 +109,9 @@ namespace SnackerEngine
 		this->direction = direction;
 		this->direction.normalize();
 		target = position + direction;
-		Vec3f right = cross(up, direction);	// The "right" vector.
+		Vec3f right = cross(direction, up);	// The "right" vector.
 		right.normalize();
-		up = cross(direction, right);	// The "up" vector.
+		up = cross(right, direction); // The "up" vector.
 		computeView();
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -196,7 +196,7 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void FPSCamera::computeRightFromDirectionAndUp()
 	{
-		right = cross(up, direction); // The "right" vector.
+		right = cross(direction, up); // The "right" vector.
 		right.normalize();
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -222,7 +222,7 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void FPSCamera::moveMouse(const Vec2d& delta)
 	{
-		yaw = fmodf(yaw + angleSpeed * static_cast<float>(delta.x) * angleSpeed, 2 * static_cast<float>(std::numbers::pi));
+		yaw = fmodf(yaw - angleSpeed * static_cast<float>(delta.x) * angleSpeed, 2 * static_cast<float>(std::numbers::pi));
 		pitch -= angleSpeed * static_cast<float>(delta.y) * angleSpeed;
 		// Clip pitch
 		if (pitch < -static_cast<float>(std::numbers::pi / 2.0)) pitch = -static_cast<float>(std::numbers::pi / 2.0);
