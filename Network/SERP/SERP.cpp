@@ -1,5 +1,4 @@
 #include "SERP.h"
-#include "Utility/Formatting.h"
 
 #ifdef _WINDOWS
 #include <WinSock2.h>

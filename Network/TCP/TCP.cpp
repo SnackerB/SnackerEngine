@@ -3,12 +3,6 @@
 #ifdef _WINDOWS
 #include <WinSock2.h>
 #include <WS2tcpip.h>
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
 #endif // _WINDOWS
 #ifdef _LINUX
 #include <sys/socket.h>
@@ -26,6 +20,18 @@
 namespace SnackerEngine
 {
 
+	/// The IP address of the SERP server
+	static std::string SERPServerAddress = "45.131.109.173"; // "127.0.0.1"
+
+	bool setSERPServerIPAddress(std::string_view address)
+	{
+		std::string newAddress(address);
+		in_addr parsedAddress{};
+		if (inet_pton(AF_INET, newAddress.c_str(), &parsedAddress) != 1) return false;
+		SERPServerAddress = std::move(newAddress);
+		return true;
+	}
+
 	int getSERPServerPort()
 	{
 		return 7777;
@@ -40,8 +46,7 @@ namespace SnackerEngine
 	{
 		sockaddr_in result{};
 		result.sin_family = AF_INET;
-		//inet_pton(AF_INET, "127.0.0.1", &result.sin_addr.s_addr);
-	    inet_pton(AF_INET, "45.131.109.173", &result.sin_addr.s_addr);
+		inet_pton(AF_INET, SERPServerAddress.c_str(), &result.sin_addr.s_addr);
 		result.sin_port = htons(getSERPServerPort());
 		return result;
 	}
@@ -113,6 +118,13 @@ namespace SnackerEngine
 
 	ConnectResult connectToNonBlocking(SocketTCP& socket, const sockaddr_in& addr)
 	{
+		// Check if a previous connection attempt has failed in the meantime
+		int previousError = 0;
+		socklen_t length = sizeof(previousError);
+		if (getsockopt(socket.sock, SOL_SOCKET, SO_ERROR, (char*)&previousError, &length) == 0 && previousError != 0) {
+			return ConnectResult{ ConnectResult::Result::ERROR, previousError };
+		}
+		// Connect
 		int result = connect(socket.sock, (const sockaddr*)&addr, sizeof(sockaddr_in));
 		if (result == 0) {
 			return ConnectResult{ ConnectResult::Result::SUCCESS, 0 };
@@ -136,7 +148,6 @@ namespace SnackerEngine
 				return ConnectResult{ ConnectResult::Result::PENDING, 0 };
 			}
 			else if (error == EISCONN) {
-				socket.valid = true;
 				return ConnectResult{ ConnectResult::Result::SUCCESS, 0 };
 			}
 			else {
@@ -146,14 +157,22 @@ namespace SnackerEngine
 		}
 	}
 
+#ifdef _LINUX
+	// Sending over a closed connection should give an error instead of ending the program
+	// (otherwise os will send SIGPIPE, which we don't catch, and the program will terminate).
+	static constexpr int sendFlags = MSG_NOSIGNAL;
+#else
+	static constexpr int sendFlags = 0;
+#endif
+
 	bool sendTo(const SocketTCP& socket, ConstantBufferView buffer)
 	{
-		return send(socket.sock, (const char*) buffer.getDataPtr(), static_cast<int>(buffer.size()), 0) >= 0;
+		return send(socket.sock, (const char*) buffer.getDataPtr(), static_cast<int>(buffer.size()), sendFlags) >= 0;
 	}
 
 	std::optional<std::size_t> sendToNonBlocking(const SocketTCP& socket, ConstantBufferView buffer)
 	{
-		int result = send(socket.sock, (const char*)buffer.getDataPtr(), static_cast<int>(buffer.size()), 0);
+		int result = send(socket.sock, (const char*)buffer.getDataPtr(), static_cast<int>(buffer.size()), sendFlags);
 		if (result >= 0) return std::size_t(result);
 #ifdef _WINDOWS
 		int error = WSAGetLastError();

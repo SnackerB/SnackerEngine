@@ -19,10 +19,10 @@ namespace SnackerEngine
 		/// Resets the socket. Kills active connection. Returns false when creating a new socket fails.
 		bool resetSocket(int port = 0);
 		/// Tries to connect to the SERP server. Can be called repeatedly until the answer is either
-		/// SUCCESS or ERROR.
+		/// SUCCESS or ERROR. After ERROR, the socket must be reset before trying again.
 		ConnectResult connectToSERPServer();
 		/// Tries to receive data from the socket. Returns a buffer containing the received data.
-		/// If std::nullopt is returned, an error occurred.
+		/// If an error occurred, the corresponding member of ReceiveFromResult is set.
 		ReceiveFromResult receiveData();
 		/// Tries to send data through the socket. Returns the number of bytes sent, or std::nullopt
 		/// if the connection is broken.

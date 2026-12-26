@@ -29,10 +29,11 @@ namespace SnackerEngine
 		/// Number of bytes of the current messages that were already sent
 		std::size_t sentBytes{ 0 };
 		/// Helper function that parses as many messages as possible from the given buffer. Returns pointers to all fully parsed messages.
-		/// If a message is only partially obtained, it is placed in the temporaryMessage member variable. If at any point an error occurs,
-		/// eg. an invalid header is parsed, the parsing is aborted and std::nullopt is returned. This should lead to a disconnect.
-		/// After this function is called, the buffer can be emptied as all messages have been extracted. If at the end of parsing there remains
-		/// a buffer that is smaller than a SERPHeader, the buffer is returned and must be saved for the next call of this function.
+		/// If a message is only partially obtained, it is placed in the tempMessageHeader and tempMessageBuffer member variables. If at 
+		/// any point an error occurs, eg. an invalid header is parsed, the parsing is aborted and std::nullopt is returned. This should 
+		/// lead to a disconnect. After this function is called, the buffer can be emptied as all messages have been extracted. If at the 
+		/// end of parsing there remains a buffer that is smaller than a SERPHeader, the buffer is returned and must be saved for the next 
+		/// call of this function.
 		std::optional<std::pair<std::vector<std::unique_ptr<SERPMessage>>, ConstantBufferView>> parseMessages(ConstantBufferView buffer);
 	public:
 		/// Constructor
@@ -44,7 +45,7 @@ namespace SnackerEngine
 		bool reset();
 		/// Returns a reference to the underlying TCP Endpoint
 		TCPEndpoint& getTCPEndpoint() { return endpointTCP; };
-		/// Tries to connect to SERP 
+		/// Tries to connect to SERP server
 		ConnectResult connectToSERPServer() { return endpointTCP.connectToSERPServer(); }
 		/// Tries to receive messages through the endpoint. If std::nullopt is returned, this means there was an error when receiving.
 		std::optional<std::vector<std::unique_ptr<SERPMessage>>> receiveMessages();

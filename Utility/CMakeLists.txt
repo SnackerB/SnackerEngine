@@ -20,4 +20,7 @@ ADD_LIBRARY( Utility STATIC
     Handles/EventHandle.cpp)
 
 target_include_directories(Utility PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(Network PUBLIC Utility)
+
+if (NOT WIN32)
+    target_compile_definitions(Utility PUBLIC _LINUX)
+endif()

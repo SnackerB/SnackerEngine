@@ -12,3 +12,7 @@ ADD_LIBRARY( Math STATIC
 
 target_include_directories(Math PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(Math PUBLIC Utility)
+
+if (NOT WIN32)
+    target_compile_definitions(Math PUBLIC _LINUX)
+endif()

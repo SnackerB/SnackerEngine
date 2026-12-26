@@ -15,3 +15,8 @@ ADD_LIBRARY( Network STATIC
     SERP/StatusCodes.cpp)
 
 target_include_directories(Network PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(Network PUBLIC Utility)
+
+if (NOT WIN32)
+    target_compile_definitions(Network PUBLIC _LINUX)
+endif()

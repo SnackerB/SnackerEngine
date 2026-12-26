@@ -7,10 +7,6 @@
 #include <string>
 #include <optional>
 
-#ifdef _LINUX
-#include <cstdint>
-#endif // _LINUX
-
 namespace SnackerEngine
 {
 

@@ -1,10 +1,8 @@
 #pragma once
 
-#include <optional>
-#include <memory>
-
 #include "Utility/Buffer.h"
 
+#include <optional>
 #ifdef _WINDOWS
 #include <winsock2.h>
 #endif
@@ -16,6 +14,17 @@
 
 #ifdef ERROR
 #undef ERROR
+#endif
+
+#ifdef DELETE
+#undef DELETE
+#endif
+
+#ifdef min
+#undef min
+#endif
+#ifdef max
+#undef max
 #endif
 
 namespace SnackerEngine
@@ -37,10 +46,14 @@ namespace SnackerEngine
 		/// Copy constructor and assignment operator
 		SocketTCP(const SocketTCP& other) noexcept = delete;
 		SocketTCP& operator=(const SocketTCP& other) noexcept = delete;
-		// Default move constructor and assignment operator
+		// Move constructor and assignment operator
 		SocketTCP(SocketTCP&& other) noexcept;
 		SocketTCP& operator=(SocketTCP&& other) noexcept;
 	};
+
+	/// Sets the IP Address of the SERP server, eg. "127.0.0.1". Returns false if the address is
+	/// invalid, in which case the old one is kept. Must be called before connecting to the server.
+	bool setSERPServerIPAddress(std::string_view address);
 
 	/// Returns the port number of the SERP server in host byte order
 	int getSERPServerPort();
@@ -86,7 +99,7 @@ namespace SnackerEngine
 	/// Tries to connect the given socket to the given address
 	ConnectResult connectToNonBlocking(SocketTCP& socket, const sockaddr_in& addr);
 
-	/// Tries to send data to through the given socket.
+	/// Tries to send data through the given socket.
 	/// This is a blocking operation
 	bool sendTo(const SocketTCP& socket, ConstantBufferView buffer);
 
