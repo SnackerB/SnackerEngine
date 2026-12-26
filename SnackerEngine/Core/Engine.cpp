@@ -45,11 +45,15 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void Engine::callbackWindowResize(GLFWwindow* window, int width, int height)
 	{
-		setWindowSize(Vec2i(width, height));
+		// If the window is minimized, do nothing (would otherwise report (0, 0) as window size)
+		if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) return;
+		onUpdateWindowSize(Vec2i(width, height));
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::callbackWindowPos(GLFWwindow* window, int posX, int posY)
 	{
+		// If the window is minimized, do nothing (would otherwise report (-32000, -32000) as window position)
+		if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) return;
 		if (activeScene)
 		{
 			activeScene->callbackWindowPosition(Vec2i(posX, posY));
@@ -241,16 +245,11 @@ namespace SnackerEngine
 		if (nativeScreenDims.y < windowSize.y)
 			windowSize.y = nativeScreenDims.y;
 		GLCall(glfwSetWindowSize(Renderer::activeWindow, windowSize.x, windowSize.y));
-		onUpdateWindowSize(windowSize);
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::setWindowPosition(Vec2i windowPosition)
 	{
 		GLCall(glfwSetWindowPos(Renderer::activeWindow, windowPosition.x, windowPosition.y));
-		if (activeScene)
-		{
-			activeScene->callbackWindowResize(windowPosition);
-		}
 	}
 	//------------------------------------------------------------------------------------------------------
 	std::optional<std::string> Engine::getClipboardString()
