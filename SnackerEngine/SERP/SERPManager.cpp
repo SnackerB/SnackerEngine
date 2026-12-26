@@ -486,7 +486,7 @@ namespace SnackerEngine
 				return { ConnectResult::Result::PENDING, "" };
 			}
 			else if (result.result == SnackerEngine::ConnectResult::Result::ERROR) {
-				endpointSERP.resetSocket();
+				endpointSERP.reset();
 				return { ConnectResult::Result::ERROR, "Connecting to SERP server failed with error code " + to_string(result.error) };
 			}
 			else return { ConnectResult::Result::PENDING, "" };
@@ -503,12 +503,12 @@ namespace SnackerEngine
 						return { ConnectResult::Result::SUCCESS, "" };
 					}
 					else {
-						endpointSERP.resetSocket();
+						endpointSERP.reset();
 						return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, Server sent invalid SERPID \"" + serpIDResponse->getResponse().content.to_string() + "\"" };
 					}
 				}
 				else {
-					endpointSERP.resetSocket();
+					endpointSERP.reset();
 					return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, Server sent invalid message." };
 				}
 			}
@@ -518,7 +518,7 @@ namespace SnackerEngine
 			}
 			case PendingResponse::Status::TIMEOUT:
 			{
-				endpointSERP.resetSocket();
+				endpointSERP.reset();
 				return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, timeout while waiting for SERPID." };
 			}
 			default:
@@ -611,7 +611,7 @@ namespace SnackerEngine
 			sendMessage(request_new);
 			// Construct pendingResponse objects
 			std::vector<PendingResponse> pendingResponses;
-			pendingResponses.reserve(max(request_new->getDestinations().size(), 1));
+			pendingResponses.reserve(std::max<std::size_t>(request_new->getDestinations().size(), 1));
 			std::unordered_map<uint16_t, PendingResponse*> tempMap;
 			for (auto destination : request_new->getDestinations()) {
 				pendingResponses.emplace_back(this, request_new->getHeader().messageID, destination);

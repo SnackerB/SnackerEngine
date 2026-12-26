@@ -99,7 +99,7 @@ namespace SnackerEngine
 		}
 
 		// Compute tangents and bitangents
-		auto tangentBitangent = computeTangentBiTangent(positions, texCoords, indices, false);
+		auto tangentBitangent = computeTangentBitangent(positions, texCoords, indices, false);
 
 		std::vector<float> verticesFinal(numVertices * (3 + 3 + 2 + 3));
 		for (unsigned int i = 0; i < numVertices; i++)

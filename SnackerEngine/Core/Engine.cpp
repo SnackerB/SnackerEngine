@@ -134,8 +134,6 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	bool Engine::initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName, const std::string& resourceFolderPath)
 	{
-		// Seed RNG
-		initializeRNG();
 		// Initialize Renderer class and create window
 		if (!Renderer::initialize(windowWidth, windowHeight, windowName))
 			return false;
@@ -180,7 +178,7 @@ namespace SnackerEngine
 	void Engine::startup()
 	{
 		// Create timer for capping draw fps TODO: Make this variable
-		Timer drawTimer((unsigned int)0);
+		Timer drawTimer;
 		lastUpdateTime = std::chrono::high_resolution_clock::now();
 		// Main loop
 		running = true;
@@ -326,7 +324,7 @@ namespace SnackerEngine
 			if (std::filesystem::exists(fullPath)) {
 				try
 				{
-					return loadJSON(fullPath);
+					return loadJson(fullPath);
 				}
 				catch (const std::exception& e)
 				{
@@ -346,7 +344,7 @@ namespace SnackerEngine
 			if (std::filesystem::exists(fullPath)) {
 				try
 				{
-					saveJSON(json, fullPath);
+					saveJson(json, fullPath);
 					return true;
 				}
 				catch (const std::exception&) 
@@ -359,7 +357,7 @@ namespace SnackerEngine
 			std::string fullPath = resourcePaths.front() + path;
 			try
 			{
-				saveJSON(json, fullPath);
+				saveJson(json, fullPath);
 				return true;
 			}
 			catch (const std::exception&) 
