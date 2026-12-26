@@ -330,8 +330,8 @@ namespace SnackerEngine
 			Mat4f translationMatrix = Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f));
 			shader.setUniform<Mat4f>("u_model", translationMatrix * modelMatrix);
 			shader.setUniform<Color4f>("u_color", backgroundColor);
-			if (roundedCorners != 0.0f || borderThickness != 0.0f) {
-				shader.setUniform<Vec2f>("u_size", getSize());
+			if (!roundedCorners.isZero() || borderThickness != 0.0f) {
+				shader.setUniform<Vec2f>("u_size", Vec2f(getSize()));
 				if (!roundedCorners.isZero()) {
 					if (roundedCorners.allEqual()) shader.setUniform<float>("u_roundedCorners", roundedCorners[0]);
 					else shader.setUniform<Vec4f>("u_roundedCorners", roundedCorners);
@@ -356,8 +356,8 @@ namespace SnackerEngine
 			Mat4f translationMatrix = Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f));
 			shader.setUniform<Mat4f>("u_model", translationMatrix * Mat4f::Translate(Vec3f(translate.x, translate.y, 0.0f)) * modelMatrix * Mat4f::Scale(Vec3f(scale.x, scale.y, 0.0f)));
 			shader.setUniform<Color4f>("u_color", backgroundColor);
-			if (roundedCorners != 0.0f || borderThickness != 0.0f) {
-				shader.setUniform<Vec2f>("u_size", getSize());
+			if (!roundedCorners.isZero() || borderThickness != 0.0f) {
+				shader.setUniform<Vec2f>("u_size", Vec2f(getSize()));
 				if (!roundedCorners.isZero()) {
 					if (roundedCorners.allEqual()) shader.setUniform<float>("u_roundedCorners", roundedCorners[0]);
 					else shader.setUniform<Vec4f>("u_roundedCorners", roundedCorners);

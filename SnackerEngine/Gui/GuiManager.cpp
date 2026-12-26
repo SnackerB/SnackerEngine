@@ -227,7 +227,7 @@ namespace SnackerEngine
 			}
 		}
 		// Callback mouseMotion, because we could collide with moved elements!
-		callbackMouseMotion(currentMousePosition);
+		callbackMouseMotion(Vec2d(currentMousePosition));
 	}
 	//--------------------------------------------------------------------------------------------------
 	void GuiManager::signUpAnimatable(std::unique_ptr<GuiElementAnimatable>&& animatable)
@@ -588,7 +588,7 @@ namespace SnackerEngine
 		child.onRegister();
 		registerForEnforcingLayoutsUpAndDown(child.guiID);
 		// Callback mouseMotion, because we could collide with the new element!
-		callbackMouseMotion(currentMousePosition);
+		callbackMouseMotion(Vec2d(currentMousePosition));
 		return true;
 	}
 	//--------------------------------------------------------------------------------------------------
@@ -859,7 +859,7 @@ namespace SnackerEngine
 		guiElement.onRegister();
 		registerForEnforcingLayoutsUpAndDown(guiElement.guiID);
 		// Callback mouseMotion, because we could collide with the new element!
-		callbackMouseMotion(currentMousePosition);
+		callbackMouseMotion(Vec2d(currentMousePosition));
 	}
 	//--------------------------------------------------------------------------------------------------
 	void GuiManager::registerAndMoveElementPtr(std::unique_ptr<GuiElement>&& guiElement)
@@ -880,7 +880,7 @@ namespace SnackerEngine
 				element.onRegister();
 				registerForEnforcingLayoutsUpAndDown(element.guiID);
 				// Callback mouseMotion, because we could collide with the new element!
-				callbackMouseMotion(currentMousePosition);
+				callbackMouseMotion(Vec2d(currentMousePosition));
 				return;
 			}
 			else {
@@ -903,7 +903,7 @@ namespace SnackerEngine
 		element.onRegister();
 		registerForEnforcingLayoutsUpAndDown(element.guiID);
 		// Callback mouseMotion, because we could collide with the new element!
-		callbackMouseMotion(currentMousePosition);
+		callbackMouseMotion(Vec2d(currentMousePosition));
 	}
 	//--------------------------------------------------------------------------------------------------
 	void GuiManager::moveElementPtr(std::unique_ptr<GuiElement>&& guiElement)
@@ -1256,7 +1256,7 @@ namespace SnackerEngine
 	void GuiManager::callbackMouseMotion(const Vec2d& position)
 	{
 		processSignOffQueue();
-		currentMousePosition = position;
+		currentMousePosition = Vec2i(position);
 		for (const auto& guiID : eventSetMouseMotion) {
 			auto element = getGuiElement(guiID);
 			if (!element) continue;

@@ -226,15 +226,15 @@ namespace SnackerEngine
 		if (isMoving) {
 			GuiElement* parent = getElement(getParentID());
 			if (parent) {
-				Vec2f newPosition = parent->getMouseOffset() - mouseOffset;
+				Vec2i newPosition = parent->getMouseOffset() - mouseOffset;
 				setPosition(newPosition);
 			}
 		}
 		else if (isResizing) {
-			Vec2f newSize = getMouseOffset() + Vec2f(static_cast<float>(resizeButtonSize)) - mouseOffset;
+			Vec2i newSize = getMouseOffset() + Vec2i(resizeButtonSize) - mouseOffset;
 			// Clip size
-			if (newSize.x < resizeButtonSize) newSize.x = static_cast<float>(resizeButtonSize);
-			if (newSize.y < resizeButtonSize) newSize.y = static_cast<float>(resizeButtonSize);
+			if (newSize.x < resizeButtonSize) newSize.x = resizeButtonSize;
+			if (newSize.y < resizeButtonSize) newSize.y = resizeButtonSize;
 			setSize(newSize);
 		}
 	}
@@ -248,7 +248,7 @@ namespace SnackerEngine
 			if (isCollidingWithResizeButton(mouseOffset)) {
 				isResizing = true;
 				// When were resizing the mouse offset is relative to the top left corner of the resize button
-				mouseOffset = mouseOffset - getSize() + Vec2f(static_cast<float>(resizeButtonSize));
+				mouseOffset = mouseOffset - getSize() + Vec2i(resizeButtonSize);
 			}
 			else {
 				isMoving = true;

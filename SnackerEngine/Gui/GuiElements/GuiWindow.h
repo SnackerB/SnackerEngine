@@ -28,7 +28,7 @@ namespace SnackerEngine
 		/// If this is set to true, the window is currently being resized
 		bool isResizing = false;
 		/// Original mouse position when the moving/resizing started
-		Vec2f mouseOffset{};
+		Vec2i mouseOffset{};
 		/// Computes the model matrices
 		void computeResizeButtonModelMatrix();
 		/// Helper function that returns true if the given position vector 

@@ -86,18 +86,18 @@ namespace SnackerEngine
 		// Reposition text to fit cursor in bounding box
 		if (repositionTextToFitCursor) {
 			textPosition = cursorPosition - cursorOffsetFromText;
-			Vec2i defaultTextPosition = computeTextPosition();
+			Vec2i defaultTextPosition = Vec2i(computeTextPosition());
 			if (textPosition.x > defaultTextPosition.x) {
 				computeTextOffsetAndCursorOffset();
 				return;
 			}
 			if (textPosition.x + getTextSize().x < getWidth() - getLeftBorder()) {
 				textPosition.x = getWidth() - getLeftBorder() - getTextSize().x;
-				textOffset = textPosition - defaultTextPosition;
+				textOffset = textPosition - Vec2f(defaultTextPosition);
 				computeTextOffsetAndCursorOffsetKeepTextOffset();
 				return;
 			}
-			textOffset = textPosition - defaultTextPosition;
+			textOffset = textPosition - Vec2f(defaultTextPosition);
 		}
 		cursorPosition = textPosition + cursorOffsetFromText;
 	}
@@ -119,7 +119,7 @@ namespace SnackerEngine
 			textPosition = cursorPosition + newCursorOffsetFromText - cursorOffsetFromText*2;
 			cursorOffsetFromText = newCursorOffsetFromText;
 			cursorPosition = textPosition + cursorOffsetFromText;
-			Vec2i defaultTextPosition = computeTextPosition();
+			Vec2i defaultTextPosition = Vec2i(computeTextPosition());
 			if (textPosition.x > defaultTextPosition.x) {
 				computeTextOffsetAndCursorOffset();
 				return;
@@ -130,7 +130,7 @@ namespace SnackerEngine
 				textPosition += textOffset;
 			}
 			else {
-				textOffset = textPosition - defaultTextPosition;
+				textOffset = textPosition - Vec2f(defaultTextPosition);
 			}
 		}
 		cursorPosition = textPosition + cursorOffsetFromText;
@@ -159,8 +159,8 @@ namespace SnackerEngine
 	Vec2d GuiEditBox::getMouseOffsetToText()
 	{
 		// Get mouse offset to upper left corner of element
-		Vec2d mousePos = getMouseOffset();
-		mousePos = Vec2i(-static_cast<int>(textPosition.x), -static_cast<int>(textPosition.y)) + Vec2i(static_cast<int>(mousePos.x), -static_cast<int>(mousePos.y));
+		Vec2d mousePos = Vec2d(getMouseOffset());
+		mousePos = Vec2d(Vec2i(-static_cast<int>(textPosition.x), -static_cast<int>(textPosition.y)) + Vec2i(static_cast<int>(mousePos.x), -static_cast<int>(mousePos.y)));
 		mousePos /= pointsToPixels(1.0);
 		return mousePos;
 	}
@@ -290,8 +290,8 @@ namespace SnackerEngine
 			Renderer::draw(guiManager->getModelSquare());
 		}
 		// Draw text
-		if (displayPlaceholderText) drawText(worldPosition + textOffset, placeholderTextColor);
-		else drawText(worldPosition + textOffset);
+		if (displayPlaceholderText) drawText(worldPosition + Vec2i(textOffset), placeholderTextColor);
+		else drawText(worldPosition + Vec2i(textOffset));
 		// Draw cursor
 		if (cursorIsVisible) {
 			Shader tempShader = guiManager->getAlphaColorShader();

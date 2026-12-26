@@ -210,7 +210,7 @@ namespace SnackerEngine
 		case SnackerEngine::GuiImage::GuiImageMode::FIT_IMAGE_TO_SIZE:
 		{
 			const Vec2i& size = getSize();
-			scaleVector = texture.getSize();
+			scaleVector = Vec2f(texture.getSize());
 			// Make texture as large as possible in x direction
 			float factor = static_cast<float>(size.x) / static_cast<float>(scaleVector.x);
 			scaleVector.y = scaleVector.y * factor;

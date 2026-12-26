@@ -422,7 +422,7 @@ namespace SnackerEngine
 	template<typename T>
 	inline void GuiSliderBox<T>::computeSliderButtonModelMatrix()
 	{
-		sliderButtonModelMatrix = Mat4f::TranslateAndScale(Vec3i(sliderButtonOffsetX, -getHeight(), 0), Vec3i(sliderButtonWidth, getHeight(), 0));
+		sliderButtonModelMatrix = Mat4f::TranslateAndScale(Vec3f(sliderButtonOffsetX, -getHeight(), 0), Vec3f(sliderButtonWidth, getHeight(), 0));
 	}
 	//--------------------------------------------------------------------------------------------------
 	template<typename T>

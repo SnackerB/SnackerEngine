@@ -271,7 +271,7 @@ namespace SnackerEngine
 	//--------------------------------------------------------------------------------------------------
 	Vec2f GuiTextBox::computeTextPosition()
 	{
-		if (!dynamicText) return Vec2i();
+		if (!dynamicText) return Vec2f(0.0f, 0.0f);
 		// Compute offset due to centering
 		Vec2f textOffset = Vec2f(0.0f, 0.0f);
 		// Compute horizontal alignment
