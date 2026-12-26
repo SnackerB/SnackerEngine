@@ -15,7 +15,7 @@ namespace SnackerEngine
 	GuiTextBox::SizeHintModes GuiTextBox::defaultSizeHintModes = { GuiTextBox::SizeHintMode::ARBITRARY, GuiTextBox::SizeHintMode::ARBITRARY, GuiTextBox::SizeHintMode::ARBITRARY };
 	//--------------------------------------------------------------------------------------------------
 	/// Helper functions for parsing JSON
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag)
 	{
 		if (!json.is_string()) {
 			warningLogger << LOGGER::BEGIN << "GuiDynamicTextBox option \"textScaleMode\" has to be given as string." << LOGGER::ENDL;
@@ -31,7 +31,7 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid textScaleMode." << LOGGER::ENDL;
 		return false;
 	}
-	template<> GuiTextBox::TextScaleMode parseJSON(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag)
+	GuiTextBox::TextScaleMode parseJson(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag)
 	{
 		if (json == "DONT_SCALE") return GuiTextBox::TextScaleMode::DONT_SCALE;
 		if (json == "SCALE_UP") return GuiTextBox::TextScaleMode::SCALE_UP;
@@ -42,7 +42,7 @@ namespace SnackerEngine
 		if (json == "RECOMPUTE_UP_DOWN") return GuiTextBox::TextScaleMode::RECOMPUTE_UP_DOWN;
 		return GuiTextBox::TextScaleMode::DONT_SCALE;
 	}
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag)
 	{
 		if (!json.is_string()) {
 			warningLogger << LOGGER::BEGIN << "GuiDynamicTextBox option \"sizeHintMode\" has to be given as string." << LOGGER::ENDL;
@@ -55,7 +55,7 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid sizeHintMode." << LOGGER::ENDL;
 		return false;
 	}
-	template<> GuiTextBox::SizeHintMode parseJSON(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag)
+	GuiTextBox::SizeHintMode parseJson(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag)
 	{
 		if (json == "ARBITRARY") return GuiTextBox::SizeHintMode::ARBITRARY;
 		if (json == "SET_TO_TEXT_SIZE") return GuiTextBox::SizeHintMode::SET_TO_TEXT_SIZE;
@@ -63,7 +63,7 @@ namespace SnackerEngine
 		if (json == "SET_TO_TEXT_HEIGHT") return GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT;
 		return GuiTextBox::SizeHintMode::ARBITRARY;
 	}
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<DynamicText::ParseMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<DynamicText::ParseMode> tag)
 	{
 		if (!json.is_string()) {
 			warningLogger << LOGGER::BEGIN << "GuiDynamicTextBox option \"parseMode\" has to be given as string." << LOGGER::ENDL;
@@ -75,7 +75,7 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid parseMode." << LOGGER::ENDL;
 		return false;
 	}
-	template<> DynamicText::ParseMode parseJSON(const nlohmann::json& json, JsonTag<DynamicText::ParseMode> tag)
+	DynamicText::ParseMode parseJson(const nlohmann::json& json, JsonTag<DynamicText::ParseMode> tag)
 	{
 		if (json == "WORD_BY_WORD") return DynamicText::ParseMode::WORD_BY_WORD;
 		if (json == "CHARACTERS") return DynamicText::ParseMode::CHARACTERS;

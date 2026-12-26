@@ -8,7 +8,7 @@ namespace SnackerEngine
 		: GuiLayout(), mode(mode) {}
 	//--------------------------------------------------------------------------------------------------
 	/// Helper functions for parsing JSON
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<GuiPositioningLayout::Mode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiPositioningLayout::Mode> tag)
 	{
 		if (!json.is_string()) {
 			warningLogger << LOGGER::BEGIN << "GuiPositioningLayout::Mode has to be given as string." << LOGGER::ENDL;
@@ -27,7 +27,7 @@ namespace SnackerEngine
 		return false;
 	}
 	//--------------------------------------------------------------------------------------------------
-	template<> GuiPositioningLayout::Mode parseJSON(const nlohmann::json& json, JsonTag<GuiPositioningLayout::Mode> tag)
+	GuiPositioningLayout::Mode parseJson(const nlohmann::json& json, JsonTag<GuiPositioningLayout::Mode> tag)
 	{
 		if (json == "CENTER") return GuiPositioningLayout::Mode::CENTER;
 		if (json == "LEFT") return GuiPositioningLayout::Mode::LEFT;

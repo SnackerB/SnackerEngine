@@ -6,7 +6,7 @@ namespace SnackerEngine
 {
 	//--------------------------------------------------------------------------------------------------
 	/// Helper functions for parsing JSON
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag)
 	{
 		if (!json.is_string()) {
 			warningLogger << LOGGER::BEGIN << "GuiScaleButton option \"ButtonScaleMode\" has to be given as string." << LOGGER::ENDL;
@@ -17,7 +17,7 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid ButtonScaleMode." << LOGGER::ENDL;
 		return false;
 	}
-	template<> GuiScaleButton::ButtonScaleMode parseJSON(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag)
+	GuiScaleButton::ButtonScaleMode parseJson(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag)
 	{
 		if (json == "SCALE_PROPORTIONAL") return GuiScaleButton::ButtonScaleMode::SCALE_PROPORTIONAL;
 		if (json == "SCALE_PIXELS") return GuiScaleButton::ButtonScaleMode::SCALE_PIXELS;

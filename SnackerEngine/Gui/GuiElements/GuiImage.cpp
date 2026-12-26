@@ -9,7 +9,7 @@ namespace SnackerEngine
 	Shader GuiImage::defaultImageShader{};
 	Texture GuiImage::defaultTexture{};
 	//------------------------------------------------------------------------------------------------------
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag)
 	{
 		if (!json.is_string()) return false;
 		std::string temp = static_cast<std::string>(json);
@@ -18,7 +18,7 @@ namespace SnackerEngine
 		return false;
 	}
 	//------------------------------------------------------------------------------------------------------
-	template<> GuiImage::GuiImageMode parseJSON(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag)
+	GuiImage::GuiImageMode parseJson(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag)
 	{
 		std::string temp = static_cast<std::string>(json);
 		if (temp == "RESIZE_TO_IMAGE_SIZE") return GuiImage::GuiImageMode::RESIZE_TO_IMAGE_SIZE;
@@ -26,7 +26,7 @@ namespace SnackerEngine
 		return GuiImage::GuiImageMode::FIT_IMAGE_TO_SIZE;
 	}
 	//------------------------------------------------------------------------------------------------------
-	template<> bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag)
 	{
 		if (!json.is_string()) return false;
 		std::string temp = static_cast<std::string>(json);
@@ -37,7 +37,7 @@ namespace SnackerEngine
 		return false;
 	}
 	//------------------------------------------------------------------------------------------------------
-	template<> GuiImage::GuiImageSizeHintMode parseJSON(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag)
+	GuiImage::GuiImageSizeHintMode parseJson(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag)
 	{
 		std::string temp = static_cast<std::string>(json);
 		if (temp == "ARBITRARY") return GuiImage::GuiImageSizeHintMode::ARBITRARY;
