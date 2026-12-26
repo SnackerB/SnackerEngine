@@ -47,7 +47,7 @@ namespace SnackerEngine
 	/// Returns the port number of the SERP server incomingDataRequest socket in host byte order
 	int getSERPServerDataPort();
 	/// Returns the address of the SERP server
-	sockaddr_in getSERPServerAdressTCP();
+	sockaddr_in getSERPServerAddressTCP();
 
 	/// Compares two sockaddr_in and returns true when they are equal
 	bool compare(const sockaddr_in& addr1, const sockaddr_in& addr2);
@@ -56,7 +56,7 @@ namespace SnackerEngine
 	std::string addressToString(const sockaddr_in& addr);
 
 	/// Creates a blocking TCP socket and binds it to the given port.
-	/// If port is set to zero, the system will chose the port number.
+	/// If port is set to zero, the system will choose the port number.
 	std::optional<SocketTCP> createSocketTCP(int port = 0);
 
 	/// Sets the given socket to non-blocking. Returns true on success
@@ -111,9 +111,9 @@ namespace SnackerEngine
 	ReceiveFromResult receiveFromNonBlocking(const SocketTCP& socket, BufferView storageBuffer);
 
 	/// Accepts a connection request on the given socket. The given socket should
-	/// be marked as listening. If currently no request is present, an empty optional
-	/// is returned. If a request is present, the returned TCP socket can be used to
-	/// communicate over the newly created connection
+	/// be marked as listening. The returned TCP socket can be used to
+	/// communicate over the newly created connection. An empty optional is returned
+	/// if something went wrong.	
 	std::optional<SocketTCP> acceptConnectionRequest(SocketTCP& socket);
 
 	/// Waits until data can be sent through the socket, or until the timeout (in ms) 

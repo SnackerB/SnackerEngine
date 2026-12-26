@@ -1,6 +1,6 @@
 #include "Network.h"
 
-#include <exception>
+#include <stdexcept>
 
 #ifdef _WINDOWS
 #include <WinSock2.h>
@@ -15,7 +15,7 @@ namespace SnackerEngine
 		WSAData wsaData;
 		WORD DllVersion = MAKEWORD(2, 1);
 		if (WSAStartup(DllVersion, &wsaData) != 0) {
-			throw std::exception("Winsock Connection Failed!");
+			throw std::runtime_error("Winsock Connection Failed!");
 		}
 #endif // _WINDOWS
 	}

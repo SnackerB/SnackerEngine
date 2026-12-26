@@ -156,20 +156,11 @@ namespace SnackerEngine
 		for (std::size_t i = 0; i < count; ++i) {
 			std::uint16_t destination;
 			memcpy(&destination, &bufferView[i * sizeof(uint16_t)], sizeof(uint16_t));
+			destination = ntohs(destination);
 			if (destination > 9999) return {};
-			destinations.insert(ntohs(destination));
+			destinations.insert(destination);
 		}
 		return destinations;
-	}
-
-	SERPMessage::SERPMessage(const SERPMessage& other)
-		: header(other.header), destinations(other.destinations) {}
-
-	SERPMessage& SERPMessage::operator=(const SERPMessage& other)
-	{
-		this->header = other.header;
-		this->destinations = other.destinations;
-		return *this;
 	}
 
 	bool SERPMessage::isResponse() const

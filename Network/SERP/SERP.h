@@ -67,8 +67,8 @@ namespace SnackerEngine
 	public:
 		virtual ~SERPMessage() = default;
 		// Copy constructor and assignment operator
-		SERPMessage(const SERPMessage& other);
-		SERPMessage& operator=(const SERPMessage& other);
+		SERPMessage(const SERPMessage& other) = default;
+		SERPMessage& operator=(const SERPMessage& other) = default;
 		// Move constructor and assignment operator
 		SERPMessage(SERPMessage&& other) = default;
 		SERPMessage& operator=(SERPMessage&& other) = default;
@@ -97,7 +97,7 @@ namespace SnackerEngine
 		/// Serializes this message into a buffer
 		virtual Buffer serialize() override;
 	public:
-		/// Helper function for splitting the target path at backslash characters
+		/// Helper function for splitting the target path at slash characters ('/')
 		static std::vector<std::string> splitTargetPath(const std::string& target);
 		// Copy constructor and assignment operator
 		SERPRequest(const SERPRequest& other);

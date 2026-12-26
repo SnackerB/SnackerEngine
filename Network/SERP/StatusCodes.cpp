@@ -4,7 +4,7 @@
 namespace SnackerEngine
 {
 
-	bool isSuccessfullResponse(ResponseStatusCode code)
+	bool isSuccessfulResponse(ResponseStatusCode code)
 	{
 		return code == ResponseStatusCode::OK;
 	}

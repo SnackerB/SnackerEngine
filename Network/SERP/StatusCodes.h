@@ -31,8 +31,8 @@ namespace SnackerEngine
 		REQUEST_TIMEOUT = 408,
 	};
 
-	/// Checks if the given response status code is a successfull response code
-	bool isSuccessfullResponse(ResponseStatusCode code);
+	/// Checks if the given response status code is a successful response code
+	bool isSuccessfulResponse(ResponseStatusCode code);
 	/// Checks if the given response status code is a client or server error response code
 	bool isErrorResponse(ResponseStatusCode code);
 

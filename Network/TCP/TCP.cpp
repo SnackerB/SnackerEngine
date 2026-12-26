@@ -3,7 +3,6 @@
 #ifdef _WINDOWS
 #include <WinSock2.h>
 #include <WS2tcpip.h>
-#include <tchar.h>
 #ifdef min
 #undef min
 #endif
@@ -37,19 +36,12 @@ namespace SnackerEngine
 		return 7778;
 	}
 
-	sockaddr_in getSERPServerAdressTCP()
+	sockaddr_in getSERPServerAddressTCP()
 	{
 		sockaddr_in result{};
-		memset(&result, 0, sizeof(sockaddr_in));
 		result.sin_family = AF_INET;
-#ifdef _WINDOWS
-		//InetPton(AF_INET, _T("127.0.0.1"), &result.sin_addr.s_addr);
-		InetPton(AF_INET, _T("45.131.109.173"), &result.sin_addr.s_addr);
-#endif // _WINDOWS
-#ifdef _LINUX
 		//inet_pton(AF_INET, "127.0.0.1", &result.sin_addr.s_addr);
 	    inet_pton(AF_INET, "45.131.109.173", &result.sin_addr.s_addr);
-#endif // _LINUX
 		result.sin_port = htons(getSERPServerPort());
 		return result;
 	}
@@ -248,15 +240,15 @@ namespace SnackerEngine
 	{
 		SocketTCP newSocket{};
 #ifdef _WINDOWS
-			int addrLen = sizeof(sockaddr_in);
-			newSocket.sock = accept(socket.sock, (sockaddr*)&newSocket.addr, &addrLen);
-			if (newSocket.sock == -1) {
+		int addrLen = sizeof(sockaddr_in);
+		newSocket.sock = accept(socket.sock, (sockaddr*)&newSocket.addr, &addrLen);
+		if (newSocket.sock == -1) {
 			std::cout << "accept() failed with errorcode " << WSAGetLastError() << std::endl;
 #endif // _WINDOWS
 #ifdef _LINUX
-			unsigned int addrLen = sizeof(sockaddr_in);
-			newSocket.sock = accept(socket.sock, (sockaddr*)&newSocket.addr, &addrLen);
-			if (newSocket.sock == -1) {
+		unsigned int addrLen = sizeof(sockaddr_in);
+		newSocket.sock = accept(socket.sock, (sockaddr*)&newSocket.addr, &addrLen);
+		if (newSocket.sock == -1) {
 			std::cout << "accept() failed with error " << errno << " " << strerror(errno) << std::endl;
 #endif // _LINUX
 			return std::nullopt;
@@ -266,7 +258,7 @@ namespace SnackerEngine
 	}
 
 	SocketTCP::SocketTCP()
-		: sock{ -1 }, addr{}, valid{ false } {}
+		: sock(-1), addr{}, valid{ false } {}
 
 	SocketTCP::~SocketTCP()
 	{

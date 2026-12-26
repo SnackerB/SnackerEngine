@@ -18,11 +18,11 @@ namespace SnackerEngine
 		explicit TCPEndpoint(SocketTCP socket);
 		/// Resets the socket. Kills active connection. Returns false when creating a new socket fails.
 		bool resetSocket(int port = 0);
-		/// Tries to connect to the SERP server. Can be called repeatedly until the answor is either
+		/// Tries to connect to the SERP server. Can be called repeatedly until the answer is either
 		/// SUCCESS or ERROR.
 		ConnectResult connectToSERPServer();
 		/// Tries to receive data from the socket. Returns a buffer containing the received data.
-		/// If std::nullopt is returned, an error occured.
+		/// If std::nullopt is returned, an error occurred.
 		ReceiveFromResult receiveData();
 		/// Tries to send data through the socket. Returns the number of bytes sent, or std::nullopt
 		/// if the connection is broken.

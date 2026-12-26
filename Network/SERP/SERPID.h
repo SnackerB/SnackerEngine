@@ -23,7 +23,7 @@ namespace SnackerEngine
 		unsigned int id;
 	public:
 		SERPID(unsigned int id = 0)
-			: id{ id } { ASSERT(id < 1000); }
+			: id{ id } { ASSERT(id < 10000); }
 		operator unsigned int() const { return id; }
 		static const SERPID SERVER_ID;
 	};

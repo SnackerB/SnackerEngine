@@ -42,11 +42,11 @@ namespace SnackerEngine
 		/// Resets the endpoint: Kills the active connection and discards all partially received and unsent messages.
 		/// Must not be called while another thread is using this endpoint.
 		bool reset();
-		/// Returns a const reference to the underlying TCP Endpoint
+		/// Returns a reference to the underlying TCP Endpoint
 		TCPEndpoint& getTCPEndpoint() { return endpointTCP; };
 		/// Tries to connect to SERP 
 		ConnectResult connectToSERPServer() { return endpointTCP.connectToSERPServer(); }
-		/// Tries to receive messages through the endpoint. If std::nullopt is returned, this means there was an error when recieving.
+		/// Tries to receive messages through the endpoint. If std::nullopt is returned, this means there was an error when receiving.
 		std::optional<std::vector<std::unique_ptr<SERPMessage>>> receiveMessages();
 		/// Helper function that finalizes and serializes a message. Safe to call from any thread.
 		Buffer finalizeAndSerialize(SERPMessage& message, bool setMessageID = true);
@@ -58,7 +58,7 @@ namespace SnackerEngine
 		unsigned int getMaxContentLength() const { return maxContentLength; }
 		/// Setters
 		void setMaxContentLength(unsigned int maxContentLength) { this->maxContentLength = maxContentLength; }
-		/// Performs one unblocking send call on the first message in the messagesToBeSent queue. Should be called regularly.
+		/// Performs as many unblocking send calls as possible, trying to process the messagesToBeSent queue. Should be called regularly.
 		void updateSend();
 	};
 

@@ -28,7 +28,7 @@ namespace SnackerEngine
 
 	ConnectResult TCPEndpoint::connectToSERPServer()
 	{
-		return connectToNonBlocking(socket, getSERPServerAdressTCP());
+		return connectToNonBlocking(socket, getSERPServerAddressTCP());
 	}
 
 	ReceiveFromResult TCPEndpoint::receiveData()
