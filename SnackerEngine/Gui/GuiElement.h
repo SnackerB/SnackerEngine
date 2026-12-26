@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Math/Vec.h"
 #include "Utility/Json.h"
+#include "Math/VecJson.h"
 #include "Gui/SizeHints.h"
 #include "Gui\Text\Font.h"
 #include "Gui\GuiID.h"
