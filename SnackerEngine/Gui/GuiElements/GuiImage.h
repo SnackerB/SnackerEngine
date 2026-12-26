@@ -94,4 +94,8 @@ namespace SnackerEngine
 		virtual std::unique_ptr<GuiElementAnimatable> animateRotationAngle(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction = AnimationFunction::linear);
 	};
 
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag);
+	GuiImage::GuiImageMode parseJson(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag);
+	GuiImage::GuiImageSizeHintMode parseJson(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag);
 }

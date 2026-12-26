@@ -93,4 +93,6 @@ namespace SnackerEngine
 		void setHorizontalBorderRightInternal(unsigned horizontalBorderRight) { this->horizontalBorderRight = horizontalBorderRight; }
 	};
 	//--------------------------------------------------------------------------------------------------
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiVerticalLayout::VerticalLayoutMode> tag);
+	GuiVerticalLayout::VerticalLayoutMode parseJson(const nlohmann::json& json, JsonTag<GuiVerticalLayout::VerticalLayoutMode> tag);
 }

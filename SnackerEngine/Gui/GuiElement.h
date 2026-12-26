@@ -415,6 +415,9 @@ namespace SnackerEngine
 
 	};
 
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiElement::ResizeMode> tag);
+	GuiElement::ResizeMode parseJson(const nlohmann::json& json, JsonTag<GuiElement::ResizeMode> tag);
+
 	/*
 	// =================================================================================================
 	// Class template for new GuiElements!

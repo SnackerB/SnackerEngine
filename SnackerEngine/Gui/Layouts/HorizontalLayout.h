@@ -90,4 +90,6 @@ namespace SnackerEngine
 		virtual void enforceLayout() override;
 	};
 	//--------------------------------------------------------------------------------------------------
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiHorizontalLayout::HorizontalLayoutMode> tag);
+	GuiHorizontalLayout::HorizontalLayoutMode parseJson(const nlohmann::json& json, JsonTag<GuiHorizontalLayout::HorizontalLayoutMode> tag);
 }

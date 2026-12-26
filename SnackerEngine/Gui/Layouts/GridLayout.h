@@ -113,4 +113,6 @@ namespace SnackerEngine
 		virtual void enforceLayout() override;
 	};
 	//--------------------------------------------------------------------------------------------------
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiGridLayout::Mode> tag);
+	GuiGridLayout::Mode parseJson(const nlohmann::json& json, JsonTag<GuiGridLayout::Mode> tag);
 }

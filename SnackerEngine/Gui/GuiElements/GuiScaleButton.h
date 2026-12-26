@@ -108,4 +108,7 @@ namespace SnackerEngine
 		const Vec2f& getTranslateText() { return translateText; }
 		const Vec2f& getScaleText() { return scaleText; }
 	};	
+
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag);
+	GuiScaleButton::ButtonScaleMode parseJson(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag);
 }

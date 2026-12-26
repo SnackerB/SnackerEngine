@@ -251,4 +251,11 @@ namespace SnackerEngine
 		/// in this function!
 		virtual void onSizeChange() override;
 	};
+
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag);
+	GuiTextBox::TextScaleMode parseJson(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag);
+	GuiTextBox::SizeHintMode parseJson(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<StaticText::ParseMode> tag);
+	StaticText::ParseMode parseJson(const nlohmann::json& json, JsonTag<StaticText::ParseMode> tag);
 }
