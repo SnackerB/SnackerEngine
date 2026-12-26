@@ -44,16 +44,4 @@ namespace SnackerEngine
 		}
 	}
 
-	template<typename T>
-	std::ostream& operator<<(std::ostream& ostream, const RequestStatusCode& requestStatusCode)
-	{
-		return ostream << to_string(requestStatusCode);
-	}
-
-	template<typename T>
-	std::ostream& operator<<(std::ostream& ostream, const ResponseStatusCode& responseStatusCode)
-	{
-		return ostream << to_string(responseStatusCode);
-	}
-
 }

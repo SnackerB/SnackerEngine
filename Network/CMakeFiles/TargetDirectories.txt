@@ -1,3 +1,0 @@
-/root/bin/SnackerEngine/Network/CMakeFiles/Network.dir
-/root/bin/SnackerEngine/Network/CMakeFiles/edit_cache.dir
-/root/bin/SnackerEngine/Network/CMakeFiles/rebuild_cache.dir

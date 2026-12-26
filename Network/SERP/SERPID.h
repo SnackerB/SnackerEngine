@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Utility/Formatting.h"
 #include "Utility/Json.h"
+#include "Utility/Assertions.h"
 
 #include <string>
 #include <optional>
@@ -21,9 +23,7 @@ namespace SnackerEngine
 		unsigned int id;
 	public:
 		SERPID(unsigned int id = 0)
-			: id{ id < 10000 ? id : 9999 } {}
-		SERPID(uint16_t id)
-			: SERPID(static_cast<unsigned int>(id)) {}
+			: id{ id } { ASSERT(id < 1000); }
 		operator unsigned int() const { return id; }
 		static const SERPID SERVER_ID;
 	};

@@ -4,6 +4,12 @@
 #include <WinSock2.h>
 #include <WS2tcpip.h>
 #include <tchar.h>
+#ifdef min
+#undef min
+#endif
+#ifdef max
+#undef max
+#endif
 #endif // _WINDOWS
 #ifdef _LINUX
 #include <sys/socket.h>
@@ -13,9 +19,10 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <poll.h>
 #endif // _LINUX
-
 #include <iostream>
+#include <cstring>
 
 namespace SnackerEngine
 {
@@ -75,6 +82,7 @@ namespace SnackerEngine
 		result.sock = socket(AF_INET, SOCK_STREAM, 0);
 #endif // _LINUX
 		if (result.sock == -1) return std::nullopt;
+		result.valid = true;
 		// bind socket to port
 		result.addr.sin_family = AF_INET;
 		result.addr.sin_port = htons(port);
@@ -106,7 +114,6 @@ namespace SnackerEngine
 	{
 		int result = connect(socket.sock, (const sockaddr*)&addr, sizeof(sockaddr_in));
 		if (result == 0) {
-			socket.valid = true;
 			return true;
 		}
 		return false;
@@ -116,7 +123,6 @@ namespace SnackerEngine
 	{
 		int result = connect(socket.sock, (const sockaddr*)&addr, sizeof(sockaddr_in));
 		if (result == 0) {
-			socket.valid = true;
 			return ConnectResult{ ConnectResult::Result::SUCCESS, 0 };
 		}
 		else {
@@ -126,7 +132,6 @@ namespace SnackerEngine
 				return ConnectResult{ ConnectResult::Result::PENDING, 0 };
 			}
 			else if (error == WSAEISCONN) {
-				socket.valid = true;
 				return ConnectResult{ ConnectResult::Result::SUCCESS, 0 };
 			}
 			else {
@@ -154,7 +159,7 @@ namespace SnackerEngine
 		return send(socket.sock, (const char*) buffer.getDataPtr(), static_cast<int>(buffer.size()), 0) >= 0;
 	}
 
-	std::size_t sendToNonBlocking(const SocketTCP& socket, ConstantBufferView buffer)
+	std::optional<std::size_t> sendToNonBlocking(const SocketTCP& socket, ConstantBufferView buffer)
 	{
 		int result = send(socket.sock, (const char*)buffer.getDataPtr(), static_cast<int>(buffer.size()), 0);
 		if (result >= 0) return std::size_t(result);
@@ -172,86 +177,71 @@ namespace SnackerEngine
 #endif // _LINUX
 		else {
 			std::cout << "send() failed with error code " << error << std::endl;
-			return 0;
+			return std::nullopt;
 		}
 	}
 
 	ReceiveFromResult receiveFrom(const SocketTCP& socket, BufferView storageBuffer)
 	{
 		std::vector<std::byte> data{};
-		while (true) {
 #ifdef _WINDOWS
-			int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), NULL);
+		int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), NULL);
 #endif // _WINDOWS
 #ifdef _LINUX
-			int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), 0);
+		int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), 0);
 #endif // _LINUX
-			if (result > 0) {
-				data.resize(data.size() + result);
-				memcpy(&(data[0]), storageBuffer.getDataPtr(), result);
-				return ReceiveFromResult{ Buffer(std::move(data)), std::nullopt };
-			}
-			else {
-#ifdef _WINDOWS
-				int error = WSAGetLastError();
-				if (error == WSAEMSGSIZE) {
-#endif // _WINDOWS
-#ifdef _LINUX
-				int error = errno;
-				if (error == EMSGSIZE) {
-#endif // _LINUX
-					data.resize(data.size() + storageBuffer.size());
-					memcpy(&(data[0]), storageBuffer.getDataPtr(), storageBuffer.size());
-				}
-				else {
-					std::cout << "recv() failed with error code " << error << std::endl;
-					return ReceiveFromResult{ std::nullopt, error };
-				}
-			}
+		if (result > 0) {
+			data.resize(data.size() + result);
+			memcpy(&(data[0]), storageBuffer.getDataPtr(), result);
+			return ReceiveFromResult{ Buffer(std::move(data)), std::nullopt };
 		}
-		return ReceiveFromResult{ std::nullopt, std::nullopt };
+		else if (result == 0) {
+			// disconnect
+			return ReceiveFromResult{ std::nullopt, 0 };
+		}
+		else {
+#ifdef _WINDOWS
+			int error = WSAGetLastError();
+#endif // _WINDOWS
+#ifdef _LINUX
+			int error = errno;
+#endif // _LINUX
+			std::cout << "recv() failed with error code " << error << std::endl;
+			return ReceiveFromResult{ std::nullopt, error };
+		}
 	}
 
 	ReceiveFromResult receiveFromNonBlocking(const SocketTCP& socket, BufferView storageBuffer)
 	{
 		std::vector<std::byte> data{};
-		while (true) {
 #ifdef _WINDOWS
-			int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), NULL);
+		int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), NULL);
 #endif // _WINDOWS
 #ifdef _LINUX
-			int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), 0);
+		int result = recv(socket.sock, (char*)storageBuffer.getDataPtr(), static_cast<int>(storageBuffer.size()), 0);
 #endif // _LINUX			
-			if (result > 0) {
-				data.resize(data.size() + result);
-				memcpy(&(data[0]), storageBuffer.getDataPtr(), result);
-				return ReceiveFromResult{ Buffer(std::move(data)), std::nullopt };
-			}
-			else {
+		if (result > 0) {
+			data.resize(data.size() + result);
+			memcpy(&(data[0]), storageBuffer.getDataPtr(), result);
+			return ReceiveFromResult{ Buffer(std::move(data)), std::nullopt };
+		}
+		else if (result == 0) {
+			// disconnect
+			return ReceiveFromResult{ std::nullopt, 0 };
+		}
+		else {
+			// error
 #ifdef _WINDOWS
-				int error = WSAGetLastError();
-				if (error == WSAEWOULDBLOCK) {
-					return {};
-				}
-				if (error == WSAEMSGSIZE) {
+			int error = WSAGetLastError();
+			if (error == WSAEWOULDBLOCK) return {};
 #endif // _WINDOWS
 #ifdef _LINUX
-				int error = errno;
-				if (error == EWOULDBLOCK) {
-					return {};
-				}
-				if (error == EMSGSIZE) {
+			int error = errno;
+			if (error == EWOULDBLOCK) return {};
 #endif // _LINUX
-					data.resize(data.size() + storageBuffer.size());
-					memcpy(&(data[0]), storageBuffer.getDataPtr(), storageBuffer.size());
-				}
-				else {
-					std::cout << "recv() failed with error code " << error << std::endl;
-					return ReceiveFromResult{ std::nullopt, error };
-				}
-			}
+			std::cout << "recv() failed with error code " << error << std::endl;
+			return ReceiveFromResult{ std::nullopt, error };
 		}
-			return ReceiveFromResult{ std::nullopt, std::nullopt };
 	}
 
 	std::optional<SocketTCP> acceptConnectionRequest(SocketTCP& socket)
@@ -271,11 +261,12 @@ namespace SnackerEngine
 #endif // _LINUX
 			return std::nullopt;
 		}
+		newSocket.valid = true;
 		return std::move(newSocket);
 	}
 
 	SocketTCP::SocketTCP()
-		: sock{}, addr{}, valid{ false } {}
+		: sock{ -1 }, addr{}, valid{ false } {}
 
 	SocketTCP::~SocketTCP()
 	{
@@ -316,6 +307,19 @@ namespace SnackerEngine
 		valid = other.valid;
 		other.valid = false;
 		return *this;
+	}
+
+	bool waitUntilWritable(const SocketTCP& socket, int timeoutMs)
+	{
+		pollfd fd{};
+		fd.fd = socket.sock;
+		fd.events = POLLOUT;
+#ifdef _WINDOWS
+		return WSAPoll(&fd, 1, timeoutMs) > 0;
+#endif
+#ifdef _LINUX
+		return poll(&fd, 1, timeoutMs) > 0;
+#endif
 	}
 
 }

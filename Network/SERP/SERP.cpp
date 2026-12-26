@@ -9,6 +9,7 @@
 #include <sys/types.h>
 #include <arpa/inet.h>
 #endif // _LINUX
+#include <cstring>
 
 namespace SnackerEngine
 {
@@ -111,7 +112,9 @@ namespace SnackerEngine
 			};
 		SERPHeader result{};
 		result.source = read16();
+		if (result.source > 9999) return std::nullopt;
 		result.destination = read16();
+		if (result.destination> 9999) return std::nullopt;
 		result.messageID = read32();
 		result.contentLength = read32();
 		result.flags = read16();
@@ -153,6 +156,7 @@ namespace SnackerEngine
 		for (std::size_t i = 0; i < count; ++i) {
 			std::uint16_t destination;
 			memcpy(&destination, &bufferView[i * sizeof(uint16_t)], sizeof(uint16_t));
+			if (destination > 9999) return {};
 			destinations.insert(ntohs(destination));
 		}
 		return destinations;
@@ -188,13 +192,14 @@ namespace SnackerEngine
 	void SERPMessage::removeDestination(SERPID destination)
 	{
 		destinations.erase(destination);
-		header.destination = static_cast<uint16_t>(destinations.size());
+		if (header.getMultiSendFlag())
+			header.destination = static_cast<uint16_t>(destinations.size());
 	}
 
 	void SERPMessage::clearDestinations()
 	{
 		destinations.clear();
-		header.destination = 0;
+		if (header.getMultiSendFlag()) header.destination = 0;
 	}
 
 	void SERPRequest::finalize()
@@ -301,9 +306,6 @@ namespace SnackerEngine
 	SERPResponse::SERPResponse(SERPHeader header, ConstantBufferView content, std::unordered_set<uint16_t> destinations)
 		: SERPMessage(header, std::move(destinations)), content(content.copyBytes()) {}
 
-	SERPResponse::SERPResponse(uint32_t messageID)
-		: SERPMessage(SERPHeader{ 0, 0, messageID, 0, 0b1000000000000000, 0 }), content(content.copyBytes()) {}
-
 	std::unique_ptr<SERPResponse> SERPResponse::parse(const SERPHeader& header, ConstantBufferView buffer)
 	{
 		// Check if content has correct length
@@ -325,9 +327,11 @@ namespace SnackerEngine
 
 	Buffer SERPResponse::serialize()
 	{
-		Buffer result(SERPHeader::serializedSize + content.size());
+		Buffer result(SERPHeader::serializedSize + destinations.size() * sizeof(uint16_t) + content.size());
 		header.serialize(result.getBufferView(0, SERPHeader::serializedSize));
 		std::size_t offset = SERPHeader::serializedSize;
+		serializeDestinations(result.getBufferView(offset, destinations.size() * sizeof(uint16_t)));
+		offset += destinations.size() * sizeof(uint16_t);
 		if (!content.empty()) memcpy(&result[offset], &content[0], content.size());
 		return result;
 	}

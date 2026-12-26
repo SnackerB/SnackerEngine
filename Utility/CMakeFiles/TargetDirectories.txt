@@ -1,3 +1,0 @@
-/root/bin/SnackerEngine/Utility/CMakeFiles/Utility.dir
-/root/bin/SnackerEngine/Utility/CMakeFiles/edit_cache.dir
-/root/bin/SnackerEngine/Utility/CMakeFiles/rebuild_cache.dir

@@ -1,17 +1,16 @@
 #include "SERPID.h"
 #include "Utility/Formatting.h"
 #include "Utility/Json.h"
-
-#include <random>
+#include "Utility/Random.h"
 
 namespace SnackerEngine
 {
 
-	const SERPID SERPID::SERVER_ID = static_cast<unsigned int>(0);
+	const SERPID SERPID::SERVER_ID = 0;
 
 	SERPID getRandomSerpID()
 	{
-		return SERPID(static_cast<unsigned int>((std::rand() % 9999) + 1));
+		return SERPID(static_cast<unsigned>(SnackerEngine::randomInteger(1, 9999)));
 	}
 
 	template<>
@@ -28,10 +27,9 @@ namespace SnackerEngine
 	std::optional<SERPID> from_string(std::string_view string_view)
 	{
 		if (string_view.length() != 4) return {};
-		for (const auto& c : string_view) {
-			if (!std::isdigit(c)) return {};
-		}
-		return static_cast<unsigned int>(std::stoul(string_view.data()));
+		const std::optional<unsigned int> id = from_string<unsigned int>(string_view);
+		if (!id.has_value()) return std::nullopt;
+		return SERPID(id.value());
 	}
 
 	bool isOfType(const nlohmann::json& json, JsonTag<SERPID> tag)

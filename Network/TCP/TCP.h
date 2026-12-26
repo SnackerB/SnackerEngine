@@ -91,14 +91,14 @@ namespace SnackerEngine
 	bool sendTo(const SocketTCP& socket, ConstantBufferView buffer);
 
 	/// Tries to send data through the given socket, without blocking.
-	/// Returns the number of bytes sent
-	std::size_t sendToNonBlocking(const SocketTCP& socket, ConstantBufferView buffer);
+	/// Returns the number of bytes sent, or std::nullopt if the connection is broken.
+	std::optional<std::size_t> sendToNonBlocking(const SocketTCP& socket, ConstantBufferView buffer);
 
 	/// struct returned by receiveFrom()
 	struct ReceiveFromResult
 	{
 		std::optional<Buffer> buffer;
-		std::optional<int> error;
+		std::optional<int> error; // error = 0 means that the socket was disconnected.
 	};
 
 	/// Tries to receive data from the given socket.
@@ -115,5 +115,9 @@ namespace SnackerEngine
 	/// is returned. If a request is present, the returned TCP socket can be used to
 	/// communicate over the newly created connection
 	std::optional<SocketTCP> acceptConnectionRequest(SocketTCP& socket);
+
+	/// Waits until data can be sent through the socket, or until the timeout (in ms) 
+	/// is over
+	bool waitUntilWritable(const SocketTCP& socket, int timeoutMs);
 
 }

@@ -1,4 +1,7 @@
 #pragma once
+
+#include "Utility/Formatting.h"
+
 #include <inttypes.h>
 
 #ifdef DELETE

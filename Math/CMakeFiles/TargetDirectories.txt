@@ -1,3 +1,0 @@
-/root/bin/SnackerEngine/Math/CMakeFiles/Math.dir
-/root/bin/SnackerEngine/Math/CMakeFiles/edit_cache.dir
-/root/bin/SnackerEngine/Math/CMakeFiles/rebuild_cache.dir

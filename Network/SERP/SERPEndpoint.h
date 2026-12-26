@@ -30,17 +30,18 @@ namespace SnackerEngine
 		std::size_t sentBytes{ 0 };
 		/// Helper function that parses as many messages as possible from the given buffer. Returns pointers to all fully parsed messages.
 		/// If a message is only partially obtained, it is placed in the temporaryMessage member variable. If at any point an error occurs,
-		/// eg. an invalid header is parsed, the parsing is aborted and all messages that were parsed up to this point are returned.
+		/// eg. an invalid header is parsed, the parsing is aborted and std::nullopt is returned. This should lead to a disconnect.
 		/// After this function is called, the buffer can be emptied as all messages have been extracted. If at the end of parsing there remains
 		/// a buffer that is smaller than a SERPHeader, the buffer is returned and must be saved for the next call of this function.
-		std::pair<std::vector<std::unique_ptr<SERPMessage>>, ConstantBufferView> parseMessages(ConstantBufferView buffer);
+		std::optional<std::pair<std::vector<std::unique_ptr<SERPMessage>>, ConstantBufferView>> parseMessages(ConstantBufferView buffer);
 	public:
 		/// Constructor
 		SERPEndpoint() = default;
-		SERPEndpoint(SocketTCP socket)
+		explicit SERPEndpoint(SocketTCP socket)
 			: endpointTCP(std::move(socket)) {}
-		/// Resets the socket. Kills active connection.
-		void resetSocket() { endpointTCP.resetSocket(); };
+		/// Resets the endpoint: Kills the active connection and discards all partially received and unsent messages.
+		/// Must not be called while another thread is using this endpoint.
+		bool reset();
 		/// Returns a const reference to the underlying TCP Endpoint
 		TCPEndpoint& getTCPEndpoint() { return endpointTCP; };
 		/// Tries to connect to SERP 

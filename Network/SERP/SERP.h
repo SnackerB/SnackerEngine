@@ -34,8 +34,8 @@ namespace SnackerEngine
 		/// Only works when the buffer has the size SERPHeader::serializedSize. 
 		static std::optional<SERPHeader> parse(ConstantBufferView buffer);
 		/// Getters
-		SERPID getSource() { return SERPID(source); };
-		SERPID getDestination() { return SERPID(destination); };
+		SERPID getSource() const { return SERPID(source); };
+		SERPID getDestination() const { return SERPID(destination); };
 	};
 
 	template<> std::string to_string(const SERPHeader& header);
@@ -65,6 +65,7 @@ namespace SnackerEngine
 		/// Returns set of destinations in host byte order
 		static std::unordered_set<uint16_t> parseDestinations(ConstantBufferView bufferView, std::uint16_t count);
 	public:
+		virtual ~SERPMessage() = default;
 		// Copy constructor and assignment operator
 		SERPMessage(const SERPMessage& other);
 		SERPMessage& operator=(const SERPMessage& other);
@@ -125,7 +126,6 @@ namespace SnackerEngine
 		/// Constructor used in parse function
 		SERPResponse(SERPHeader header, ConstantBufferView content);
 		SERPResponse(SERPHeader header, ConstantBufferView content, std::unordered_set<uint16_t> destinations);
-		SERPResponse(uint32_t messageID);
 		/// Tries to parse a SERPResponse from a header and a content buffer. Returns nullptr on failure
 		static std::unique_ptr<SERPResponse> parse(const SERPHeader& header, ConstantBufferView buffer);
 		/// Serializes this message into a buffer

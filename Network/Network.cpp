@@ -1,7 +1,6 @@
 #include "Network.h"
 
 #include <exception>
-#include <random>
 
 #ifdef _WINDOWS
 #include <WinSock2.h>
@@ -19,8 +18,6 @@ namespace SnackerEngine
 			throw std::exception("Winsock Connection Failed!");
 		}
 #endif // _WINDOWS
-		// Seed rng
-		//srand(time(NULL));
 	}
 
 	void cleanupNetwork()

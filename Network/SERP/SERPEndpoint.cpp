@@ -1,9 +1,12 @@
 #include "SERPEndpoint.h"
 
+#include <iostream>
+#include <cstring>
+
 namespace SnackerEngine
 {
 
-	std::pair<std::vector<std::unique_ptr<SERPMessage>>, ConstantBufferView> SERPEndpoint::parseMessages(ConstantBufferView buffer)
+	std::optional<std::pair<std::vector<std::unique_ptr<SERPMessage>>, ConstantBufferView>> SERPEndpoint::parseMessages(ConstantBufferView buffer)
 	{
 		std::vector<std::unique_ptr<SERPMessage>> result;
 		while (true) {
@@ -35,8 +38,8 @@ namespace SnackerEngine
 				if (buffer.size() < SERPHeader::serializedSize) return std::make_pair<>(std::move(result), buffer);
 				tempMessageHeader = SERPHeader::parse(buffer.getBufferView(0, SERPHeader::serializedSize));
 				if (!tempMessageHeader.has_value()) {
-					// Invalid header. Return result and clear remaining buffer
-					return std::make_pair<>(std::move(result), buffer.getBufferView(buffer.size()));
+					// Invalid header. This leads to a disconnect.
+					return std::nullopt;
 				}
 				if (tempMessageHeader.value().contentLength == 0) {
 					std::unique_ptr<SERPMessage> tempMessage = SERPMessage::parse(tempMessageHeader.value(), tempMessageBuffer.getBufferView());
@@ -47,11 +50,12 @@ namespace SnackerEngine
 					tempMessageBytesLeftToParse = 0;
 				}
 				else if (tempMessageHeader.value().contentLength > maxContentLength) {
-					// We treat messages larger than the content length as a protocol violation and simply drop the remaining buffer.
+					// We treat messages larger than the content length as a protocol violation.
+					// This leads to a disconnect.
 					tempMessageHeader = std::nullopt;
 					tempMessageBuffer = Buffer{};
 					tempMessageBytesLeftToParse = 0;
-					return std::make_pair<>(std::move(result), buffer.getBufferView(buffer.size()));
+					return std::nullopt;
 				}
 				else {
 					tempMessageBuffer = Buffer(tempMessageHeader.value().contentLength);
@@ -71,8 +75,24 @@ namespace SnackerEngine
 
 	void SERPEndpoint::sendSerializedMessage(Buffer&& buffer)
 	{
+		// Check message size
+		if (buffer.size() > SERPHeader::serializedSize + maxContentLength) {
+			std::cout << "message is too large to be sent (" << buffer.size() << " bytes)" << std::endl;
+			return;
+		}
 		messagesToBeSent.push(std::move(buffer));
 		updateSend();
+	}
+
+	bool SERPEndpoint::reset()
+	{
+		tempMessageHeader = std::nullopt;
+		tempMessageBuffer = Buffer{};
+		tempMessageBytesLeftToParse = 0;
+		storageBuffer = Buffer{};
+		messagesToBeSent = {};
+		sentBytes = 0;
+		return endpointTCP.resetSocket();
 	}
 
 	std::optional<std::vector<std::unique_ptr<SERPMessage>>> SERPEndpoint::receiveMessages()
@@ -88,14 +108,22 @@ namespace SnackerEngine
 			storageBuffer = std::move(temp);
 		}
 		auto result = parseMessages(storageBuffer.getBufferView());
-		storageBuffer = Buffer(result.second.copyBytes());
-		return std::move(result.first);
+		if (!result.has_value()) return std::nullopt;
+		storageBuffer = Buffer(result.value().second.copyBytes());
+		return std::move(result.value().first);
 	}
 
 	void SERPEndpoint::updateSend()
 	{
 		while (!messagesToBeSent.empty()) {
-			sentBytes += endpointTCP.sendData(messagesToBeSent.front().getBufferView(sentBytes));
+			std::optional<std::size_t> sentBytesTemp = endpointTCP.sendData(messagesToBeSent.front().getBufferView(sentBytes));
+			if (!sentBytesTemp.has_value()) {
+				// Connection was broken: Clear queue
+				messagesToBeSent = {};
+				sentBytes = 0;
+				return;
+			}
+			sentBytes += sentBytesTemp.value();
 			if (sentBytes >= messagesToBeSent.front().size()) {
 				messagesToBeSent.pop();
 				sentBytes = 0;
