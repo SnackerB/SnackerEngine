@@ -33,10 +33,9 @@ namespace SnackerEngine
 			GuiVariableVecVariableHandle(GuiVariableVec* parentElement)
 				: VariableHandle<VecT>(), parentElement(parentElement) {}
 			void set(const T& value, std::size_t index) {
-				if (this->value[static_cast<unsigned int>(index)] != value) {
-					this->value[static_cast<unsigned int>(index)] = value;
-					this->notifyAllConnectedHandles();
-				}
+				VecT newValue = this->get();
+				newValue[static_cast<std::size_t>(index)] = value;
+				VariableHandle<VecT>::set(newValue);
 			}
 		};
 		/// Variable handle for individual components
