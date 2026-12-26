@@ -247,14 +247,13 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void FPSCamera::enableMouseMovement()
 	{
-		lastMousePosition = static_cast<Vec2d>(Engine::constrainMouseCenter(true));
 		Renderer::hideCursor();
+		lastMousePosition = Engine::getMousePosition();
 		isMouseMovement = true;
 	}
 	//------------------------------------------------------------------------------------------------------
 	void FPSCamera::disableMouseMovement()
 	{
-		Engine::constrainMouseCenter(false);
 		Renderer::unhideCursor();
 		isMouseMovement = false;
 	}
@@ -335,6 +334,7 @@ namespace SnackerEngine
 		if (isMouseMovement)
 		{
 			moveMouse(position - lastMousePosition);
+			lastMousePosition = position;
 		}
 	}
 	//------------------------------------------------------------------------------------------------------

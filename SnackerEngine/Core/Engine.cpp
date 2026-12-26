@@ -38,9 +38,6 @@ namespace SnackerEngine
 			activeScene->callbackMouseMotion(Vec2d(xpos, ypos));
 		}
 		Vec2i screenDims = Renderer::getScreenDimensions();
-		if (constrainMouseToScreenCenter) {
-			GLCall(glfwSetCursorPos(window, screenDims.x / 2.0f, screenDims.y / 2.0f));
-		}
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::callbackWindowResize(GLFWwindow* window, int width, int height)
@@ -211,13 +208,12 @@ namespace SnackerEngine
 			lastUpdateTime = now;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
-	Vec2i Engine::constrainMouseCenter(const bool& enable)
+	
+	Vec2d Engine::getMousePosition()
 	{
-		constrainMouseToScreenCenter = enable;
-		Vec2i mousePos = Renderer::screenDims / 2;
-		glfwSetCursorPos(Renderer::activeWindow, mousePos.x, mousePos.y);
-		return mousePos;
+		Vec2d position{};
+		glfwGetCursorPos(Renderer::activeWindow, &position.x, &position.y);
+		return position;
 	}
 	//------------------------------------------------------------------------------------------------------
 	Vec2<unsigned int> Engine::getDPI()

@@ -26,8 +26,6 @@ namespace SnackerEngine
 		inline static Scene* activeScene = nullptr;
 		/// The last time the active scene was updated
 		inline static std::chrono::high_resolution_clock::time_point lastUpdateTime{};
-		/// if set to true, the mouse is constrained to the middle of the screen
-		inline static bool constrainMouseToScreenCenter = false;
 		/// Random Engine
 		inline static std::default_random_engine randomEngine{};
 		/// bool that decides if the engine is currently running
@@ -54,11 +52,10 @@ namespace SnackerEngine
 		static void setActiveScene(Scene& scene);
 		/// Starts the main loop
 		static void startup();
-		/// Constrains the mouse to the center of the screen after each call to mouseMovementCallback!
-		/// Returns the current mouse position
-		static Vec2i constrainMouseCenter(const bool& enable);
 		/// Returns the x and y dpi of the monitor the engine is run on
 		static Vec2<unsigned int> getDPI();
+		/// Returns the mouse position
+		static Vec2d getMousePosition();
 		/// Sets the window size
 		static void setWindowSize(Vec2i windowSize);
 		/// Sets the window position
