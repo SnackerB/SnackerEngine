@@ -1,7 +1,9 @@
-cmake_minimum_required(VERSION 3.15)
-set (CMAKE_CXX_STANDARD 23)
+cmake_minimum_required(VERSION 3.20)
 project(Network)
-add_compile_definitions(_LINUX)
+
+set (CMAKE_CXX_STANDARD 23)
+set (CMAKE_CXX_STANDARD_REQUIRED ON)
+set (CMAKE_CXX_EXTENSIONS OFF)
 
 ADD_LIBRARY( Network STATIC
     Network.cpp
@@ -12,4 +14,4 @@ ADD_LIBRARY( Network STATIC
     SERP/SERPID.cpp
     SERP/StatusCodes.cpp)
 
-target_include_directories(Network PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_include_directories(Network PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
