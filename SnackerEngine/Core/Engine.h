@@ -47,9 +47,9 @@ namespace SnackerEngine
 		/// The last time the active scene was updated
 		inline static std::chrono::steady_clock::time_point lastUpdateTime{};
 		/// bool that decides if the engine is currently running
-		inline static bool running;
+		inline static bool running = false;
 		/// Whether vSync is turned on
-		inline static bool isEnabledVSync{ true };
+		inline static bool isEnabledVSync = true;
 		/// Timer for capping draw fps.
 		inline static Timer drawTimer{};
 
@@ -60,7 +60,7 @@ namespace SnackerEngine
 		static void callbackMouseButton(GLFWwindow* window, int button, int action, int mods);
 		static void callbackMouseMotion(GLFWwindow* window, double xpos, double ypos);
 		static void callbackWindowResize(GLFWwindow* window, int width, int height);
-		static void callbackWindowPos(GLFWwindow* window, int posX, int posY);
+		static void callbackWindowPosition(GLFWwindow* window, int posX, int posY);
 		static void callbackMouseScroll(GLFWwindow* window, double xoffset, double yoffset);
 		static void callbackCharacterInput(GLFWwindow* window, unsigned int codepoint);
 		/// Helper function that sets the window size

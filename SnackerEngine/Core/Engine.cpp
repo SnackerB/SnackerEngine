@@ -48,7 +48,7 @@ namespace SnackerEngine
 		onUpdateWindowSize(Vec2i(width, height));
 	}
 	//------------------------------------------------------------------------------------------------------
-	void Engine::callbackWindowPos(GLFWwindow* window, int posX, int posY)
+	void Engine::callbackWindowPosition(GLFWwindow* window, int posX, int posY)
 	{
 		// If the window is minimized, do nothing (would otherwise report (-32000, -32000) as window position)
 		if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) return;
@@ -161,7 +161,7 @@ namespace SnackerEngine
 		glfwSetMouseButtonCallback(Renderer::activeWindow, &callbackMouseButton);
 		glfwSetCursorPosCallback(Renderer::activeWindow, &callbackMouseMotion);
 		glfwSetWindowSizeCallback(Renderer::activeWindow, &callbackWindowResize);
-		glfwSetWindowPosCallback(Renderer::activeWindow, &callbackWindowPos);
+		glfwSetWindowPosCallback(Renderer::activeWindow, &callbackWindowPosition);
 		glfwSetScrollCallback(Renderer::activeWindow, &callbackMouseScroll);
 		glfwSetCharCallback(Renderer::activeWindow, &callbackCharacterInput);
 
@@ -234,13 +234,6 @@ namespace SnackerEngine
 		glfwSwapInterval(enable ? 1 : 0);
 	}
 	
-	Vec2d Engine::getMousePosition()
-	{
-		Vec2d position{};
-		glfwGetCursorPos(Renderer::activeWindow, &position.x, &position.y);
-		return position;
-	}
-
 	void Engine::setMaxFramesPerSecond(unsigned int framesPerSecond)
 	{
 		drawTimer.setFramesPerSecond(framesPerSecond);
@@ -256,6 +249,13 @@ namespace SnackerEngine
 		float scaleX = 1.0f, scaleY = 1.0f;
 		glfwGetWindowContentScale(Renderer::activeWindow, &scaleX, &scaleY);
 		return Vec2<unsigned int>(static_cast<unsigned int>(scaleX * 96.0f), static_cast<unsigned int>(scaleY * 96.0f));
+	}
+
+	Vec2d Engine::getMousePosition()
+	{
+		Vec2d position{};
+		glfwGetCursorPos(Renderer::activeWindow, &position.x, &position.y);
+		return position;
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::setWindowSize(Vec2i windowSize)
