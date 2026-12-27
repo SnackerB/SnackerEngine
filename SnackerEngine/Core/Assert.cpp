@@ -32,9 +32,9 @@ namespace SnackerEngine
 			case GL_STACK_OVERFLOW:                errorLogger << "GL_STACK_OVERFLOW"; break;
 			case GL_STACK_UNDERFLOW:               errorLogger << "GL_STACK_UNDERFLOW"; break;
 			case GL_OUT_OF_MEMORY:                 errorLogger << "GL_OUT_OF_MEMORY"; break;
+			case 0x0506:                           errorLogger << "GL_INVALID_FRAMEBUFFER_OPERATION"; break;
 			case 0x8031: /* not core */            errorLogger << "GL_TABLE_TOO_LARGE_EXT"; break;
 			case 0x8065: /* not core */            errorLogger << "GL_TEXTURE_TOO_LARGE_EXT"; break;
-			case 0x0506: /* not core */            errorLogger << "GL_INVALID_FRAMEBUFFER_OPERATION"; break;
 			default:
 				errorLogger << "unhandled error code " << error; break;
 			}

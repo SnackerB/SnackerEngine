@@ -16,7 +16,7 @@ namespace SnackerEngine
 	/// Special logger tokens: Do something special when streamed into a logger!
 	enum class LOGGER {
 		BEGIN, /// Prints "[ERROR]: ", "[WARNING]: " or "[INFO]: ", depending on which logger is used 
-		ENDL, /// ends the current line, similar to std::endl
+		ENDL, /// Ends the current line, similar to std::endl
 	};
 	//------------------------------------------------------------------------------------------------------
 	/// Base Logger class. Only used internally
@@ -64,7 +64,7 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	/// These are the three loggers with which the user can interact.
 	/// Example: 
-	///		errorLogger << LOGGER::BEGIN << "an error occured :(" << LOGGER::ENDL;
+	///		errorLogger << LOGGER::BEGIN << "an error occurred :(" << LOGGER::ENDL;
 	extern ErrorLogger errorLogger;
 	extern WarningLogger warningLogger;
 	extern InfoLogger infoLogger;

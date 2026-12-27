@@ -122,9 +122,10 @@ namespace SnackerEngine
 #else
 		basePathExecutable = std::filesystem::read_symlink("/proc/self/exe").parent_path();
 #endif
-		for (const std::filesystem::path& basePath : { basePathWorkingDir, basePathExecutable })
+		for (const std::string& candidate : candidates)
 		{
-			for (const std::string& candidate : candidates) {
+			for (const std::filesystem::path& basePath : { basePathWorkingDir, basePathExecutable }) 
+			{
 				const std::filesystem::path path = basePath / candidate;
 				if (!std::filesystem::is_directory(path)) continue;
 				if (!resourceFolderPath.empty() && candidate != resourceFolderPath)
@@ -167,6 +168,7 @@ namespace SnackerEngine
 		// Initialize draw timer
 		drawTimer.setMaxBacklog(0.05);
 
+		running = true;
 		return true;
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -182,7 +184,6 @@ namespace SnackerEngine
 
 	void Engine::mainLoop()
 	{
-		running = true;
 		while (!glfwWindowShouldClose(Renderer::activeWindow) && running)
 		{
 			if (nextScene) startNextScene();
@@ -336,7 +337,7 @@ namespace SnackerEngine
 		return std::nullopt;
 	}
 	//------------------------------------------------------------------------------------------------------
-	bool Engine::doesFileExistsRelativeToResourcePath(std::string_view path)
+	bool Engine::doesFileExistRelativeToResourcePath(std::string_view path)
 	{
 		return findInResourceFolders(path).has_value();
 	}

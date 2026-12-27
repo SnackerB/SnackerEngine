@@ -10,7 +10,7 @@ namespace SnackerEngine
 #define GLCall(x) x
 #endif // NDEBUG
 	//------------------------------------------------------------------------------------------------------
-	/// Clears all previous GL errors
+	/// Clears and prints all previous GL errors
 	void GLClearErrors();
 	//------------------------------------------------------------------------------------------------------
 	/// Prints errors if there were any

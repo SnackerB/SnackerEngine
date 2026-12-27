@@ -14,7 +14,7 @@
 #include "External\nlohmann_json\json.hpp"
 
 //----------------------------------------------------------------------------------------------------------
-/// Forward declaration of GLFWindow class
+/// Forward declaration of GLFWindow struct
 struct GLFWwindow;
 //----------------------------------------------------------------------------------------------------------
 namespace SnackerEngine
@@ -28,7 +28,7 @@ namespace SnackerEngine
 		std::string windowName = "SnackerEngine";
 		/// Path to the resource folder. If empty, the engine searches for a folder named "resources"
 		std::string resourceFolderPath = "";
-		/// Whether VSync is turned on
+		/// Whether vSync is turned on
 		bool vSync = true;
 		/// Limits the frame rate, 0 means no limit
 		unsigned int maxFramesPerSecond = 0;
@@ -38,7 +38,7 @@ namespace SnackerEngine
 	/// Note that this is a purely static class
 	class Engine
 	{
-		/// Path to resource folder
+		/// Paths to all known resource folders. The first one is the default
 		inline static std::vector<std::string> resourcePaths{};
 		/// Currently active scene
 		inline static std::unique_ptr<Scene> activeScene = nullptr;
@@ -48,9 +48,9 @@ namespace SnackerEngine
 		inline static std::chrono::steady_clock::time_point lastUpdateTime{};
 		/// bool that decides if the engine is currently running
 		inline static bool running;
-		/// Whether VSync is turned on
+		/// Whether vSync is turned on
 		inline static bool isEnabledVSync{ true };
-		/// Timer for capping draw fps and computing updates.
+		/// Timer for capping draw fps.
 		inline static Timer drawTimer{};
 
 		/// Determines the resource path. Prints info/error about the location of the path
@@ -84,11 +84,11 @@ namespace SnackerEngine
 		static int run(const EngineSettings& settings, Args&&... args);
 		/// Replaces the active scene. This can be called at any time, the change happens before the next update.
 		static void changeScene(std::unique_ptr<Scene> scene);
-		/// Enables or disables VSync. Only call after initialize().
+		/// Enables or disables vSync. Only call while Engine is running.
 		static void setVSync(bool enable);
-		/// Returns whether VSync is enabled
+		/// Returns whether vSync is enabled
 		static bool getVSync() { return isEnabledVSync; }
-		/// Limits the frame rate, 0 means no limit. Works together with VSync.
+		/// Limits the frame rate, 0 means no limit. Works together with vSync.
 		static void setMaxFramesPerSecond(unsigned int framesPerSecond);
 		static unsigned int getMaxFramesPerSecond();
 		/// Returns the x and y dpi of the monitor the engine is run on
@@ -103,21 +103,19 @@ namespace SnackerEngine
 		static std::optional<std::string> getClipboardString();
 		/// Sets the given string to be stored in the clipboard
 		static void setClipboardString(const std::string& string);
-		/// Stops the engine, can be called by scenes, eg. when a "Return to Desktop" button is clicked
+		/// Stops the engine, can be called by scenes, e.g. when a "Return to Desktop" button is clicked
 		static void stopEngine();
-		/// Adds a new resource folder path. Paths are relative to the working directory (searched first) 
-		/// or executable
+		/// Adds a new resource folder path, either absolute or relative to the working directory
 		static void addResourceFolderPath(const std::string& path);
-		/// Checks if the given file exists relative to any of the known resource folder
-		/// paths. If it does, the full path is returned (relative to the working directory (searched first)
-		/// or executable). If it does not, an empty optional is returned instead
+		/// Searches the given file in all known resource folders, and then relative to the working directory.
+		/// Returns the full path, or an empty optional if the file was not found.
 		static std::optional<std::string> getFullPath(std::string_view path);
 		/// Returns the default resource path (the first of the known resource paths)
 		static const std::string& getDefaultResourcePath();
 		/// Loads a file relative to the resource path. Returns an empty optional if anything fails
 		static std::optional<Buffer> loadFileRelativeToResourcePath(std::string_view path);
 		/// Checks if the given file exists relative to the resource path.
-		static bool doesFileExistsRelativeToResourcePath(std::string_view path);
+		static bool doesFileExistRelativeToResourcePath(std::string_view path);
 		/// Loads and parses a json file relative to the resource path. Returns an
 		/// empty optional if anything fails
 		static std::optional<nlohmann::json> loadJsonRelativeToResourcePath(std::string_view path);
