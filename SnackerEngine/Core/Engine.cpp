@@ -198,22 +198,20 @@ namespace SnackerEngine
 			activeScene->update(dt);
 			if (glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
 				// Window is minimized. We don't need to draw anything, but we should still
-				// wait s.t. we dont spin and use 100% of the GPU
+				// wait s.t. we dont spin and use 100% of the CPU
 				glfwWaitEventsTimeout(1.0 / 120.0); // Also processes events
-				continue;
 			}
-			if (drawTimer.tick(dt).first) {
-				// If the window is minimized, we don't need to draw anything.
-				if (!glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
+			else {
+				if (drawTimer.tick(dt).first) {
 					// Render scene!
 					Renderer::clear();
 					activeScene->draw();
 					Renderer::swapBuffers();
 				}
-			}
-			else {
-				// It is too early for the next frame. We can sleep!
-				std::this_thread::sleep_for(std::chrono::duration<double>(drawTimer.getTimeUntilNextTick()));
+				else {
+					// It is too early for the next frame. We can sleep!
+					std::this_thread::sleep_for(std::chrono::duration<double>(drawTimer.getTimeUntilNextTick()));
+				}
 			}
 			// Poll for and process events
 			GLCall(glfwPollEvents());
