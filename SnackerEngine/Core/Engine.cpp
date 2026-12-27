@@ -116,9 +116,9 @@ namespace SnackerEngine
 		std::filesystem::path basePathWorkingDir = std::filesystem::path{};
 		std::filesystem::path basePathExecutable;
 #ifdef _WIN32
-		wchar_t path[MAX_PATH]{};
-		GetModuleFileNameW(nullptr, path, MAX_PATH);
-		basePathExecutable = std::filesystem::path(path).parent_path();
+		wchar_t pathExecutable[MAX_PATH]{};
+		GetModuleFileNameW(nullptr, pathExecutable, MAX_PATH);
+		basePathExecutable = std::filesystem::path(pathExecutable).parent_path();
 #else
 		basePathExecutable = std::filesystem::read_symlink("/proc/self/exe").parent_path();
 #endif
@@ -132,7 +132,7 @@ namespace SnackerEngine
 					warningLogger << LOGGER::BEGIN << "Could not find resource folder \"" << resourceFolderPath << "\"." << LOGGER::ENDL;
 				// Convert path to string and add trailing slash
 				resourcePaths = { addTrailingSlash(path.string())};
-				infoLogger << LOGGER::BEGIN << "Resource path: \"" << resourcePaths.front() << "\"" << LOGGER::ENDL;
+				infoLogger << LOGGER::BEGIN << "Resource path: \"" << resourcePaths[0] << "\"" << LOGGER::ENDL;
 				return true;
 			}
 		}
@@ -153,7 +153,7 @@ namespace SnackerEngine
 		setMaxFramesPerSecond(settings.maxFramesPerSecond);
 		// Initialize AssetManager class
 		AssetManager::initialize();
-		/// Initialize GuiManager
+		// Initialize GuiManager
 		GuiManager::initialize();
 
 		// Register GLFW callbacks
@@ -189,8 +189,8 @@ namespace SnackerEngine
 			if (nextScene) startNextScene();
 			// Compute time since last update
 			auto now = std::chrono::steady_clock::now();
-			const double dt = std::chrono::duration<double>(now - Engine::lastUpdateTime).count();
-			Engine::lastUpdateTime = now;
+			const double dt = std::chrono::duration<double>(now - lastUpdateTime).count();
+			lastUpdateTime = now;
 			// Update active scene
 			activeScene->update(dt);
 			if (glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
@@ -230,7 +230,7 @@ namespace SnackerEngine
 
 	void Engine::setVSync(bool enable)
 	{
-		Engine::isEnabledVSync = enable;
+		isEnabledVSync = enable;
 		glfwSwapInterval(enable ? 1 : 0);
 	}
 	
@@ -321,7 +321,7 @@ namespace SnackerEngine
 	const std::string& Engine::getDefaultResourcePath()
 	{
 		static std::string emptyString = "";
-		return Engine::resourcePaths.empty() ? emptyString : Engine::resourcePaths[0];
+		return resourcePaths.empty() ? emptyString : resourcePaths[0];
 	}
 	//------------------------------------------------------------------------------------------------------
 	std::optional<Buffer> Engine::loadFileRelativeToResourcePath(std::string_view path)
@@ -360,7 +360,7 @@ namespace SnackerEngine
 		if (resourcePaths.empty()) return false;
 		// Overwrite the file if it exists, otherwise create it in the first resource folder
 		std::optional<std::string> fullPath = findInResourceFolders(path);
-		if (!fullPath.has_value()) fullPath = resourcePaths.front() + path;
+		if (!fullPath.has_value()) fullPath = resourcePaths[0] + path;
 		try {
 			saveJson(json, fullPath.value());
 			return true;
