@@ -230,6 +230,7 @@
     <ClCompile Include="Gui\Text\TextMaterial.cpp" />
     <ClCompile Include="Gui\Text\Unicode.cpp" />
     <ClCompile Include="SERP\SERPManager.cpp" />
+    <ClCompile Include="SERP\SERPManagerNew.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetManager\AssetManager.h" />
@@ -312,6 +313,7 @@
     <ClInclude Include="Gui\Text\TextMaterial.h" />
     <ClInclude Include="Gui\Text\Unicode.h" />
     <ClInclude Include="SERP\SerpManager.h" />
+    <ClInclude Include="SERP\SERPManagerNew.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
