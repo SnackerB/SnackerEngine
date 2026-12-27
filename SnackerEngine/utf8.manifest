@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Makes Windows interpret all std::string paths as UTF-8, such that files with e.g. umlauts in their name are found.
+     Every program using the engine should add this file in its project settings under
+     Manifest Tool -> Input and Output -> Additional Manifest Files. Needs Windows 10 1903 or newer. -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>
