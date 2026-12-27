@@ -13,6 +13,9 @@
 #include <GLFW/glfw3.h>
 #include <cmath>
 #include <thread>
+#ifdef _WIN32
+#include <Windows.h>
+#endif
 
 namespace SnackerEngine
 {
@@ -85,54 +88,50 @@ namespace SnackerEngine
 		}
 	}
 	//------------------------------------------------------------------------------------------------------
+	/// Helper function that adds a trailing slash to the end of a path
+	static std::string addTrailingSlash(std::string path)
+	{
+		if (!path.empty() && path.back() != '/' && path.back() != '\\') path += '/';
+		return path;
+	}
+
 	bool Engine::determineResourcePath(const std::string& resourceFolderPath)
 	{
-		if (resourceFolderPath != "" && std::filesystem::exists(resourceFolderPath)) 
+		std::vector<std::string> candidates = {
+		"resources/",
+		"../resources/",
+		"../../resources/",
+		"../SnackerEngine/resources/",
+		"../../SnackerEngine/resources/",
+		"../../../SnackerEngine/resources/",
+		"../../../SnackerEngine/SnackerEngine/resources/",
+		};
+		if (!resourceFolderPath.empty()) candidates.insert(candidates.begin(), resourceFolderPath);
+		// First check relative to the working directory, then relative to the executable
+		std::filesystem::path basePathWorkingDir = std::filesystem::path{};
+		std::filesystem::path basePathExecutable;
+#ifdef _WIN32
+		wchar_t path[MAX_PATH]{};
+		GetModuleFileNameW(nullptr, path, MAX_PATH);
+		basePathExecutable = std::filesystem::path(path).parent_path();
+#else
+		basePathExecutable = std::filesystem::read_symlink("/proc/self/exe").parent_path();
+#endif
+		for (const std::filesystem::path& basePath : { basePathWorkingDir, basePathExecutable })
 		{
-			resourcePaths = { resourceFolderPath };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"" << resourceFolderPath << "\"" << LOGGER::ENDL;
+			for (const std::string& candidate : candidates) {
+				const std::filesystem::path path = basePath / candidate;
+				if (!std::filesystem::is_directory(path)) continue;
+				if (!resourceFolderPath.empty() && candidate != resourceFolderPath)
+					warningLogger << LOGGER::BEGIN << "Could not find resource folder \"" << resourceFolderPath << "\"." << LOGGER::ENDL;
+				// Convert path to string and add trailing slash
+				resourcePaths = { addTrailingSlash(path.string())};
+				infoLogger << LOGGER::BEGIN << "Resource path: \"" << resourcePaths.front() << "\"" << LOGGER::ENDL;
+				return true;
+			}
 		}
-		else if (std::filesystem::exists("resources"))
-		{
-			resourcePaths = { "resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"./resources/\"" << LOGGER::ENDL;
-		}
-		else if (std::filesystem::exists("../resources"))
-		{
-			resourcePaths = { "../resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"../resources/\"" << LOGGER::ENDL;
-		}
-		else if (std::filesystem::exists("../../resources"))
-		{
-			resourcePaths = { "../../resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"../../resources/\"" << LOGGER::ENDL;
-		}
-		else if (std::filesystem::exists("../SnackerEngine/resources"))
-		{
-			resourcePaths = { "../SnackerEngine/resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"../SnackerEngine/resources/\"" << LOGGER::ENDL;
-		}
-		else if (std::filesystem::exists("../../SnackerEngine/resources"))
-		{
-			resourcePaths = { "../../SnackerEngine/resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"../../SnackerEngine/resources/\"" << LOGGER::ENDL;
-		}
-		else if (std::filesystem::exists("../../../SnackerEngine/resources"))
-		{
-			resourcePaths = { "../../../SnackerEngine/resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"../../../SnackerEngine/resources/\"" << LOGGER::ENDL;
-		}
-		else if (std::filesystem::exists("../../../SnackerEngine/SnackerEngine/resources"))
-		{
-			resourcePaths = { "../../../SnackerEngine/SnackerEngine/resources/" };
-			infoLogger << LOGGER::BEGIN << "Resource path relative to executable: \"../../../SnackerEngine/resources/\"" << LOGGER::ENDL;
-		}
-		else
-		{
-			errorLogger << LOGGER::BEGIN << "Could not find resource folder!" << LOGGER::ENDL;
-			return false;
-		}
-		return true;
+		errorLogger << LOGGER::BEGIN << "Could not find resource folder!" << LOGGER::ENDL;
+		return false;
 	}
 	//------------------------------------------------------------------------------------------------------
 	bool Engine::initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName, const std::string& resourceFolderPath)
@@ -292,7 +291,7 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void Engine::addResourceFolderPath(const std::string& path)
 	{
-		resourcePaths.push_back(path);
+		resourcePaths.push_back(addTrailingSlash(path));
 	}
 	//------------------------------------------------------------------------------------------------------
 	std::optional<std::string> Engine::getFullPath(std::string_view path)
