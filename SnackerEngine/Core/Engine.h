@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Scene.h"
-#include "Utility\Buffer.h"
+#include "Utility/Buffer.h"
 #include "Utility/Timer.h"
 
 #include <string>
@@ -11,7 +11,7 @@
 #include <string_view>
 #include <memory>
 #include <concepts>
-#include "External\nlohmann_json\json.hpp"
+#include "External/nlohmann_json/json.hpp"
 
 //----------------------------------------------------------------------------------------------------------
 /// Forward declaration of GLFWindow struct

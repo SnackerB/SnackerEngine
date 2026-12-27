@@ -1,5 +1,5 @@
 #include "Assert.h"
-#include "Core\Log.h"
+#include "Core/Log.h"
 
 #include <GLFW/glfw3.h>
 #include <string>

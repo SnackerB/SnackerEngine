@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Utility\Assertions.h"
+#include "Utility/Assertions.h"
 
 namespace SnackerEngine
 {

@@ -2,7 +2,7 @@
 #include "AssetManager/AssetManager.h"
 #include "Graphics/Renderer.h"
 #include "Core/Log.h"
-#include "Utility\Timer.h"
+#include "Utility/Timer.h"
 #include "Gui/GuiManager.h"
 
 #include <filesystem>
@@ -312,15 +312,10 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	std::optional<std::string> Engine::getFullPath(std::string_view path)
 	{
-		for (const auto& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path);
-			if (std::filesystem::exists(fullPath))
-				return fullPath;
-		}
-		if (std::filesystem::exists(path))
-			return std::string(path);
+		std::optional<std::string> fullPath = findInResourceFolders(path);
+		if (fullPath.has_value()) return fullPath;
 		warningLogger << LOGGER::BEGIN << "Could not resolve full path for \"" << path << "\": No such file." << LOGGER::ENDL;
-		return {};
+		return std::nullopt;
 	}
 	//------------------------------------------------------------------------------------------------------
 	const std::string& Engine::getDefaultResourcePath()
