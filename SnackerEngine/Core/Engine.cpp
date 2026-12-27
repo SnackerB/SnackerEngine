@@ -297,12 +297,12 @@ namespace SnackerEngine
 	std::optional<std::string> Engine::getFullPath(std::string_view path)
 	{
 		for (const auto& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path.data());
+			std::string fullPath = resourcePath + std::string(path);
 			if (std::filesystem::exists(fullPath))
 				return fullPath;
 		}
 		if (std::filesystem::exists(path))
-			return path.data();
+			return std::string(path);
 		warningLogger << LOGGER::BEGIN << "Could not resolve full path for \"" << path << "\": No such file." << LOGGER::ENDL;
 		return {};
 	}
@@ -316,7 +316,7 @@ namespace SnackerEngine
 	std::optional<Buffer> Engine::loadFileRelativeToResourcePath(std::string_view path)
 	{
 		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path.data());
+			std::string fullPath = resourcePath + std::string(path);
 			if (std::filesystem::exists(fullPath)) {
 				return Buffer::loadFromFile(fullPath);
 			}
@@ -328,7 +328,7 @@ namespace SnackerEngine
 	bool Engine::doesFileExistsRelativeToResourcePath(std::string_view path)
 	{
 		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path.data());
+			std::string fullPath = resourcePath + std::string(path);
 			if (std::filesystem::exists(fullPath)) {
 				return true;
 			}
@@ -339,7 +339,7 @@ namespace SnackerEngine
 	std::optional<nlohmann::json> Engine::loadJSONRelativeToResourcePath(std::string_view path)
 	{
 		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path.data());
+			std::string fullPath = resourcePath + std::string(path);
 			if (std::filesystem::exists(fullPath)) {
 				try
 				{
