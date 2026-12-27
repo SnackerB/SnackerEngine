@@ -106,8 +106,8 @@ namespace SnackerEngine
 		static void stopEngine();
 		/// Adds a new resource folder path, either absolute or relative to the working directory
 		static void addResourceFolderPath(const std::string& path);
-		/// Searches the given file in all known resource folders, and then relative to the working directory.
-		/// Returns the full path, or an empty optional if the file was not found.
+		/// Searches the given file in all known resource folders. Returns the full path,
+		/// or an empty optional if the file was not found.
 		static std::optional<std::string> getFullPath(std::string_view path);
 		/// Returns the default resource path (the first of the known resource paths)
 		static const std::string& getDefaultResourcePath();

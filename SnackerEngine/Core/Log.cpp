@@ -2,24 +2,40 @@
 
 #ifdef _WIN32
 #include <Windows.h>
+#else
+#include <unistd.h>
 #endif
 
 namespace SnackerEngine
 {
-	constexpr auto LOG_COLOR_ERROR = 12;
-	constexpr auto LOG_COLOR_WARNING = 14;
-	constexpr auto LOG_COLOR_INFO = 15;
+#ifdef _WIN32
+	constexpr WORD LOG_COLOR_ERROR = 12;
+	constexpr WORD LOG_COLOR_WARNING = 14;
+	constexpr WORD LOG_COLOR_INFO = 15;
+#else
+	// ANSI escape codes
+	constexpr const char* LOG_COLOR_ERROR = "\033[91m"; // Red
+	constexpr const char* LOG_COLOR_WARNING = "\033[93m"; // Yellow
+	constexpr const char* LOG_COLOR_INFO = "\033[0m"; // Default color of the terminal
+#endif
 
 	ErrorLogger errorLogger;
 	WarningLogger warningLogger;
 	InfoLogger infoLogger;
 
+#ifdef _WIN32
 	static void setConsoleColorInternal(WORD color)
 	{
-		HANDLE  hConsole;
-		hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-		SetConsoleTextAttribute(hConsole, color);
+		SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
 	}
+#else
+	static void setConsoleColorInternal(const char* color)
+	{
+		// Don't print the escape codes if the output is redirected, e.g. to a file
+		static const bool isTerminal = isatty(STDOUT_FILENO);
+		if (isTerminal) std::cout << color;
+	}
+#endif
 
 	void Logger::resetConsoleColor()
 	{
