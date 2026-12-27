@@ -1,6 +1,8 @@
 #include "Log.h"
 
+#ifdef _WIN32
 #include <Windows.h>
+#endif
 
 namespace SnackerEngine
 {
@@ -12,7 +14,7 @@ namespace SnackerEngine
 	WarningLogger warningLogger;
 	InfoLogger infoLogger;
 
-	void setConsoleColorInternal(WORD color)
+	static void setConsoleColorInternal(WORD color)
 	{
 		HANDLE  hConsole;
 		hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -21,9 +23,7 @@ namespace SnackerEngine
 
 	void Logger::resetConsoleColor()
 	{
-		HANDLE  hConsole;
-		hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-		SetConsoleTextAttribute(hConsole, 15);
+		setConsoleColorInternal(LOG_COLOR_INFO);
 	}
 
 	Logger& Logger::operator<<(const LOGGER& token)

@@ -14,8 +14,8 @@ namespace SnackerEngine
 
 	/// Special logger tokens: Do something special when streamed into a logger!
 	enum class LOGGER {
-		BEGIN, /// Prints "[ERROR]: ", "[WARNING]: " or "[INFO]: ", depending on which logger is used 
-		ENDL, /// Ends the current line, similar to std::endl
+		BEGIN, ///< Prints "[ERROR]: ", "[WARNING]: " or "[INFO]: ", depending on which logger is used 
+		ENDL, ///< Ends the current line, similar to std::endl
 	};
 
 	/// Base Logger class. Only used internally
@@ -25,15 +25,15 @@ namespace SnackerEngine
 		LOG_MODE mode = LOG_MODE::CONSOLE;
 		std::ofstream file{};
 	protected:
-		virtual void startLog() {};
-		virtual void setConsoleColor() {};
+		virtual void startLog() {}
+		virtual void setConsoleColor() {}
 		void resetConsoleColor();
 	public:
 		template<typename T>
 		Logger& operator<<(const T& val);
 		Logger& operator<<(const LOGGER& token);
 		void logToConsole();
-		// Returns false if the file could not be opened. The file is kept open for logging.
+		/// Returns false if the file could not be opened. The file is kept open for logging.
 		bool logToFile(const std::string& filename);
 	};
 
@@ -73,7 +73,7 @@ namespace SnackerEngine
 	{
 		switch (mode)
 		{
-		case SnackerEngine::LOG_MODE::CONSOLE:
+		case LOG_MODE::CONSOLE:
 		{
 			setConsoleColor();
 			std::cout << val;
@@ -81,7 +81,7 @@ namespace SnackerEngine
 			std::cout.flush();
 			return *this;
 		}
-		case SnackerEngine::LOG_MODE::FILE:
+		case LOG_MODE::FILE:
 		{
 			file << val;
 			return *this;
