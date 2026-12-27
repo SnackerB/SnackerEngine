@@ -136,14 +136,14 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	bool Engine::initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName, const std::string& resourceFolderPath)
 	{
+		// Search for resource path
+		if (!determineResourcePath(resourceFolderPath))
+			return false;
 		// Initialize Renderer class and create window
 		if (!Renderer::initialize(windowWidth, windowHeight, windowName))
 			return false;
 		// Enable VSync by default
 		setVSync(isEnabledVSync);
-		// Search for resource path
-		if (!determineResourcePath(resourceFolderPath))
-			return false;
 		// Initialize AssetManager class
 		AssetManager::initialize();
 		/// Initialize GuiManager
@@ -267,8 +267,22 @@ namespace SnackerEngine
 		GLCall(glfwSetWindowSize(Renderer::activeWindow, windowSize.x, windowSize.y));
 	}
 	//------------------------------------------------------------------------------------------------------
+	/// Helper function for setWindowPosition that determines if the given window is visible on any monitor
+	static bool isOnAnyMonitor(Vec2i position, Vec2i size)
+	{
+		int monitorCount = 0;
+		GLFWmonitor** monitors = glfwGetMonitors(&monitorCount);
+		for (int i = 0; i < monitorCount; ++i) {
+			int x, y, width, height;
+			glfwGetMonitorWorkarea(monitors[i], &x, &y, &width, &height);
+			if (position.x < x + width && position.x + size.x > x && position.y >= y && position.y < y + height) return true;
+		}
+		return false;
+	}
+	
 	void Engine::setWindowPosition(Vec2i windowPosition)
 	{
+		if (!isOnAnyMonitor(windowPosition, Renderer::screenDims)) return;
 		GLCall(glfwSetWindowPos(Renderer::activeWindow, windowPosition.x, windowPosition.y));
 	}
 	//------------------------------------------------------------------------------------------------------
