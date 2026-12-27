@@ -3,7 +3,6 @@
 #include "Graphics/Renderer.h"
 #include "Core/Log.h"
 #include "Utility\Timer.h"
-#include "Core/Assert.h"
 #include "Gui/GuiManager.h"
 
 #include <filesystem>
@@ -157,13 +156,13 @@ namespace SnackerEngine
 		GuiManager::initialize();
 
 		// Register GLFW callbacks
-		GLCall(glfwSetKeyCallback(Renderer::activeWindow, &callbackKeyboard));
-		GLCall(glfwSetMouseButtonCallback(Renderer::activeWindow, &callbackMouseButton));
-		GLCall(glfwSetCursorPosCallback(Renderer::activeWindow, &callbackMouseMotion));
-		GLCall(glfwSetWindowSizeCallback(Renderer::activeWindow, &callbackWindowResize));
-		GLCall(glfwSetWindowPosCallback(Renderer::activeWindow, &callbackWindowPos));
-		GLCall(glfwSetScrollCallback(Renderer::activeWindow, &callbackMouseScroll));
-		GLCall(glfwSetCharCallback(Renderer::activeWindow, &callbackCharacterInput));
+		glfwSetKeyCallback(Renderer::activeWindow, &callbackKeyboard);
+		glfwSetMouseButtonCallback(Renderer::activeWindow, &callbackMouseButton);
+		glfwSetCursorPosCallback(Renderer::activeWindow, &callbackMouseMotion);
+		glfwSetWindowSizeCallback(Renderer::activeWindow, &callbackWindowResize);
+		glfwSetWindowPosCallback(Renderer::activeWindow, &callbackWindowPos);
+		glfwSetScrollCallback(Renderer::activeWindow, &callbackMouseScroll);
+		glfwSetCharCallback(Renderer::activeWindow, &callbackCharacterInput);
 
 		// Initialize draw timer
 		drawTimer.setMaxBacklog(0.05);
@@ -211,7 +210,7 @@ namespace SnackerEngine
 				}
 			}
 			// Poll for and process events
-			GLCall(glfwPollEvents());
+			glfwPollEvents();
 		}
 	}
 	
@@ -266,7 +265,7 @@ namespace SnackerEngine
 			windowSize.x = nativeScreenDims.x;
 		if (nativeScreenDims.y < windowSize.y)
 			windowSize.y = nativeScreenDims.y;
-		GLCall(glfwSetWindowSize(Renderer::activeWindow, windowSize.x, windowSize.y));
+		glfwSetWindowSize(Renderer::activeWindow, windowSize.x, windowSize.y);
 	}
 	//------------------------------------------------------------------------------------------------------
 	/// Helper function for setWindowPosition that determines if the given window is visible on any monitor
@@ -285,7 +284,7 @@ namespace SnackerEngine
 	void Engine::setWindowPosition(Vec2i windowPosition)
 	{
 		if (!isOnAnyMonitor(windowPosition, Renderer::screenDims)) return;
-		GLCall(glfwSetWindowPos(Renderer::activeWindow, windowPosition.x, windowPosition.y));
+		glfwSetWindowPos(Renderer::activeWindow, windowPosition.x, windowPosition.y);
 	}
 	//------------------------------------------------------------------------------------------------------
 	std::optional<std::string> Engine::getClipboardString()

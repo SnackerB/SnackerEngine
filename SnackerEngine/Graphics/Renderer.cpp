@@ -10,6 +10,13 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	bool Renderer::initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName)
 	{
+		// Print errors reported by GLFW
+		glfwSetErrorCallback(
+			[](int code, const char* description) 
+			{
+				errorLogger << LOGGER::BEGIN << "GLFW error " << code << ": " << description << LOGGER::ENDL; 
+			}
+		);
 		// Initialize the library 
 		if (!glfwInit())
 		{
