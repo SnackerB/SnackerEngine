@@ -8,7 +8,6 @@
 #include "Utility\Random.h"
 
 #include <filesystem>
-#include <shellscalingapi.h>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <cmath>
@@ -242,18 +241,9 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	Vec2<unsigned int> Engine::getDPI()
 	{
-		Vec2<unsigned int> result{};
-		HRESULT temp = GetDpiForMonitor(
-			MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY),
-			MDT_EFFECTIVE_DPI,
-			&result.x,
-			&result.y
-		);
-		if (temp != S_OK) {
-			warningLogger << LOGGER::BEGIN << "Was unable to determine monitor DPI. Using default DPI." << LOGGER::ENDL;
-			return Vec2<unsigned int>(10, 10);
-		}
-		return result;
+		float scaleX = 1.0f, scaleY = 1.0f;
+		glfwGetWindowContentScale(Renderer::activeWindow, &scaleX, &scaleY);
+		return Vec2<unsigned int>(static_cast<unsigned int>(scaleX * 96.0f), static_cast<unsigned int>(scaleY * 96.0f));
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::setWindowSize(Vec2i windowSize)
