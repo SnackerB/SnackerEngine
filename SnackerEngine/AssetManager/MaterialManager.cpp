@@ -23,7 +23,7 @@ namespace SnackerEngine
 		loadedMaterialsCount--;
 		availableMaterialIDs.push(materialID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	MaterialManager::MaterialID MaterialManager::getNewMaterialID()
 	{
 		if (loadedMaterialsCount >= maxMaterials)
@@ -44,7 +44,7 @@ namespace SnackerEngine
 		++loadedMaterialsCount;
 		return id;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MaterialManager::initialize(const unsigned int& startingSize)
 	{
 		// Initializes queue with all possible materialIDs. materialID = 0 is reserved for invalid materials.
@@ -63,7 +63,7 @@ namespace SnackerEngine
 		materialData.shader = Shader();
 		materialData.valid = materialData.shader.isValid();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MaterialManager::increaseReferenceCount(const Material& material)
 	{
 		if (material.materialID == 0)
@@ -80,7 +80,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		materialDataPtrArray[material.materialID]->referenceCount++;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MaterialManager::decreaseReferenceCount(const Material& material)
 	{
 		if (material.materialID == 0)
@@ -100,7 +100,7 @@ namespace SnackerEngine
 			deleteMaterial(material.materialID);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MaterialManager::bind(const Material& material)
 	{
 #ifdef _DEBUG
@@ -115,36 +115,35 @@ namespace SnackerEngine
 #endif // _DEBUG
 		materialDataPtrArray[material.materialID]->bind();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MaterialManager::unbindAll()
 	{
 		Shader::unBind();
 		Texture::unBind();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MaterialManager::terminate()
 	{
 		/// Clears the materialDataArray, deleting all materials from the GPU!
 		materialDataPtrArray.clear();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	const std::unique_ptr<MaterialData>& MaterialManager::getMaterialData(const Material& material)
 	{
 		return materialDataPtrArray[material.materialID];
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Material MaterialManager::createMaterial(const Shader& shader)
 	{
 		MaterialID materialID = getNewMaterialID();
 		materialDataPtrArray[materialID] = std::make_unique<MaterialData>(shader);
 		return Material(materialID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Material MaterialManager::createMaterial(std::unique_ptr<MaterialData>&& materialDataPtr)
 	{
 		MaterialID materialID = getNewMaterialID();
 		materialDataPtrArray[materialID] = std::move(materialDataPtr);
 		return Material(materialID);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

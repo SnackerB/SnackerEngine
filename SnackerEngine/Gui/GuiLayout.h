@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiLayout : public GuiPanel
 	{
 	public:
@@ -38,5 +37,4 @@ namespace SnackerEngine
 		/// collides with this element
 		virtual IsCollidingResult isColliding(const Vec2i& offset) const override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }

@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	template<typename T, std::size_t N>
 	class MaterialDataMultipleUniforms : public MaterialData
 	{
@@ -21,7 +20,7 @@ namespace SnackerEngine
 		/// Overload for bind function
 		void bind() override;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	template<typename T, std::size_t N>
 	inline void MaterialDataMultipleUniforms<T, N>::bind()
 	{
@@ -30,5 +29,4 @@ namespace SnackerEngine
 			shader.setUniform<T>(uniformNames[i], dataArray[i]);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
 }

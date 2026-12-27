@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	template<typename T, typename VecT, unsigned N>
 	class GuiEditVariableVec : public GuiVariableVec<T, VecT, N>
 	{
@@ -38,7 +37,7 @@ namespace SnackerEngine
 			for (const auto& component : this->components) static_cast<std::unique_ptr<GuiEditBox>>(component)->setCursorBlinkTime(cursorBlinkTime);
 		}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, unsigned N>
 	inline void GuiEditVariableVec<T, VecT, N>::setupComponents()
 	{
@@ -46,7 +45,7 @@ namespace SnackerEngine
 		this->components.reserve(N);
 		for (unsigned i = 0; i < N; ++i) this->components.push_back(std::make_unique<GuiEditVariable<T>>(this->getValue()[i]));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, unsigned N>
 	inline GuiEditVariableVec<T, VecT, N>::GuiEditVariableVec(const VecT& value)
 		: GuiVariableVec(value)
@@ -56,7 +55,7 @@ namespace SnackerEngine
 		this->setSizeHintModePreferredSize(GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT);
 		this->setPreferredWidth(SIZE_HINT_AS_LARGE_AS_POSSIBLE);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, unsigned N>
 	inline GuiEditVariableVec<T, VecT, N>::GuiEditVariableVec(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiVariableVec<T, VecT, N>(json, parameterNameSet)
@@ -66,7 +65,7 @@ namespace SnackerEngine
 		if (!json.contains("SizeHintModePreferredSize")) this->setSizeHintModePreferredSize(GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT);
 		if (!json.contains("preferredSize") && !json.contains("preferredWidth")) this->setPreferredWidth(SIZE_HINT_AS_LARGE_AS_POSSIBLE);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	class GuiEditVariableVec2 : public GuiEditVariableVec<T, Vec2<T>, 2>
 	{
@@ -81,7 +80,7 @@ namespace SnackerEngine
 		GuiEditVariableVec2(const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 			: GuiEditVariableVec<T, Vec2<T>, 2>(json, parameterNameSet) {}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	class GuiEditVariableVec3 : public GuiEditVariableVec<T, Vec3<T>, 3>
 	{
@@ -96,7 +95,7 @@ namespace SnackerEngine
 		GuiEditVariableVec3(const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 			: GuiEditVariableVec<T, Vec3<T>, 3>(json, parameterNameSet) {}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	class GuiEditVariableVec4 : public GuiEditVariableVec<T, Vec4<T>, 4>
 	{
@@ -111,17 +110,16 @@ namespace SnackerEngine
 		GuiEditVariableVec4(const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 			: GuiEditVariableVec<T, Vec4<T>, 4>(json, parameterNameSet) {}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiEditVariableVec2f = GuiEditVariableVec2<float>;
 	using GuiEditVariableVec2d = GuiEditVariableVec2<double>;
 	using GuiEditVariableVec2i = GuiEditVariableVec2<int>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiEditVariableVec3f = GuiEditVariableVec3<float>;
 	using GuiEditVariableVec3d = GuiEditVariableVec3<double>;
 	using GuiEditVariableVec3i = GuiEditVariableVec3<int>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiEditVariableVec4f = GuiEditVariableVec4<float>;
 	using GuiEditVariableVec4d = GuiEditVariableVec4<double>;
 	using GuiEditVariableVec4i = GuiEditVariableVec4<int>;
-	//--------------------------------------------------------------------------------------------------
 }

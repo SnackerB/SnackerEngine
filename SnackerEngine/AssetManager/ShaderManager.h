@@ -12,7 +12,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class ShaderManager
 	{
 		/// This struct stores all the data that is necessary to store for each shader
@@ -86,5 +85,4 @@ namespace SnackerEngine
 		/// Deleted constructor: this is a purely virtual class!
 		ShaderManager() = delete;
 	};
-	//------------------------------------------------------------------------------------------------------
 }

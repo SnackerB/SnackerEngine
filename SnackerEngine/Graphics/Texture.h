@@ -6,25 +6,24 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	/// Forward declaration of TextureDataBuffer
 	class TextureDataBuffer;
-	//------------------------------------------------------------------------------------------------------
+
 	class Texture {
 	public:
-		//--------------------------------------------------------------------------------------------------
+
 		/// The type of the texture. Can be TEXTURE2D or CUBEMAP
 		enum class TextureType {
 			TEXTURE2D,
 			CUBEMAP,
 		};
-		//--------------------------------------------------------------------------------------------------
+
 		/// The type of the data stored in the texture
 		enum class TextureDataType {
 			UNSIGNED_BYTE,
 			FLOAT,
 		};
-		//--------------------------------------------------------------------------------------------------
+
 		/// The format of the data stored in the texture (how many entries per pixel)
 		enum class TextureDataFormat {
 			RGB,
@@ -32,14 +31,14 @@ namespace SnackerEngine
 			RG,
 			R,
 		};
-		//--------------------------------------------------------------------------------------------------
+
 		/// The precision of the data stored in the texture
 		enum class TextureDataPrecision {
 			PRECISION_NOT_SPECIFIED,
 			PRECISION_16,
 			PRECISION_32,
 		};
-		//--------------------------------------------------------------------------------------------------
+
 	private:
 		using TextureID = unsigned int;
 		friend class TextureManager;
@@ -99,7 +98,7 @@ namespace SnackerEngine
 		//==================================================================================================
 		bool saveInFile(const std::string& path, const bool& relativeToResourcePath = true);
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<Texture> tag);
 	Texture parseJson(const nlohmann::json& json, JsonTag<Texture> tag);
 }

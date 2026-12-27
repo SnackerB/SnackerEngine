@@ -4,11 +4,10 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	Color4f GuiPanel::defaultBackgroundColor = Color4f(0.0f, 1.0f);
 	Color4f GuiPanel::defaultBorderColor = Color4f(1.0f, 1.0f);
 	Shader GuiPanel::defaultBackgroundShader{};
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPanel::GuiPanel(const Vec2i& position, const Vec2i& size, const ResizeMode& resizeMode, const Color4f& backgroundColor,
 		const Color4f& borderColor, float roundedCorners, float borderThickness)
 		: GuiElement(position, size, resizeMode), backgroundColor{ backgroundColor },
@@ -16,7 +15,7 @@ namespace SnackerEngine
 	{
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPanel::GuiPanel(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiElement(json, parameterNameSet)
 	{
@@ -35,14 +34,14 @@ namespace SnackerEngine
 		parseJson(borderThickness, "borderThickness", json, parameterNameSet);
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPanel::GuiPanel(const GuiPanel& other) noexcept
 		: GuiElement(other), backgroundColor(other.backgroundColor), borderColor(other.borderColor),
 		modelMatrix(other.modelMatrix), shader(other.shader),
 		roundedCorners(other.roundedCorners), borderThickness(other.borderThickness)
 	{
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPanel& GuiPanel::operator=(const GuiPanel& other) noexcept
 	{
 		GuiElement::operator=(other);
@@ -54,7 +53,7 @@ namespace SnackerEngine
 		borderThickness = other.borderThickness;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPanel::GuiPanel(GuiPanel&& other) noexcept
 		: GuiElement(std::move(other)), backgroundColor(std::move(other.backgroundColor)),
 		borderColor(std::move(other.borderColor)), modelMatrix(std::move(other.modelMatrix)),
@@ -62,7 +61,7 @@ namespace SnackerEngine
 		borderThickness(std::move(other.borderThickness))
 	{
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPanel& GuiPanel::operator=(GuiPanel&& other) noexcept
 	{
 		GuiElement::operator=(std::move(other));
@@ -74,88 +73,88 @@ namespace SnackerEngine
 		borderThickness = std::move(other.borderThickness);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setBackgroundColor(const Color4f& backgroundColor)
 	{
 		this->backgroundColor = backgroundColor;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setBorderColor(const Color4f& borderColor)
 	{
 		this->borderColor = borderColor;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setRoundedCorners(float roundedCorners)
 	{
 		this->roundedCorners = Vec4f(roundedCorners);
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setRoundedCorners(const Vec4f& roundedCorners)
 	{
 		this->roundedCorners = roundedCorners;
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setRoundedCornersTopLeft(float roundedCornersTopLeft)
 	{
 		this->roundedCorners[0] = roundedCornersTopLeft;
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setRoundedCornersTopRight(float roundedCornersTopRight)
 	{
 		this->roundedCorners[1] = roundedCornersTopRight;
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setRoundedCornersBottomRight(float roundedCornersBottomRight)
 	{
 		this->roundedCorners[2] = roundedCornersBottomRight;
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setRoundedCornersBottomLeft(float roundedCornersBottomLeft)
 	{
 		this->roundedCorners[2] = roundedCornersBottomLeft;
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::setBorderThickness(float borderThickness)
 	{
 		this->borderThickness = borderThickness;
 		selectShader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::draw(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale)
 	{
 		drawBackground(worldPosition, translate, scale);
 		GuiElement::draw(worldPosition);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::draw(const Vec2i& worldPosition)
 	{
 		drawBackground(worldPosition);
 		GuiElement::draw(worldPosition);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::onRegister()
 	{
 		computeModelMatrix();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::onPositionChange()
 	{
 		GuiElement::onPositionChange();
 		computeModelMatrix();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::onSizeChange()
 	{
 		GuiElement::onSizeChange();
 		computeModelMatrix();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiPanel::isColliding(const Vec2i& offset) const
 	{
 		IsCollidingResult result = GuiElement::isColliding(offset);
@@ -185,7 +184,7 @@ namespace SnackerEngine
 		if (result == IsCollidingResult::COLLIDE_IF_CHILD_DOES_NOT && getBackgroundColor().alpha == 0) return IsCollidingResult::COLLIDE_CHILD;
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateBackgroundColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelBackgroundColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -197,7 +196,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelBackgroundColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateBorderColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelborderColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -209,7 +208,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelborderColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateRoundedCorners(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelRoundedCornersAnimatable : public GuiElementValueAnimatable<float>
@@ -221,7 +220,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelRoundedCornersAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateRoundedCorners(const Vec4f& startVal, const Vec4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelRoundedCornersAnimatable : public GuiElementValueAnimatable<Vec4f>
@@ -233,7 +232,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelRoundedCornersAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateRoundedCornersTopLeft(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelRoundedCornersTopLeftAnimatable : public GuiElementValueAnimatable<float>
@@ -245,7 +244,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelRoundedCornersTopLeftAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateRoundedCornersTopRight(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelRoundedCornersTopRightAnimatable : public GuiElementValueAnimatable<float>
@@ -257,7 +256,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelRoundedCornersTopRightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateRoundedCornersBottomRight(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelRoundedCornersBottomRightAnimatable : public GuiElementValueAnimatable<float>
@@ -269,7 +268,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelRoundedCornersBottomRightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateRoundedCornersBottomLeft(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelRoundedCornersBottomLeftAnimatable : public GuiElementValueAnimatable<float>
@@ -281,7 +280,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelRoundedCornersBottomLeftAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiPanel::animateBorderThickness(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiPanelborderThicknessAnimatable : public GuiElementValueAnimatable<float>
@@ -293,7 +292,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiPanelborderThicknessAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::selectShader()
 	{
 		if (roundedCorners.isZero()) {
@@ -309,7 +308,7 @@ namespace SnackerEngine
 			else this->shader = Shader("shaders/gui/simpleAlphaColorDifferentRoundedCornersBorders.shader");
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::computeModelMatrix()
 	{
 		const Vec2i& position = getPosition();
@@ -318,7 +317,7 @@ namespace SnackerEngine
 			Vec3f(0.0f, static_cast<float>(-size.y), 0.0f),
 			Vec3f(static_cast<float>(size.x), static_cast<float>(size.y), 0.0f));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::drawBackground(const Vec2i& worldPosition)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -344,7 +343,7 @@ namespace SnackerEngine
 			Renderer::draw(guiManager->getModelSquare());
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPanel::drawBackground(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -370,5 +369,4 @@ namespace SnackerEngine
 			Renderer::draw(guiManager->getModelSquare());
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

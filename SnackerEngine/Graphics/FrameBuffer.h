@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	/// Frame buffers can be used as render targets, in which case everything is rendered to a texture.
 	/// This texture can later be read from.
 	class FrameBuffer
@@ -46,5 +45,4 @@ namespace SnackerEngine
 		/// Resizes the FrameBuffer
 		void resize(const Vec2i& dimensions);
 	};
-	//--------------------------------------------------------------------------------------------------
 }

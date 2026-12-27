@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiHorizontalLayout : public GuiLayout
 	{
 	public:
@@ -89,7 +88,7 @@ namespace SnackerEngine
 		/// enforcing layouts as well
 		virtual void enforceLayout() override;
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiHorizontalLayout::HorizontalLayoutMode> tag);
 	GuiHorizontalLayout::HorizontalLayoutMode parseJson(const nlohmann::json& json, JsonTag<GuiHorizontalLayout::HorizontalLayoutMode> tag);
 }

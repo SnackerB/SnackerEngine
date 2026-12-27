@@ -3,7 +3,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	double GuiElement::defaultFontSizeSmall{};
 	double GuiElement::defaultFontSizeNormal{};
 	double GuiElement::defaultFontSizeBig{};
@@ -13,26 +12,26 @@ namespace SnackerEngine
 	int GuiElement::defaultBorderNormal{};
 	int GuiElement::defaultBorderLarge{};
 	int GuiElement::defaultBorderHuge{};
-	//--------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiElement::ResizeMode> tag)
 	{
 		return (json.is_string() && (
 			json == "SAME_AS_PARENT" ||
 			json == "RESIZE_RANGE"));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::ResizeMode parseJson(const nlohmann::json& json, JsonTag<GuiElement::ResizeMode> tag)
 	{
 		if (json == "SAME_AS_PARENT") return GuiElement::ResizeMode::SAME_AS_PARENT;
 		else if (json == "RESIZE_RANGE") return GuiElement::ResizeMode::RESIZE_RANGE;
 		else return GuiElement::ResizeMode::RESIZE_RANGE;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::GuiElement(const Vec2i& position, const Vec2i& size, const ResizeMode& resizeMode)
 		: position(position), size(size), resizeMode(resizeMode)
 	{
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::GuiElement(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiElement()
 	{
@@ -55,20 +54,20 @@ namespace SnackerEngine
 		parseJson(sizeHints.preferredSize, "preferredSize", json, parameterNameSet);
 		parseJson(clipChildren, "clipChildren", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::~GuiElement()
 	{
 		signOffAllAnimatables();
 		if (guiManager) guiManager->signOff(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::GuiElement(const GuiElement& other) noexcept
 		: guiManager(nullptr), name(""), guiID(-1), parentID(-1), depth(0), position(other.position), size(other.size),
 		resizeMode(other.resizeMode), sizeHints{ other.sizeHints.minSize, other.sizeHints.maxSize, other.sizeHints.preferredSize },
 		children{}, sortedChildren{}, guiElementAnimatables{}
 	{
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement& GuiElement::operator=(const GuiElement& other) noexcept
 	{
 		signOffAllAnimatables();
@@ -87,7 +86,7 @@ namespace SnackerEngine
 		guiElementAnimatables.clear();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::GuiElement(GuiElement&& other) noexcept
 		: guiManager(other.guiManager), name(other.name), guiID(other.guiID), parentID(other.parentID), depth(other.depth), position(other.position), size(other.size),
 		resizeMode(other.resizeMode), sizeHints{ other.sizeHints.minSize, other.sizeHints.maxSize, other.sizeHints.preferredSize }, 
@@ -102,7 +101,7 @@ namespace SnackerEngine
 		other.guiElementAnimatables.clear();
 		other.signOff();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement& GuiElement::operator=(GuiElement&& other) noexcept
 	{
 		signOffAllAnimatables();
@@ -129,7 +128,7 @@ namespace SnackerEngine
 		other.signOff();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiElement::registerChild(GuiElement& guiElement)
 	{
 		if (guiManager) {
@@ -141,12 +140,12 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiElement::registerChild(GuiElement& guiElement, const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 	{
 		return GuiElement::registerChild(guiElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::deleteChildren()
 	{
 		if (!guiManager) return;
@@ -155,22 +154,22 @@ namespace SnackerEngine
 			guiManager->signOff(children.front());
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiElement::isValid()
 	{
 		return guiManager != nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::bringToForeground()
 	{
 		if (guiManager) guiManager->bringToForeground(*this);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signOffAtNextUpdate()
 	{
 		if (guiManager) guiManager->signOffAtNextUpdate(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPosition(const Vec2i& position)
 	{
 		if (this->position != position) {
@@ -179,7 +178,7 @@ namespace SnackerEngine
 			onPositionChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionX(const int& positionX)
 	{
 		if (this->position.x != positionX) {
@@ -188,7 +187,7 @@ namespace SnackerEngine
 			onPositionChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionY(const int& positionY)
 	{
 		if (this->position.y != positionY) {
@@ -197,7 +196,7 @@ namespace SnackerEngine
 			onPositionChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setSize(const Vec2i& size)
 	{
 		if (this->size != size) {
@@ -206,7 +205,7 @@ namespace SnackerEngine
 			onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setWidth(const int& width)
 	{
 		if (this->size.x != width) {
@@ -215,7 +214,7 @@ namespace SnackerEngine
 			onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setHeight(const int& height)
 	{
 		if (this->size.y != height) {
@@ -224,32 +223,32 @@ namespace SnackerEngine
 			onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionAndSize(const Vec2i& position, const Vec2i& size)
 	{
 		setPosition(position);
 		setSize(size);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiElement::clampToMinMaxSize(const Vec2i& size) const
 	{
 		return Vec2i(clampToMinMaxWidth(size.x), clampToMinMaxHeight(size.y));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::clampToMinMaxWidth(int width) const
 	{
 		width = std::max(width, sizeHints.minSize.x);
 		if (sizeHints.maxSize.x >= 0) width = std::min(width, sizeHints.maxSize.x);
 		return width;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::clampToMinMaxHeight(int height) const
 	{
 		height = std::max(height, sizeHints.minSize.y);
 		if (sizeHints.maxSize.y >= 0) height = std::min(height, sizeHints.maxSize.y);
 		return height;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setMinSize(const Vec2i& minSize)
 	{
 		if (sizeHints.minSize != minSize) {
@@ -257,7 +256,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setMinWidth(const int& minWidth)
 	{
 		if (sizeHints.minSize.x != minWidth) {
@@ -265,7 +264,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setMinHeight(const int& minHeight)
 	{
 		if (sizeHints.minSize.y != minHeight) {
@@ -273,7 +272,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setMaxSize(const Vec2i& maxSize)
 	{
 		if (sizeHints.maxSize != maxSize) {
@@ -281,7 +280,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setMaxWidth(const int& maxWidth)
 	{
 		if (sizeHints.maxSize.x != maxWidth) {
@@ -289,7 +288,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setMaxHeight(const int& maxHeight)
 	{
 		if (sizeHints.maxSize.y != maxHeight) {
@@ -297,7 +296,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPreferredSize(const Vec2i& preferredSize)
 	{
 		if (sizeHints.preferredSize != preferredSize) {
@@ -305,7 +304,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPreferredWidth(const int& preferredWidth)
 	{
 		if (sizeHints.preferredSize.x != preferredWidth) {
@@ -313,7 +312,7 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPreferredHeight(const int& preferredHeight)
 	{
 		if (sizeHints.preferredSize.y != preferredHeight) {
@@ -321,30 +320,30 @@ namespace SnackerEngine
 			registerEnforceLayoutUp();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const Vec2i GuiElement::getWorldPosition() const
 	{
 		if (parentID > 0) return getElement(parentID)->getWorldPosition() + position;
 		else return position;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::getWorldPositionX() const
 	{
 		if (parentID > 0) return getElement(parentID)->getWorldPositionX() + position.x;
 		else return position.x;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::getWorldPositionY() const
 	{
 		if (parentID > 0) return getElement(parentID)->getWorldPositionY() + position.y;
 		else return position.y;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiElement::getPreferredSize() const
 	{
 		return Vec2i(getPreferredWidth(), getPreferredHeight());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::getPreferredWidth() const
 	{
 		if (sizeHints.preferredSize.x < 0) return sizeHints.preferredSize.x;
@@ -352,7 +351,7 @@ namespace SnackerEngine
 		if (sizeHints.maxSize.x >= 0) return std::min(result, sizeHints.maxSize.x);
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::getPreferredHeight() const
 	{
 		if (sizeHints.preferredSize.y < 0) return sizeHints.preferredSize.y;
@@ -360,25 +359,25 @@ namespace SnackerEngine
 		if (sizeHints.maxSize.y >= 0) return std::min(result, sizeHints.maxSize.y);
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const Vec2i GuiElement::getMouseOffset() const
 	{
 		if (guiManager) return guiManager->getMouseOffset(guiID);
 		return Vec2i();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::getMouseOffsetX() const
 	{
 		if (guiManager) return guiManager->getMouseOffsetX(guiID);
 		return 0;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiElement::getMouseOffsetY() const
 	{
 		if (guiManager) return guiManager->getMouseOffsetY(guiID);
 		return 0;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signOff()
 	{
 		parentID = -1;
@@ -389,12 +388,12 @@ namespace SnackerEngine
 		}
 		guiManager = nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signOffWithoutNotifyingParents(const GuiID& guiID)
 	{
 		if (guiManager) guiManager->signOffWithoutNotifyingParent(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::draw(const Vec2i& worldPosition)
 	{
 		if (!guiManager) return;
@@ -405,7 +404,7 @@ namespace SnackerEngine
 		}
 		if (clipChildren) popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<unsigned> GuiElement::removeChild(GuiID guiElement)
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(guiElement);
@@ -422,7 +421,7 @@ namespace SnackerEngine
 		}
 		return index;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::enforceLayout()
 	{
 		if (!guiManager) return;
@@ -459,18 +458,18 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::registerElementAsChild(GuiElement& guiElement)
 	{
 		if (guiManager) guiManager->registerElementAsChild(*this, guiElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiElement::getChildOffset(const GuiID& childID) const
 	{
 		auto child = getElement(childID);
 		return child ? child->getPosition() : Vec2i();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<unsigned> GuiElement::getIndexIntoChildrenVector(GuiID childID) const
 	{
 		for (unsigned i = 0; i < children.size(); ++i) {
@@ -478,23 +477,23 @@ namespace SnackerEngine
 		}
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement* GuiElement::getElement(GuiID guiID) const
 	{
 		if (guiManager) return guiManager->getGuiElement(guiID);
 		return nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionInternal(const Vec2i& position)
 	{
 		this->position = position;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setSizeInternal(const Vec2i& size)
 	{
 		this->size = size;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::bringChildToForeground(GuiID childID)
 	{
 		for (auto it = sortedChildren.begin(); it != sortedChildren.end(); it++) {
@@ -505,23 +504,23 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::registerEnforceLayoutDown()
 	{
 		if (guiManager) guiManager->registerForEnforcingLayoutsDown(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::drawElement(GuiID element, Vec2i worldPosition)
 	{
 		GuiElement* guiElement = getElement(element);
 		if (guiElement) guiElement->draw(worldPosition);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::registerEnforceLayoutUp()
 	{
 		if (guiManager) guiManager->registerForEnforcingLayoutsUp(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionAndSizeOfChild(const GuiID& guiID, const Vec2i& position, const Vec2i& size)
 	{
 		if (!guiManager) return;
@@ -539,7 +538,7 @@ namespace SnackerEngine
 			child->onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionOfChild(const GuiID& guiID, const Vec2i& position)
 	{
 		if (!guiManager) return;
@@ -551,7 +550,7 @@ namespace SnackerEngine
 			child->onPositionChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionXOfChild(const GuiID& guiID, const int& positionX)
 	{
 		if (!guiManager) return;
@@ -563,7 +562,7 @@ namespace SnackerEngine
 			child->onPositionChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setPositionYOfChild(const GuiID& guiID, const int& positionY)
 	{
 		if (!guiManager) return;
@@ -575,7 +574,7 @@ namespace SnackerEngine
 			child->onPositionChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setSizeOfChild(const GuiID& guiID, const Vec2i& size)
 	{
 		if (!guiManager) return;
@@ -588,7 +587,7 @@ namespace SnackerEngine
 			child->onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setWidthOfChild(const GuiID& guiID, const int& width)
 	{
 		if (!guiManager) return;
@@ -601,7 +600,7 @@ namespace SnackerEngine
 			child->onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::setHeightOfChild(const GuiID& guiID, const int& height)
 	{
 		if (!guiManager) return;
@@ -614,7 +613,7 @@ namespace SnackerEngine
 			child->onSizeChange();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiElement::isColliding(const Vec2i& offset) const
 	{
 		if (offset.x >= 0 && offset.x <= getWidth() &&
@@ -623,7 +622,7 @@ namespace SnackerEngine
 		}
 		else return IsCollidingResult::NOT_COLLIDING;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiElement::isCollidingBoundingBox(const Vec2i& offset) const
 	{
 		const Vec2i& myPosition = getPosition();
@@ -631,7 +630,7 @@ namespace SnackerEngine
 		return (offset.x > 0 && offset.x < mySize.x
 			&& offset.y > 0 && offset.y < mySize.y);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiID GuiElement::getCollidingChild(const IsCollidingResult& collidingResult, const GuiID& childID, const Vec2i& offset) const
 	{
 		switch (collidingResult)
@@ -669,7 +668,7 @@ namespace SnackerEngine
 		}
 		return -1;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiID GuiElement::getCollidingChild(const Vec2i& offset) const
 	{
 		if (!guiManager) return 0;
@@ -681,49 +680,49 @@ namespace SnackerEngine
 		}
 		return 0;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signUpEvent(const CallbackType& callbackType)
 	{
 		if (guiManager) guiManager->signUpEvent(*this, callbackType);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signOffEvent(const CallbackType& callbackType)
 	{
 		if (guiManager) guiManager->signOffEvent(*this, callbackType);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::pushClippingBox(const Vec4i& clippingBox)
 	{
 		if (guiManager) guiManager->pushClippingBox(clippingBox);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::pushClippingBox(const Vec2i& worldPosition)
 	{
 		pushClippingBox(Vec4i(worldPosition.x, worldPosition.y, size.x, size.y));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::pushClippingBox(const Vec2i& worldPosition, const Vec2i& offset, const Vec2i& size)
 	{
 		pushClippingBox(Vec4i(worldPosition.x+offset.x, worldPosition.y+offset.y, size.x, size.y));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::popClippingBox()
 	{
 		if (guiManager) guiManager->popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signOffAllAnimatables()
 	{
 		for (const auto& animatable : guiElementAnimatables) {
 			animatable->element = nullptr;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signUpAnimatable(GuiElementAnimatable& animatable)
 	{
 		guiElementAnimatables.push_back(&animatable);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::onGuiAnimatableMove(GuiElementAnimatable* previous, GuiElementAnimatable& animatable)
 	{
 		for (std::size_t i = 0; i < guiElementAnimatables.size(); ++i) {
@@ -733,7 +732,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signOffAnimatable(GuiElementAnimatable& animatable)
 	{
 		for (std::size_t i = 0; i < guiElementAnimatables.size(); ++i) {
@@ -743,53 +742,53 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiElement::joinGroup(GuiGroupID groupID)
 	{
 		if (guiManager) return guiManager->joinGroup(guiID, groupID);
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiGroupID> GuiElement::createGroup(std::unique_ptr<GuiGroup>&& group)
 	{
 		if (guiManager) return guiManager->createGroup(this->guiID, std::move(group));
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiGroupID> GuiElement::groupExists(const std::string& groupName)
 	{
 		if (guiManager) return guiManager->groupExists(groupName);
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiElement::groupExists(GuiGroupID groupID)
 	{
 		if (guiManager) return guiManager->groupExists(groupID);
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGroup* GuiElement::getGroup(const std::string& groupName)
 	{
 		if (guiManager) return guiManager->getGroup(groupName);
 		return nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGroup* GuiElement::getGroup(GuiGroupID groupID)
 	{
 		if (guiManager) return guiManager->getGroup(groupID);
 		return nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::leaveGroup(GuiGroupID groupID)
 	{
 		if (guiManager) guiManager->leaveGroup(guiID, groupID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::signUpAnimatable(std::unique_ptr<GuiElementAnimatable>&& animatable)
 	{
 		if (animatable->element == this && guiManager) guiManager->signUpAnimatable(std::move(animatable));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animatePosition(const Vec2i& startVal, const Vec2i& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementPositionAnimatable : public GuiElementValueAnimatable<Vec2i>
@@ -801,7 +800,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementPositionAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animatePositionX(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementPositionXAnimatable : public GuiElementValueAnimatable<int>
@@ -813,7 +812,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementPositionXAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animatePositionY(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementPositionYAnimatable : public GuiElementValueAnimatable<int>
@@ -825,7 +824,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementPositionYAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateSize(const Vec2i& startVal, const Vec2i& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementSizeAnimatable : public GuiElementValueAnimatable<Vec2i>
@@ -837,7 +836,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementSizeAnimatable >(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateWidth(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementWidthAnimatable : public GuiElementValueAnimatable<int>
@@ -849,7 +848,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateHeight(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementHeightAnimatable : public GuiElementValueAnimatable<int>
@@ -861,7 +860,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementHeightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateMinSize(const Vec2i& startVal, const Vec2i& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementMinSizeAnimatable : public GuiElementValueAnimatable<Vec2i>
@@ -873,7 +872,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementMinSizeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateMinWidth(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementMinWidthAnimatable : public GuiElementValueAnimatable<int>
@@ -885,7 +884,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementMinWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateMinHeight(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementMinHeightAnimatable : public GuiElementValueAnimatable<int>
@@ -897,7 +896,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementMinHeightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateMaxSize(const Vec2i& startVal, const Vec2i& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementMaxSizeAnimatable : public GuiElementValueAnimatable<Vec2i>
@@ -909,7 +908,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementMaxSizeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable>  GuiElement::animateMaxWidth(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementMaxWidthAnimatable : public GuiElementValueAnimatable<int>
@@ -921,7 +920,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementMaxWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animateMaxHeight(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementMaxHeightAnimatable : public GuiElementValueAnimatable<int>
@@ -933,7 +932,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementMaxHeightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animatePreferredSize(const Vec2i& startVal, const Vec2i& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementPreferredSizeAnimatable : public GuiElementValueAnimatable<Vec2i>
@@ -945,7 +944,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementPreferredSizeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animatePreferredWidth(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementPreferredWidthAnimatable : public GuiElementValueAnimatable<int>
@@ -957,7 +956,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementPreferredWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiElement::animatePreferredHeight(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiElementPreferredHeightAnimatable : public GuiElementValueAnimatable<int>
@@ -969,10 +968,9 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiElementPreferredHeightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiElement::deleteAnimationsOnElement(bool finalizeAnimation)
 	{
 		if (guiManager) getGuiManager()->deleteAnimationsOnElement(getGuiID(), finalizeAnimation);
 	}
-	//--------------------------------------------------------------------------------------------------
 }

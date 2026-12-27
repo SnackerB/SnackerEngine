@@ -34,9 +34,8 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	std::unordered_map<std::string, GuiManager::parseFunction> GuiManager::elementParsingMap = std::unordered_map<std::string, GuiManager::parseFunction>();
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::processSignOffQueue()
 	{
 		for (const auto& element : signOffQueue) {
@@ -58,7 +57,7 @@ namespace SnackerEngine
 		}
 		signOffQueue.clear();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::signUpEvent(const GuiElement& guiElement, const GuiElement::CallbackType& callbackType)
 	{
 		processSignOffQueue();
@@ -79,18 +78,18 @@ namespace SnackerEngine
 			break;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::signOffEvent(const GuiElement& guiElement, const GuiElement::CallbackType& callbackType)
 	{
 		// push into signOffQueue. Event will be signed off the next time update() is called.
 		signOffQueue.push_back(std::make_pair(guiElement.guiID, callbackType));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiID GuiManager::getCollidingElement()
 	{
 		return registeredGuiElements[parentElement]->getCollidingChild(currentMousePosition);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::bringToForeground(const GuiElement& guiElement)
 	{
 		if (guiElement.parentID < 0) return;
@@ -100,7 +99,7 @@ namespace SnackerEngine
 			bringToForeground(*parent);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::pushClippingBox(const Vec4i& clippingBox)
 	{
 		Vec4i alteredClippingBox = clippingBox;
@@ -123,7 +122,7 @@ namespace SnackerEngine
 		clippingBoxStack.push_back(alteredClippingBox);
 		if (doClipping) Renderer::enableScissorTest(alteredClippingBox);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::popClippingBox()
 	{
 		if (!clippingBoxStack.empty()) {
@@ -139,7 +138,7 @@ namespace SnackerEngine
 			Renderer::disableScissorTest();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::removeFromEnforceLayoutQueues(const GuiID guiID)
 	{
 		if (guiID >= registeredGuiElements.size() || guiID < 0 || !registeredGuiElements[guiID])
@@ -155,13 +154,13 @@ namespace SnackerEngine
 			it2->second.erase(guiID);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::registerForEnforcingLayoutsUpAndDown(const GuiID& guiID)
 	{
 		registerForEnforcingLayoutsUp(guiID);
 		registerForEnforcingLayoutsDown(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::registerForEnforcingLayoutsUp(const GuiID& guiID)
 	{
 		if (guiID >= registeredGuiElements.size() || guiID < 0 || !registeredGuiElements[guiID])
@@ -177,7 +176,7 @@ namespace SnackerEngine
 			enforceLayoutQueueUp.insert(std::make_pair(registeredGuiElements[guiID]->depth, std::set<GuiID>({ guiID })));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::registerForEnforcingLayoutsDown(const GuiID& guiID)
 	{
 		if (guiID >= registeredGuiElements.size() || guiID < 0 || !registeredGuiElements[guiID])
@@ -193,7 +192,7 @@ namespace SnackerEngine
 			enforceLayoutQueueDown.insert(std::make_pair(registeredGuiElements[guiID]->depth, std::set<GuiID>({ guiID })));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::enforceLayouts()
 	{
 		for (std::size_t tries = 0; tries < 10; tries++) {
@@ -229,12 +228,12 @@ namespace SnackerEngine
 		// Callback mouseMotion, because we could collide with moved elements!
 		callbackMouseMotion(Vec2d(currentMousePosition));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::signUpAnimatable(std::unique_ptr<GuiElementAnimatable>&& animatable)
 	{
 		newGuiElementAnimatables.emplace_back(std::move(animatable));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::deleteAnimationsOnElement(GuiID guiID, bool finalizeAnimation)
 	{
 		auto it = newGuiElementAnimatables.begin();
@@ -268,7 +267,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::updateAnimatables(double dt)
 	{
 		// add new animatables
@@ -289,14 +288,14 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiID> GuiManager::getGuiElement(const std::string& name)
 	{
 		auto it = namedElements.find(name);
 		if (it == namedElements.end()) return {};
 		return it->second;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::clearNamedElements()
 	{
 		for (const auto& it : namedElements) {
@@ -304,7 +303,7 @@ namespace SnackerEngine
 		}
 		namedElements.clear();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::deletElementName(const std::string& name)
 	{
 		auto it = namedElements.find(name);
@@ -316,7 +315,7 @@ namespace SnackerEngine
 			namedElements.erase(it);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGroupID GuiManager::getNewGroupID()
 	{
 		if (registeredGuiGroupsCount >= maxGuiGroups)
@@ -337,7 +336,7 @@ namespace SnackerEngine
 		availableGuiGroupIDs.pop();
 		return id;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiGroupID> GuiManager::joinGroup(GuiID guiID, const std::string& groupName)
 	{
 		auto it = guiGroupMap.find(groupName);
@@ -346,7 +345,7 @@ namespace SnackerEngine
 		}
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::joinGroup(GuiID guiID, GuiGroupID groupID)
 	{
 		if (groupID >= 0 && groupID < guiGroups.size() && guiGroups[groupID] != nullptr) {
@@ -354,7 +353,7 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiGroupID> GuiManager::createGroup(GuiID guiID, std::unique_ptr<GuiGroup>&& group)
 	{
 		if (!group->name.empty() && groupExists(group->name)) return {};
@@ -366,38 +365,38 @@ namespace SnackerEngine
 		guiGroups[groupID]->join(guiID);
 		return groupID;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiGroupID> GuiManager::groupExists(const std::string& groupName)
 	{
 		auto it = guiGroupMap.find(groupName);
 		if (it != guiGroupMap.end()) return it->second;
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::groupExists(GuiGroupID groupID)
 	{
 		return groupID >= 0 && groupID < guiGroups.size() && guiGroups[groupID] != nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGroup* GuiManager::getGroup(const std::string& groupName)
 	{
 		auto it = guiGroupMap.find(groupName);
 		if (it != guiGroupMap.end()) return getGroup(it->second);
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGroup* GuiManager::getGroup(GuiGroupID groupID)
 	{
 		if (groupExists(groupID)) return guiGroups[groupID].get();
 		else return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::leaveGroup(GuiID guiID, const std::string& groupName)
 	{
 		auto it = guiGroupMap.find(groupName);
 		if (it != guiGroupMap.end()) leaveGroup(guiID, it->second);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::leaveGroup(GuiID guiID, GuiGroupID groupID)
 	{
 		if (!groupExists(groupID)) return;
@@ -409,7 +408,7 @@ namespace SnackerEngine
 			registeredGuiGroupsCount--;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiID GuiManager::getNewGuiID()
 	{
 		if (registeredGuiElementsCount >= maxGuiElements)
@@ -434,7 +433,7 @@ namespace SnackerEngine
 		availableGuiIDs.pop();
 		return id;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::computeViewAndProjection()
 	{
 		screenDims = Renderer::getScreenDimensions();
@@ -442,7 +441,7 @@ namespace SnackerEngine
 		projectionMatrix = Mat4f::TranslateAndScale({ -1.0f, 1.0f, 0.0f }, { 2.0f / static_cast<float>(screenDims.x), 2.0f / static_cast<float>(screenDims.y), 0.0f });
 		// TODO: For now this is only for GUI on screen. Later adapt this so that gui can be displayed anywhere!
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::clearEventQueues(const GuiID& guiID)
 	{
 		eventSetMouseButton.erase(guiID);
@@ -456,7 +455,7 @@ namespace SnackerEngine
 		eventSetUpdate.erase(guiID);
 		eventVectorDrawOnTop.erase(std::remove(eventVectorDrawOnTop.begin(), eventVectorDrawOnTop.end(), guiID), eventVectorDrawOnTop.end());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::signOff(const GuiID& guiElement)
 	{
 		if (guiElement <= 0) return;
@@ -475,7 +474,7 @@ namespace SnackerEngine
 		if (registeredGuiElements[element.parentID]) registeredGuiElements[element.parentID]->removeChild(element.getGuiID());
 		else signOffWithoutNotifyingParent(guiElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::signOffWithoutNotifyingParent(const GuiID guiElement)
 	{
 		if (guiElement <= 0) return;
@@ -510,7 +509,7 @@ namespace SnackerEngine
 		// Add guiID back to queue!
 		availableGuiIDs.push(guiElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::updateMoved(GuiElement& guiElement)
 	{
 		if (guiElement.guiID <= 0) return;
@@ -528,12 +527,12 @@ namespace SnackerEngine
 		//	}
 		//}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::signOffAtNextUpdate(const GuiID& guiElement)
 	{
 		signOffAtNextUpdateQueue.push(guiElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::processSignOffAtNextUpdateQueue()
 	{
 		while (!signOffAtNextUpdateQueue.empty()) {
@@ -541,7 +540,7 @@ namespace SnackerEngine
 			signOffAtNextUpdateQueue.pop();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement* GuiManager::getGuiElement(const GuiID& guiID)
 	{
 		if (guiID < 0 || guiID >= registeredGuiElements.size() || !registeredGuiElements[guiID]) {
@@ -550,7 +549,7 @@ namespace SnackerEngine
 		}
 		return registeredGuiElements[guiID];
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<Vec2i> GuiManager::isMouseHoveringOverInternal(const GuiID& guiID)
 	{
 		GuiElement* guiElement = getGuiElement(guiID);
@@ -566,12 +565,12 @@ namespace SnackerEngine
 		if (result != GuiElement::IsCollidingResult::NOT_COLLIDING) return offset;
 		else return std::nullopt;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::isMouseHoveringOver(const GuiID& guiID)
 	{
 		return isMouseHoveringOverInternal(guiID).has_value();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::registerElementAsChild(GuiElement& parent, GuiElement& child)
 	{
 		if (!parent.isValid()) {
@@ -591,7 +590,7 @@ namespace SnackerEngine
 		callbackMouseMotion(Vec2d(currentMousePosition));
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiManager::getMouseOffset(GuiID guiID)
 	{
 		Vec2i mouseOffset = currentMousePosition;
@@ -607,7 +606,7 @@ namespace SnackerEngine
 		}
 		return mouseOffset;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiManager::getMouseOffsetX(GuiID guiID)
 	{
 		int mouseOffsetX = currentMousePosition.x;
@@ -623,7 +622,7 @@ namespace SnackerEngine
 		}
 		return mouseOffsetX;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiManager::getMouseOffsetY(GuiID guiID)
 	{
 		int mouseOffsetY = currentMousePosition.y;
@@ -639,7 +638,7 @@ namespace SnackerEngine
 		}
 		return mouseOffsetY;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiManager::getWorldOffset(GuiID guiID)
 	{
 		Vec2i offset(0, 0);
@@ -655,13 +654,13 @@ namespace SnackerEngine
 		}
 		return offset;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiID> GuiManager::getLowestCollidingElementInEventSet(const std::unordered_set<GuiID>& eventSet)
 	{
 		if (eventSet.empty()) return {};
 		return getLowestCollidingChildInEventSet(parentElement, currentMousePosition, eventSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<GuiID> GuiManager::getLowestCollidingChildInEventSet(const GuiID& parentID, const Vec2i& offset, const std::unordered_set<GuiID>& eventSet)
 	{
 		auto parent = getGuiElement(parentID);
@@ -692,7 +691,7 @@ namespace SnackerEngine
 		}
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::initialize()
 	{
 		// Initialize parser map by registering all standard GuiElement derived classes
@@ -785,7 +784,7 @@ namespace SnackerEngine
 		double guiScale = Engine::getDPI().y / 250.0;
 		recomputeDefaultGuiElementValues(guiScale);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::terminate()
 	{
 		// Cleanup
@@ -799,7 +798,7 @@ namespace SnackerEngine
 		GuiSelectionBox::defaultDropdownSymbolShader = Shader();
 		GuiVectorGraphicImage::defaultVectorGraphicImageShader = Shader();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiManager::GuiManager(const unsigned int& startingSize)
 		: registeredGuiElements(startingSize + 1, nullptr), ownedGuiElements{},
 		availableGuiIDs{}, maxGuiElements(startingSize), registeredGuiElementsCount(0),
@@ -839,12 +838,12 @@ namespace SnackerEngine
 		// Computes screen dims
 		screenDims = Renderer::getScreenDimensions();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiManager::~GuiManager()
 	{
 		clear();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::registerElement(GuiElement& guiElement)
 	{
 		GuiID newGuiID = getNewGuiID();
@@ -861,7 +860,7 @@ namespace SnackerEngine
 		// Callback mouseMotion, because we could collide with the new element!
 		callbackMouseMotion(Vec2d(currentMousePosition));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::registerAndMoveElementPtr(std::unique_ptr<GuiElement>&& guiElement)
 	{
 		if (guiElement->isValid()) {
@@ -905,7 +904,7 @@ namespace SnackerEngine
 		// Callback mouseMotion, because we could collide with the new element!
 		callbackMouseMotion(Vec2d(currentMousePosition));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::moveElementPtr(std::unique_ptr<GuiElement>&& guiElement)
 	{
 		if (!guiElement->isValid()) {
@@ -917,7 +916,7 @@ namespace SnackerEngine
 		registeredGuiElements[guiID] = ownedGuiElements[guiID].get();
 		ownedGuiElementsCount++;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::clear()
 	{
 		for (unsigned int i = 1; i < ownedGuiElements.size(); ++i) {
@@ -933,23 +932,23 @@ namespace SnackerEngine
 		namedElements.clear();
 		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::setUniformViewAndProjectionMatrices(const Shader& shader) const
 	{
 		shader.setUniform<Mat4f>("u_view", viewMatrix);
 		shader.setUniform<Mat4f>("u_projection", projectionMatrix);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const Mat4f& GuiManager::getViewMatrix() const
 	{
 		return viewMatrix;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const Mat4f& GuiManager::getProjectionMatrix() const
 	{
 		return projectionMatrix;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model GuiManager::getModelSquare()
 	{
 		if (squareModel.isValid())
@@ -957,7 +956,7 @@ namespace SnackerEngine
 		squareModel = Model(createMeshSquare());
 		return squareModel;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model GuiManager::getModelTriangle()
 	{
 		if (triangleModel.isValid())
@@ -965,7 +964,7 @@ namespace SnackerEngine
 		triangleModel = Model(createMeshTriangle());
 		return triangleModel;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Shader GuiManager::getAlphaColorShader()
 	{
 		if (alphaColorShader.isValid())
@@ -973,7 +972,7 @@ namespace SnackerEngine
 		alphaColorShader = Shader("shaders/gui/simpleAlphaColor.shader");
 		return alphaColorShader;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiManager::clipSizeToMinMaxSize(const Vec2i& size, const GuiID& guiElement)
 	{
 		if (guiElement > registeredGuiElements.size() || !registeredGuiElements[guiElement]) return Vec2i();
@@ -987,7 +986,7 @@ namespace SnackerEngine
 		result.y = std::max(result.y, minSize.y);
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiManager::clipWidthToMinMaxWidth(const int& width, const GuiID& guiElement)
 	{
 		if (guiElement > registeredGuiElements.size() || !registeredGuiElements[guiElement]) return 0;
@@ -998,7 +997,7 @@ namespace SnackerEngine
 		else
 			return std::max(std::min(width, maxWidth), element.getMinSize().x);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiManager::clipHeightToMinMaxHeight(const int& height, const GuiID& guiElement)
 	{
 		if (guiElement > registeredGuiElements.size() || !registeredGuiElements[guiElement]) return 0;
@@ -1009,17 +1008,17 @@ namespace SnackerEngine
 		else
 			return std::max(std::min(height, maxHeight), element.getMinSize().y);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::disableClippingBoxes()
 	{
 		doClipping = false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::enableClippingBoxes()
 	{
 		doClipping = true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	ParameterNameSet GuiManager::extractParameterNames(const nlohmann::json& json)
 	{
 		ParameterNameSet result;
@@ -1032,7 +1031,7 @@ namespace SnackerEngine
 		}
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::printWarningsForUnusedParameterNames(const ParameterNameSet& parameterNameSet, const std::string& prefix)
 	{
 		for (const std::string& name : parameterNameSet.parameterNames) {
@@ -1042,7 +1041,7 @@ namespace SnackerEngine
 			printWarningsForUnusedParameterNames(it.second, prefix + it.first + "/");
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElement> GuiManager::loadGuiElement(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 	{
 		if (!json.is_object()) {
@@ -1065,7 +1064,7 @@ namespace SnackerEngine
 		if (parameterNameSet) parameterNameSet->parameterNames.erase("typeID");
 		return std::move(it->second(json, parameterNameSet));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElement> GuiManager::loadGuiElement(const nlohmann::json& json)
 	{
 		if (checkForUnusedParameters) {
@@ -1078,7 +1077,7 @@ namespace SnackerEngine
 			return std::move(loadGuiElement(json, nullptr));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::vector<std::unique_ptr<GuiElement>> GuiManager::loadGui(const nlohmann::json& json)
 	{
 		if (json.is_object()) {
@@ -1113,12 +1112,12 @@ namespace SnackerEngine
 			return std::move(std::vector<std::unique_ptr<GuiElement>>());
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::loadAndRegisterJSON(const nlohmann::json& json)
 	{
 		return loadAndRegisterAsChildJSON(json, parentElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::loadAndRegisterAsChildJSON(const nlohmann::json& json, GuiID parent)
 	{
 		GuiElement* parentElement = getGuiElement(parent);
@@ -1128,7 +1127,7 @@ namespace SnackerEngine
 		}
 		return loadGuiAndRegisterAsChildren(json, *parentElement);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::loadGuiElementAndRegisterAsChild(const nlohmann::json& json, GuiElement& parentElement)
 	{
 		ParameterNameSet parameterNameSet{};
@@ -1185,7 +1184,7 @@ namespace SnackerEngine
 		if (checkForUnusedParameters) printWarningsForUnusedParameterNames(parameterNameSet);
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiManager::loadGuiAndRegisterAsChildren(const nlohmann::json& json, GuiElement& parentElement)
 	{
 		if (json.is_object()) return loadGuiElementAndRegisterAsChild(json, parentElement);
@@ -1201,7 +1200,7 @@ namespace SnackerEngine
 			return false;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::recomputeDefaultGuiElementValues(double scale)
 	{
 		GuiElement::defaultFontSizeSmall = scale * 15.0;
@@ -1220,12 +1219,12 @@ namespace SnackerEngine
 		GuiSliderBoxInt::defaultSliderButtonWidth = std::max(1, static_cast<int>(scale * 20));
 		GuiSliderBoxUnsignedInt::defaultSliderButtonWidth = std::max(1, static_cast<int>(scale * 20));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::removeElement(GuiID guiID)
 	{
 		signOff(guiID);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::callbackKeyboard(const int& key, const int& scancode, const int& action, const int& mods)
 	{
 		processSignOffQueue();
@@ -1235,7 +1234,7 @@ namespace SnackerEngine
 			element->callbackKeyboard(key, scancode, action, mods);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
 		processSignOffQueue();
@@ -1252,7 +1251,7 @@ namespace SnackerEngine
 			element->callbackMouseButton(button, action, mods);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::callbackMouseMotion(const Vec2d& position)
 	{
 		processSignOffQueue();
@@ -1275,13 +1274,13 @@ namespace SnackerEngine
 		}
 		lastMouseHoverElement = newMouseHoverElement;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::callbackWindowResize(const Vec2i& screenDims)
 	{
 		computeViewAndProjection();
 		if (ownedGuiElements[0]) ownedGuiElements[0]->setSize(screenDims);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::callbackMouseScroll(const Vec2d& offset)
 	{
 		processSignOffQueue();
@@ -1291,7 +1290,7 @@ namespace SnackerEngine
 			if (element) element->callbackMouseScrollOnElement(offset);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::callbackCharacterInput(const unsigned int& codepoint)
 	{
 		processSignOffQueue();
@@ -1300,7 +1299,7 @@ namespace SnackerEngine
 			if (element) element->callbackCharacterInput(codepoint);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::update(const double& dt)
 	{
 		processSignOffAtNextUpdateQueue();
@@ -1312,7 +1311,7 @@ namespace SnackerEngine
 		updateAnimatables(dt);
 		enforceLayouts();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiManager::draw()
 	{
 		Renderer::disableDepthTesting();
@@ -1326,5 +1325,4 @@ namespace SnackerEngine
 		}
 		Renderer::enableDepthTesting();
 	}
-	//--------------------------------------------------------------------------------------------------
 }

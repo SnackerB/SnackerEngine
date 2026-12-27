@@ -8,22 +8,21 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	bool StaticText::Line::operator<(const Line& other) const
 	{
 		return endIndex < other.beginIndex;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool StaticText::Line::operator>(const Line& other) const
 	{
 		return beginIndex > other.endIndex;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool StaticText::Line::operator==(const Line& other) const
 	{
 		return !(endIndex < other.beginIndex || beginIndex > other.endIndex);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	/// Struct that is used to hold data during the parsing of a text object
 	struct ParseData
 	{
@@ -112,17 +111,17 @@ namespace SnackerEngine
 		/// of the text in pt.
 		std::pair<Model, double> alignAndConstructModel(AlignmentHorizontal alignment, std::vector<Vec4f>& vertices, std::vector<unsigned int>& indices);
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	ParseData::ParseData(Font& font, const Vec2d& currentBaseline, const Unicode& lastCodepoint, const double& textWidth, const double& fontSize, double lineHeightMultiplier, std::vector<StaticText::Character>& characters, std::vector<StaticText::Line>& lines)
 		: font(font), currentBaseline(currentBaseline), lastCodepoint(lastCodepoint), textWidth(textWidth), 
 		fontSize(fontSize), lineHeight( font.getLineHeight() * lineHeightMultiplier ),
 		characters(characters), lines(lines) {}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::isInsideTextWidth(const double& x) const
 	{
 		return (textWidth == 0.0) || (x * fontSize <= textWidth);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::goToNextLine()
 	{
 		// Change current baseline
@@ -133,7 +132,7 @@ namespace SnackerEngine
 		lines.push_back(StaticText::Line{ static_cast<double>(currentBaseline.y), static_cast<unsigned int>(characters.size()),
 			static_cast<unsigned int>(characters.size()) });
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::goToNextLine(const unsigned int& firstCharacterOnNewlineIndex)
 	{
 		// We dont want newline if we're just on a single line!
@@ -146,12 +145,12 @@ namespace SnackerEngine
 		lines.push_back(StaticText::Line{ static_cast<double>(currentBaseline.y), firstCharacterOnNewlineIndex,
 			firstCharacterOnNewlineIndex });
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::advanceBaselineWithKerning(const Unicode& newCodepoint)
 	{
 		currentBaseline.x += font.getAdvance(lastCodepoint, newCodepoint);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::pushGlyph(Glyph& glyph, const Unicode& codepoint)
 	{
 		glyph.left += currentBaseline.x;
@@ -160,7 +159,7 @@ namespace SnackerEngine
 		glyph.bottom += currentBaseline.y;
 		characters.push_back(StaticText::Character{ codepoint, glyph.left, glyph.right });
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::pushNewlineGlyph()
 	{
 		// Update characters vector
@@ -174,7 +173,7 @@ namespace SnackerEngine
 		}
 		else characters.push_back({ getNewlineCodepoint(), 0.0, 0.0 });
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::editGlyph(Glyph& glyph, const unsigned int& indexIntoCharactersVector)
 	{
 		glyph.left += currentBaseline.x;
@@ -184,7 +183,7 @@ namespace SnackerEngine
 		characters[indexIntoCharactersVector].left = glyph.left;
 		characters[indexIntoCharactersVector].right = glyph.right;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void ParseData::editNewlineGlyph(const unsigned int& indexIntoCharactersVector)
 	{
 		// Update characters vector
@@ -202,7 +201,7 @@ namespace SnackerEngine
 			characters[indexIntoCharactersVector].right = 0.0;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::pushGlyphsUntilWhitespace(unsigned& indexIntoUTF8String, const std::string& text)
 	{
 		// Save the index of the last parsed glyph st. we can return the correct index at the end
@@ -237,7 +236,7 @@ namespace SnackerEngine
 		}
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::editGlyphsUntilWhitespace(unsigned& indexIntoCharactersVector)
 	{
 		// Go through the text character by character
@@ -264,7 +263,7 @@ namespace SnackerEngine
 		}
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::parseCharacterByCharacter(const unsigned& beginIndexIntoUTF8String, const unsigned& endIndexIntoUTF8String, const std::string& text)
 	{
 		// Go through the text character by character
@@ -315,7 +314,7 @@ namespace SnackerEngine
 		lines.back().endIndex = static_cast<unsigned int>(characters.size()) - 1;
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::parseCharacterByCharacter(const unsigned& beginIndexIntoCharactersVector, const unsigned& endIndexIntoCharactersVector)
 	{
 		// Go through the text character by character
@@ -365,7 +364,7 @@ namespace SnackerEngine
 		lines.back().endIndex = static_cast<unsigned int>(characters.size() - 1);
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::parseWordByWord(const unsigned& beginIndexIntoUTF8String, const unsigned endIndexIntoUTF8String, const std::string& text)
 	{
 		unsigned indexIntoUTF8String = beginIndexIntoUTF8String;
@@ -476,7 +475,7 @@ namespace SnackerEngine
 		}
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool ParseData::parseWordByWord(const unsigned& beginIndexIntoCharactersVector, const unsigned endIndexIntoCharactersVector)
 	{
 		unsigned indexIntoCharactersVector = beginIndexIntoCharactersVector;
@@ -592,7 +591,7 @@ namespace SnackerEngine
 		}
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::pair<Model, double> ParseData::alignAndConstructModel(AlignmentHorizontal alignment, std::vector<Vec4f>& vertices, std::vector<unsigned int>& indices)
 	{
 		if (characters.empty()) return std::make_pair(Model(), 0.0);
@@ -672,7 +671,7 @@ namespace SnackerEngine
 		Mesh mesh = MeshManager::createMesh<Vec4f>(layout, vertices, indices);
 		return std::make_pair(Model(mesh), right);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model StaticText::parseTextCharacters(const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const double& textWidth, AlignmentHorizontal alignment)
 	{
 		// Create ParseDynamicTextData object
@@ -690,7 +689,7 @@ namespace SnackerEngine
 		std::vector<unsigned int> indices;
 		return data.alignAndConstructModel(alignment, vertices, indices).first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model StaticText::parseTextWordByWord(const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const double& textWidth, AlignmentHorizontal alignment)
 	{
 		// Create ParseDynamicTextData object
@@ -708,7 +707,7 @@ namespace SnackerEngine
 		std::vector<unsigned int> indices;
 		return data.alignAndConstructModel(alignment, vertices, indices).first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model StaticText::parseTextSingleLine(const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const double& textWidth, AlignmentHorizontal alignment)
 	{
 		// Create ParseDynamicTextData object
@@ -727,7 +726,7 @@ namespace SnackerEngine
 		data.textWidth = textWidth;
 		return data.alignAndConstructModel(alignment, vertices, indices).first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void StaticText::constructModel(const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const double& textWidth, const ParseMode& parseMode, AlignmentHorizontal alignment)
 	{
 		switch (parseMode)
@@ -738,29 +737,29 @@ namespace SnackerEngine
 		default: break;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	StaticText::StaticText()
 		: model{} {}
-	//--------------------------------------------------------------------------------------------------
+
 	StaticText::StaticText(const std::string& text, const Font& font, const double& fontSize, const double& textWidth, double lineHeightMultiplier, const ParseMode& parseMode, AlignmentHorizontal alignment)
 		: model{}
 	{
 		constructModel(text, font, fontSize, lineHeightMultiplier, textWidth, parseMode, alignment);
 	}	
-	//--------------------------------------------------------------------------------------------------
+
 	StaticText::StaticText(StaticText&& other) noexcept
 		: model(std::move(other.model))
 	{
 		other.model = Model();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	StaticText& StaticText::operator=(StaticText&& other) noexcept
 	{
 		model = std::move(other.model);
 		other.model = Model();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model DynamicText::parseTextCharacters()
 	{
 		// Create ParseDynamicTextData object
@@ -779,7 +778,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model DynamicText::parseTextWordByWord()
 	{
 		// Create ParseDynamicTextData object
@@ -798,7 +797,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model DynamicText::parseTextSingleLine()
 	{
 		// Create ParseDynamicTextData object
@@ -818,7 +817,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::constructModel()
 	{
 		//infoLogger << LOGGER::BEGIN << "Reconstructing text model." <<
@@ -832,23 +831,23 @@ namespace SnackerEngine
 		default: break;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	DynamicText::DynamicText() 
 		: StaticText()
 	{
 		constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	DynamicText::DynamicText(const std::string& text, const Font& font, const double& fontSize, const double& textWidth, double lineHeightMultiplier, const ParseMode& parseMode, AlignmentHorizontal alignment)
 		: StaticText(), font(font), fontSize(fontSize), lineHeightMultiplier{ lineHeightMultiplier }, textWidth(textWidth), text(text), parseMode(parseMode),
 		alignment(alignment), right(0.0), characters{}, lines{}
 	{
 		constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	DynamicText::DynamicText(const DynamicText& other) noexcept
 		: DynamicText(other.text, other.font, other.fontSize, other.textWidth, other.lineHeightMultiplier, other.parseMode, other.alignment) {}
-	//--------------------------------------------------------------------------------------------------
+
 	DynamicText::DynamicText(DynamicText&& other) noexcept
 		: StaticText(std::move(other)), font(std::move(other.font)), fontSize(std::move(other.fontSize)),
 		lineHeightMultiplier{ std::move(other.lineHeightMultiplier) }, textWidth(std::move(other.textWidth)), text(std::move(other.text)),
@@ -860,7 +859,7 @@ namespace SnackerEngine
 		other.characters.clear();
 		other.lines.clear();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	DynamicText& DynamicText::operator=(const DynamicText& other) noexcept
 	{
 		text = other.text;
@@ -876,7 +875,7 @@ namespace SnackerEngine
 		constructModel();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	DynamicText& DynamicText::operator=(DynamicText&& other) noexcept
 	{
 		StaticText::operator=(std::move(other));
@@ -895,77 +894,77 @@ namespace SnackerEngine
 		other.lines.clear();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const Font& DynamicText::getFont() const
 	{
 		return font;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getFontSize() const
 	{
 		return fontSize;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getTextWidth() const
 	{
 		return getRight() - getLeft();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getTextHeight() const
 	{
 		return getTop() - getBottom();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getLineHeight() const
 	{
 		return font.getLineHeight() * lineHeightMultiplier;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2d DynamicText::getTextSize() const
 	{
 		return Vec2d(getRight() - getLeft(), getTop() - getBottom());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const std::string& DynamicText::getText()
 	{
 		return text;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const Model& DynamicText::getModel() const
 	{
 		return model;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const StaticText::ParseMode& DynamicText::getParseMode() const
 	{
 		return parseMode;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	AlignmentHorizontal DynamicText::getAlignment() const
 	{
 		return alignment;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getTop() const
 	{
 		return font.getAscender() * fontSize;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getBottom() const
 	{
 		return (lines.back().baselineY + font.getDescender()) * fontSize;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getLeft() const
 	{
 		return 0.0;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getRight() const
 	{
 		return right * fontSize;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double DynamicText::getRight(const unsigned int& lineIndex) const
 	{
 		if (lineIndex >= lines.size()) return 0.0;
@@ -973,67 +972,67 @@ namespace SnackerEngine
 		if (line.beginIndex >= characters.size() || line.endIndex >= characters.size()) return 0.0;
 		return characters[line.endIndex].right;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::size_t DynamicText::getNumCharacters()
 	{
 		return characters.size();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setText(const std::string& text, bool recompute)
 	{
 		this->text = text;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setTextWidth(const double& textWidth, bool recompute)
 	{
 		if (this->textWidth == textWidth) return;
 		this->textWidth = textWidth;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setFontSize(const double& fontSize, bool recompute)
 	{
 		this->fontSize = fontSize;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setFont(const Font& font, bool recompute)
 	{
 		this->font = font;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setLineHeightMultiplier(double lineHeightMultiplier, bool recompute)
 	{
 		this->lineHeightMultiplier = lineHeightMultiplier;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setParseMode(const StaticText::ParseMode& parseMode, bool recompute)
 	{
 		this->parseMode = parseMode;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::setAlignment(AlignmentHorizontal alignment, bool recompute)
 	{
 		this->alignment = alignment;
 		if (recompute) constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void DynamicText::recompute()
 	{
 		constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	unsigned int EditableText::getLineNumber(const unsigned int& characterIndex) const
 	{
 		auto result = std::lower_bound(lines.begin(), lines.end(), Line{ 0, characterIndex, characterIndex });
 		if (result < lines.end()) return static_cast<unsigned int>(result - lines.begin());
 		return static_cast<unsigned int>(lines.size() - 1);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model EditableText::parseTextCharacters()
 	{
 		// Create ParseDynamicTextData object
@@ -1050,7 +1049,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model EditableText::parseTextWordByWord()
 	{
 		// Create ParseDynamicTextData object
@@ -1067,7 +1066,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model EditableText::parseTextCharactersFrom(const unsigned int& lineIndex)
 	{
 		// Create ParseDynamicTextData object
@@ -1084,7 +1083,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model EditableText::parseTextSingleLineFrom(const unsigned int& lineIndex)
 	{
 		// Create ParseDynamicTextData object
@@ -1102,7 +1101,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Model EditableText::parseTextWordByWordFrom(const unsigned int& lineIndex)
 	{
 		// go one line back to catch certain edge cases
@@ -1122,7 +1121,7 @@ namespace SnackerEngine
 		right = result.second;
 		return result.first;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::constructModelFrom(const unsigned int& lineIndex)
 	{
 		switch (parseMode)
@@ -1134,7 +1133,7 @@ namespace SnackerEngine
 		}
 		setCursorPos(cursorPosIndex);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::constructModel()
 	{
 		switch (parseMode)
@@ -1146,7 +1145,7 @@ namespace SnackerEngine
 		}
 		setCursorPos(cursorPosIndex);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::constructTextFromCharacters()
 	{
 		std::vector<char> chars;
@@ -1156,7 +1155,7 @@ namespace SnackerEngine
 		text = std::string(chars.begin(), chars.end());
 		textIsUpToDate = true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText::SelectionBox EditableText::computeSelectionBox(const unsigned& startCharacterIndex, const unsigned& endCharacterIndex, const unsigned& lineIndex)
 	{
 		if (characters.empty()) return SelectionBox{};
@@ -1187,7 +1186,7 @@ namespace SnackerEngine
 		result.size = Vec2f(endPosition * static_cast<float>(fontSize) - result.position.x, static_cast<float>(getLineHeight()*fontSize));
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::pair<unsigned int, Vec2f> EditableText::computeCursorIndexAndPosition(unsigned int characterIndex)
 	{
 		auto result = std::make_pair(0, Vec2f());
@@ -1235,23 +1234,23 @@ namespace SnackerEngine
 		}
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText::EditableText()
 		: DynamicText(), textIsUpToDate(true), vertices{}, indices{}, cursorPosIndex(0), selectionIndex(0), cursorPos{}, cursorWidth{}
 	{
 		constructModel();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText::EditableText(const std::string& text, const Font& font, const double& fontSize, const double& textWidth, const float& cursorWidth, double lineHeightMultiplier, const ParseMode& parseMode, AlignmentHorizontal alignment)
 		: DynamicText(text, font, fontSize, textWidth, lineHeightMultiplier, parseMode, alignment), textIsUpToDate(true), vertices{}, indices{}, cursorPosIndex(0), selectionIndex(0), cursorPos{}, cursorWidth(cursorWidth)
 	{
 		constructModel();
 		setCursorPos(0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText::EditableText(const EditableText& other) noexcept
 		: EditableText(other.text, other.font, other.fontSize, other.textWidth, other.cursorWidth, other.lineHeightMultiplier, other.parseMode, other.alignment) {}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText::EditableText(EditableText&& other) noexcept
 		: DynamicText(std::move(other)), textIsUpToDate(std::move(other.textIsUpToDate)), 
 		vertices(std::move(other.vertices)), indices(std::move(other.indices)),
@@ -1264,7 +1263,7 @@ namespace SnackerEngine
 		other.cursorPosIndex = 0;
 		other.cursorPos = Vec2f();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText& EditableText::operator=(const EditableText& other) noexcept
 	{
 		DynamicText::operator=(other);
@@ -1279,7 +1278,7 @@ namespace SnackerEngine
 		setCursorPos(0);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	EditableText& EditableText::operator=(EditableText&& other) noexcept
 	{
 		DynamicText::operator=(std::move(other));
@@ -1297,7 +1296,7 @@ namespace SnackerEngine
 		other.cursorPos = Vec2f();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setText(const std::string& text, bool recompute)
 	{
 		this->text = text;
@@ -1307,7 +1306,7 @@ namespace SnackerEngine
 			setCursorPos(static_cast<unsigned int>(characters.size()));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setCursorPos(unsigned int characterIndex, const bool& moveSelection)
 	{
 		auto result = computeCursorIndexAndPosition(characterIndex);
@@ -1317,7 +1316,7 @@ namespace SnackerEngine
 			setSelectionIndexToCursor();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::computeCursorPosFromMousePos(Vec2d mousePos, const bool& moveSelection)
 	{
 		if (characters.empty() || lines.empty()) {
@@ -1389,19 +1388,19 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::moveCursorToLeft(const bool& moveSelection)
 	{
 		if (cursorPosIndex != 0) setCursorPos(cursorPosIndex - 1, moveSelection);
 		if (moveSelection) setSelectionIndexToCursor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::moveCursorToRight(const bool& moveSelection)
 	{
 		if (cursorPosIndex != characters.size()) setCursorPos(cursorPosIndex + 1, moveSelection);
 		if (moveSelection) setSelectionIndexToCursor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::moveCursorToLeftWordBeginning(const bool& moveSelection)
 	{
 		if (cursorPosIndex == 0) return;
@@ -1416,7 +1415,7 @@ namespace SnackerEngine
 		}
 		setCursorPos(newIndex, moveSelection);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::moveCursorToRightWordEnd(const bool& moveSelection)
 	{
 		if (cursorPosIndex == characters.size()) return;
@@ -1434,12 +1433,12 @@ namespace SnackerEngine
 		}
 		setCursorPos(newIndex, moveSelection);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setSelectionIndexToCursor()
 	{
 		selectionIndex = cursorPosIndex;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::vector<EditableText::SelectionBox> EditableText::getSelectionBoxes()
 	{
 		std::vector<SelectionBox> result;
@@ -1464,12 +1463,12 @@ namespace SnackerEngine
 		}
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2f EditableText::getCursorPos() const
 	{
 		return cursorPos * static_cast<float>(fontSize);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::inputAtCursor(const Unicode& codepoint)
 	{
 		if (isSelecting()) {
@@ -1483,7 +1482,7 @@ namespace SnackerEngine
 		setCursorPos(cursorPosIndex + 1);
 		setSelectionIndexToCursor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::inputAtCursor(const std::string& text)
 	{
 		unsigned position = 0;
@@ -1504,12 +1503,12 @@ namespace SnackerEngine
 		setCursorPos(cursorPosIndex);
 		setSelectionIndexToCursor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::inputNewlineAtCursor()
 	{
 		inputAtCursor(getNewlineCodepoint());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::deleteCharacters(unsigned int beginIndex, unsigned int endIndex)
 	{
 		if (characters.empty()) return;
@@ -1528,7 +1527,7 @@ namespace SnackerEngine
 		}
 		setSelectionIndexToCursor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::deleteCharacterBeforeCursor()
 	{
 		if (isSelecting()) {
@@ -1540,7 +1539,7 @@ namespace SnackerEngine
 			deleteCharacters(cursorPosIndex - 1, cursorPosIndex - 1);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::deleteWordBeforeCursor()
 	{
 		if (isSelecting()) {
@@ -1562,7 +1561,7 @@ namespace SnackerEngine
 			deleteCharacters(beginIndex, cursorPosIndex - 1);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::deleteCharacterAfterCursor()
 	{
 		if (isSelecting()) {
@@ -1574,7 +1573,7 @@ namespace SnackerEngine
 			deleteCharacters(cursorPosIndex, cursorPosIndex);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::deleteWordAfterCursor()
 	{
 		if (isSelecting()) {
@@ -1596,22 +1595,22 @@ namespace SnackerEngine
 			deleteCharacters(cursorPosIndex, endIndex);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2f EditableText::getCursorSize() const
 	{
 		return Vec2f(getCursorWidth(), getCursorHeight());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	float EditableText::getCursorWidth() const
 	{
 		return cursorWidth * static_cast<float>(fontSize);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	float EditableText::getCursorHeight() const
 	{
 		return getLineHeight() * static_cast<float>(fontSize);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	const std::string& EditableText::getText()
 	{
 		if (textIsUpToDate) {
@@ -1634,31 +1633,31 @@ namespace SnackerEngine
 		if (chars.empty()) return "";
 		else return std::string(chars.begin(), chars.end());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::string EditableText::getSelectedText()
 	{
 		std::vector<char> chars;
 		return getText(std::min(cursorPosIndex, selectionIndex), std::max(cursorPosIndex, selectionIndex) - 1);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setTextWidth(const double& textWidth, bool recompute)
 	{
 		this->textWidth = textWidth;
 		if (recompute) constructModelFrom(0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setFontSize(const double& fontSize, bool recompute)
 	{
 		this->fontSize = fontSize;
 		if (recompute) constructModelFrom(0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setFont(const Font& font, bool recompute)
 	{
 		this->font = font;
 		if (recompute) constructModelFrom(0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setParseMode(const StaticText::ParseMode& parseMode, bool recompute)
 	{
 		if (this->parseMode != parseMode) {
@@ -1666,7 +1665,7 @@ namespace SnackerEngine
 			if (recompute) constructModelFrom(0);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setAlignment(AlignmentHorizontal alignment, bool recompute)
 	{
 		if (this->alignment != alignment) {
@@ -1674,20 +1673,19 @@ namespace SnackerEngine
 			if (recompute) constructModelFrom(0);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::setCursorWidth(const float& cursorWidth)
 	{
 		this->cursorWidth = cursorWidth;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool EditableText::isSelecting() const
 	{
 		return cursorPosIndex != selectionIndex;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void EditableText::recompute()
 	{
 		constructModelFrom(0);
 	}
-	//--------------------------------------------------------------------------------------------------
 }

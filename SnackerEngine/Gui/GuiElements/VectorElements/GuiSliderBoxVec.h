@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	template<typename T, typename VecT, std::size_t N>
 	class GuiSliderBoxVec : public GuiVariableVec<T, VecT, N>
 	{
@@ -66,7 +65,7 @@ namespace SnackerEngine
 		float getCursorWidth() const { return static_cast<GuiSliderBox<T>*>(this->components[0].get())->getCursorWidth()(); }
 		double getCursorBlinkTime() const { return static_cast<GuiSliderBox<T>*>(this->components[0].get())->getCursorBlinkTime(); }
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline void GuiSliderBoxVec<T, VecT, N>::setupComponents()
 	{
@@ -74,7 +73,7 @@ namespace SnackerEngine
 		this->components.reserve(N);
 		for (std::size_t i = 0; i < N; ++i) this->components.push_back(std::make_unique<GuiSliderBox<T>>());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiSliderBoxVec<T, VecT, N>::GuiSliderBoxVec(const VecT& minValue, const VecT& maxValue, const VecT& value)
 		: GuiVariableVec() 
@@ -86,7 +85,7 @@ namespace SnackerEngine
 		this->setSizeHintModePreferredSize(GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT);
 		this->setPreferredWidth(SIZE_HINT_AS_LARGE_AS_POSSIBLE);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiSliderBoxVec<T, VecT, N>::GuiSliderBoxVec(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiVariableVec<T, VecT, N>(json, parameterNameSet)
@@ -104,7 +103,7 @@ namespace SnackerEngine
 		if (!json.contains("SizeHintModePreferredSize")) this->setSizeHintModePreferredSize(GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT);
 		if (!json.contains("preferredSize") && !json.contains("preferredWidth")) this->setPreferredWidth(SIZE_HINT_AS_LARGE_AS_POSSIBLE);
 	 }
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	class GuiSliderBoxVec2 : public GuiSliderBoxVec<T, Vec2<T>, 2>
 	{
@@ -119,7 +118,7 @@ namespace SnackerEngine
 		GuiSliderBoxVec2(const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 			: GuiSliderBoxVec<T, Vec2<T>, 2>(json, parameterNameSet) {}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	class GuiSliderBoxVec3 : public GuiSliderBoxVec<T, Vec3<T>, 3>
 	{
@@ -134,7 +133,7 @@ namespace SnackerEngine
 		GuiSliderBoxVec3(const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 			: GuiSliderBoxVec<T, Vec3<T>, 3>(json, parameterNameSet) {}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	class GuiSliderBoxVec4 : public GuiSliderBoxVec<T, Vec4<T>, 4>
 	{
@@ -149,17 +148,16 @@ namespace SnackerEngine
 		GuiSliderBoxVec4(const nlohmann::json& json, ParameterNameSet* parameterNameSet = nullptr)
 			: GuiSliderBoxVec<T, Vec4<T>, 4>(json, parameterNameSet) {}
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiSliderBoxVec2f = GuiSliderBoxVec2<float>;
 	using GuiSliderBoxVec2d = GuiSliderBoxVec2<double>;
 	using GuiSliderBoxVec2i = GuiSliderBoxVec2<int>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiSliderBoxVec3f = GuiSliderBoxVec3<float>;
 	using GuiSliderBoxVec3d = GuiSliderBoxVec3<double>;
 	using GuiSliderBoxVec3i = GuiSliderBoxVec3<int>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiSliderBoxVec4f = GuiSliderBoxVec4<float>;
 	using GuiSliderBoxVec4d = GuiSliderBoxVec4<double>;
 	using GuiSliderBoxVec4i = GuiSliderBoxVec4<int>;
-	//--------------------------------------------------------------------------------------------------
 }

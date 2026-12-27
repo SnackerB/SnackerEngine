@@ -7,19 +7,18 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	VertexArray::VertexArray()
 		: valid(false), GPU_ID(0), layout{} {}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexArray::VertexArray(const VertexBufferLayout& layout)
 		: valid(false), GPU_ID(0), layout(layout) {}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexArray::VertexArray(const VertexBufferLayout& layout, const VertexBuffer& vb)
 		: valid(false), GPU_ID(0), layout(layout)
 	{
 		bindBuffer(vb);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexArray::VertexArray(VertexArray&& va) noexcept
 		: valid(va.valid), GPU_ID(va.GPU_ID), layout(va.layout)
 	{
@@ -28,7 +27,7 @@ namespace SnackerEngine
 		va.GPU_ID = 0;
 		va.layout = {};
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexArray& VertexArray::operator=(VertexArray&& va) noexcept
 	{
 		this->~VertexArray();
@@ -42,14 +41,14 @@ namespace SnackerEngine
 		// Return reference to self
 		return *this;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexArray::~VertexArray()
 	{
 		if (valid) {
 			GLCall(glDeleteVertexArrays(1, &GPU_ID));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexArray::bind() const
 	{
 		if (valid) {
@@ -59,12 +58,12 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Tried to bind Vertex Array that was invalid!" << LOGGER::ENDL;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexArray::unbind()
 	{
 		GLCall(glBindVertexArray(0));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexArray::bindBuffer(const VertexBuffer& buffer)
 	{
 		if (valid) {
@@ -89,11 +88,10 @@ namespace SnackerEngine
 		GLCall(glEnableVertexAttribArray(0));
 		valid = true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexArray::bindBuffer(const VertexBuffer& buffer, VertexBufferLayout layout)
 	{
 		this->layout = layout;
 		bindBuffer(buffer);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

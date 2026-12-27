@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	std::vector<int> GuiHorizontalListLayout::computeChildWidths(const std::vector<int>& minWidths, const std::vector<int>& preferredWidths, const std::vector<int>& maxWidths, int width)
 	{
 		std::vector<int> widths{};
@@ -109,7 +108,7 @@ namespace SnackerEngine
 		}
 		return widths;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::computeWidthHintsFromChildren()
 	{
 		if (getResizeMode() == ResizeMode::SAME_AS_PARENT || !shrinkWidthToChildren) return;
@@ -144,7 +143,7 @@ namespace SnackerEngine
 		setMinWidth(totalMinWidth);
 		setPreferredWidth(totalPreferredWidth);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalListLayout::GuiHorizontalListLayout()
 		: GuiHorizontalLayout() {}
 	GuiHorizontalListLayout::GuiHorizontalListLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
@@ -157,12 +156,12 @@ namespace SnackerEngine
 		if (!json.contains("outerHorizontalBorder")) outerHorizontalBorder = horizontalBorder;
 		parseJson(shrinkWidthToChildren, "shrinkWidthToChildren", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalListLayout::~GuiHorizontalListLayout()
 	{
 		leaveAllGroups();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalListLayout::GuiHorizontalListLayout(const GuiHorizontalListLayout& other) noexcept
 		: GuiHorizontalLayout(other), alignmentHorizontal(other.alignmentHorizontal), 
 		horizontalBorder(other.horizontalBorder), outerHorizontalBorder(other.outerHorizontalBorder),
@@ -171,7 +170,7 @@ namespace SnackerEngine
 		if (other.groupID != -1) setHorizontalLayoutGroupID(other.groupID);
 		else if (!other.groupName.empty()) setHorizontalLayoutGroupName(other.groupName);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalListLayout& GuiHorizontalListLayout::operator=(const GuiHorizontalListLayout& other) noexcept
 	{
 		GuiHorizontalLayout::operator=(other);
@@ -185,7 +184,7 @@ namespace SnackerEngine
 		else if (!other.groupName.empty()) setHorizontalLayoutGroupName(other.groupName);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalListLayout::GuiHorizontalListLayout(GuiHorizontalListLayout&& other) noexcept
 		: GuiHorizontalLayout(std::move(other)), alignmentHorizontal(other.alignmentHorizontal),
 		horizontalBorder(other.horizontalBorder), outerHorizontalBorder(other.outerHorizontalBorder),
@@ -194,7 +193,7 @@ namespace SnackerEngine
 		other.groupID = -1;
 		other.groupName = "";
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalListLayout& GuiHorizontalListLayout::operator=(GuiHorizontalListLayout&& other) noexcept
 	{
 		GuiHorizontalLayout::operator=(std::move(other));
@@ -208,7 +207,7 @@ namespace SnackerEngine
 		other.groupID = -1;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::setAlignmentHorizontal(AlignmentHorizontal alignmentHorizontal)
 	{
 		if (alignmentHorizontal != this->alignmentHorizontal) {
@@ -216,7 +215,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::setHorizontalBorder(unsigned horizontalBorder)
 	{
 		if (horizontalBorder != this->horizontalBorder) {
@@ -224,7 +223,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::setOuterHorizontalBorder(unsigned outerHorizontalBorder)
 	{
 		if (outerHorizontalBorder != this->outerHorizontalBorder) {
@@ -232,7 +231,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiHorizontalListLayout::setHorizontalLayoutGroupID(GuiGroupID groupID)
 	{
 		if (this->groupID != -1) return false;
@@ -245,7 +244,7 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiHorizontalListLayout::setHorizontalLayoutGroupName(const std::string& groupName)
 	{
 		if (this->groupID != -1) return false;
@@ -265,7 +264,7 @@ namespace SnackerEngine
 		}
 		return setHorizontalLayoutGroupID(tempGroupID.value());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::setShrinkWidthToChildren(bool shrinkWidthToChildren)
 	{
 		if (this->shrinkWidthToChildren != shrinkWidthToChildren) {
@@ -274,7 +273,7 @@ namespace SnackerEngine
 			else setPreferredWidth(SIZE_HINT_ARBITRARY);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalListLayout::animateHorizontalBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalListLayoutHorizontalBorderAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -286,7 +285,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalListLayoutHorizontalBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalListLayout::animateOuterHorizontalBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalListLayoutOuterHorizontalBorderAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -298,13 +297,13 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalListLayoutOuterHorizontalBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::onRegister()
 	{
 		GuiLayout::onRegister();
 		if (groupName != "" && groupID == -1) setHorizontalLayoutGroupName(groupName);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::onSizeChange()
 	{
 		GuiLayout::onSizeChange();
@@ -313,7 +312,7 @@ namespace SnackerEngine
 			if (groupPointer) static_cast<HorizontalLayoutGroup*>(groupPointer)->markForRecompute();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::enforceLayout()
 	{
 		GuiHorizontalLayout::enforceLayout();
@@ -380,14 +379,14 @@ namespace SnackerEngine
 		// Compute new minWidth
 		computeWidthHintsFromChildren();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::leaveAllGroups()
 	{
 		if (groupID != -1) {
 			leaveGroup(groupID);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::HorizontalLayoutGroup::onElementJoin(GuiID element, std::size_t position)
 	{
 		GuiManager* guiManager = getGuiManager();
@@ -399,12 +398,12 @@ namespace SnackerEngine
 		}
 		upToDate = false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::HorizontalLayoutGroup::onElementLeave(GuiID element, std::size_t position)
 	{
 		onElementJoin(element, 0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalListLayout::HorizontalLayoutGroup::recomputeWidths()
 	{
 		if (upToDate) return;
@@ -474,5 +473,4 @@ namespace SnackerEngine
 		}
 		widths = GuiHorizontalListLayout::computeChildWidths(minWidths, preferredWidths, maxWidths, width - static_cast<int>(minWidths.size() - 1) * horizontalBorder - 2 * outerHorizontalBorder);
 	}
-	//--------------------------------------------------------------------------------------------------
 }

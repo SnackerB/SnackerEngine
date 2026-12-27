@@ -11,7 +11,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class TextureManager
 	{
 	private:
@@ -139,5 +138,4 @@ namespace SnackerEngine
 		/// Deleted constructor: this is a purely virtual class!
 		TextureManager() = delete;
 	};
-	//------------------------------------------------------------------------------------------------------
 }

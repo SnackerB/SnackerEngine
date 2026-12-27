@@ -5,22 +5,21 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	int GuiWindow::defaultResizeButtonSize = -1;
 	Color4f GuiWindow::defaultResizeButtonColor = Color4f(0.1f, 0.1f, 1.0f, 0.8f);
 	Color4f GuiWindow::defaultTopBarBackgroundColor = Color4f(0.2f, 0.2f, 1.0f, 1.0f);
 	Color4f GuiWindow::defaultBackgroundColor = Color4f(0.1f, 0.1f, 0.1f, 1.0f);
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::computeResizeButtonModelMatrix()
 	{
 		resizeButtonModelMatrix = Mat4f::TranslateAndScale(Vec3f(static_cast<float>(getWidth() - resizeButtonSize), static_cast<float>(-getHeight()), 0.0f), Vec3f(static_cast<float>(resizeButtonSize), static_cast<float>(resizeButtonSize), 0.0f));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiWindow::isCollidingWithResizeButton(const Vec2i& offset) const
 	{
 		return offset.x >= getWidth() - resizeButtonSize && offset.y >= getHeight() - offset.x + getWidth() - resizeButtonSize;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiWindow::GuiWindow(const Vec2i& position, const Vec2i& size, const std::string& name)
 		: GuiPanel(position, size, ResizeMode::RESIZE_RANGE, defaultBackgroundColor)
 	{
@@ -28,7 +27,7 @@ namespace SnackerEngine
 		topBar.setParseMode(StaticText::ParseMode::SINGLE_LINE);
 		topBar.setBackgroundColor(defaultTopBarBackgroundColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiWindow::GuiWindow(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiPanel(json, parameterNameSet)
 	{
@@ -51,13 +50,13 @@ namespace SnackerEngine
 		parseJson(resizeButtonColor, "resizeButtonColor", json, parameterNameSet);
 		if (!json.contains("backgroundColor")) setBackgroundColor(defaultBackgroundColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::setResizeButtonSize(int resizeButtonSize)
 	{
 		this->resizeButtonSize = resizeButtonSize;
 		computeResizeButtonModelMatrix();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiWindow::animateResizeButtonSize(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiWindowResizeButtonSizeAnimatable : public GuiElementValueAnimatable<int>
@@ -69,7 +68,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiWindowResizeButtonSizeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiWindow::animateTopBarHeight(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiWindowTopBarHeightAnimatable : public GuiElementValueAnimatable<int>
@@ -81,7 +80,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiWindowTopBarHeightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiWindow::animateFontSize(const double& startVal, const double& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiWindowFontSizeAnimatable : public GuiElementValueAnimatable<double>
@@ -93,7 +92,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiWindowFontSizeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiWindow::animateTopBarColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiWindowTopBarColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -105,7 +104,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiWindowTopBarColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiWindow::animateTopBarTextColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiWindowTopBarTextColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -117,7 +116,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiWindowTopBarTextColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiWindow::animateResizeButtonColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiWindowResizeButtonColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -129,7 +128,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiWindowResizeButtonColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::draw(const Vec2i& worldPosition)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -146,7 +145,7 @@ namespace SnackerEngine
 		getPanelShader().setUniform<Color4f>("u_color", resizeButtonColor);
 		Renderer::draw(guiManager->getModelTriangle());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::onRegister()
 	{
 		signUpEvent(CallbackType::MOUSE_BUTTON_ON_ELEMENT);
@@ -157,14 +156,14 @@ namespace SnackerEngine
 		if (resizeButtonSize == SIZE_HINT_ARBITRARY) setResizeButtonSize(topBar.getPreferredHeight());
 		onSizeChange();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::onSizeChange()
 	{
 		GuiPanel::onSizeChange();
 		computeResizeButtonModelMatrix();
 		topBar.setSize(Vec2i(getWidth(), topBar.getPreferredHeight()));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::enforceLayout()
 	{
 		/// this is similar to enforceLayout() from the base GuiElement class,
@@ -197,7 +196,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiWindow::isColliding(const Vec2i& offset) const
 	{
 		if (isCollidingBoundingBox(offset)) {
@@ -211,7 +210,7 @@ namespace SnackerEngine
 		}
 		return IsCollidingResult::NOT_COLLIDING;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_RELEASE) {
@@ -220,7 +219,7 @@ namespace SnackerEngine
 			signOffEvent(CallbackType::MOUSE_MOTION);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::callbackMouseMotion(const Vec2d& position)
 	{
 		if (isMoving) {
@@ -238,7 +237,7 @@ namespace SnackerEngine
 			setSize(newSize);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiWindow::callbackMouseButtonOnElement(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_PRESS) {
@@ -257,5 +256,4 @@ namespace SnackerEngine
 			signUpEvent(CallbackType::MOUSE_BUTTON);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

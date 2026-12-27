@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiGridLayout : public GuiLayout
 	{
 	public:
@@ -112,7 +111,7 @@ namespace SnackerEngine
 		/// children as well
 		virtual void enforceLayout() override;
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiGridLayout::Mode> tag);
 	GuiGridLayout::Mode parseJson(const nlohmann::json& json, JsonTag<GuiGridLayout::Mode> tag);
 }

@@ -4,14 +4,13 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	ModelManager::ModelData::~ModelData() {}
-	//------------------------------------------------------------------------------------------------------
+
 	void ModelManager::ModelData::insertMesh(const Mesh& mesh)
 	{
 		meshes.push_back(mesh);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ModelManager::deleteModel(const ModelID& modelID)
 	{
 #ifdef _DEBUG
@@ -30,7 +29,7 @@ namespace SnackerEngine
 		loadedModelsCount--;
 		availableModelIDs.push(modelID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	ModelManager::ModelID ModelManager::getNewModelID()
 	{
 		if (loadedModelsCount >= maxModels)
@@ -51,7 +50,7 @@ namespace SnackerEngine
 		++loadedModelsCount;
 		return id;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ModelManager::initialize(const unsigned int& startingSize)
 	{
 		// Initializes queue with all possible modelIDs. modelID = 0 is reserved for invalid modeles.
@@ -63,7 +62,7 @@ namespace SnackerEngine
 		modelDataArray.resize(startingSize + 1);
 		maxModels = startingSize;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ModelManager::increaseReferenceCount(const Model& model)
 	{
 		if (model.modelID == 0)
@@ -80,7 +79,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		modelDataArray[model.modelID].referenceCount++;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ModelManager::decreaseReferenceCount(const Model& model)
 	{
 		if (model.modelID == 0)
@@ -100,18 +99,18 @@ namespace SnackerEngine
 			deleteModel(model.modelID);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ModelManager::terminate()
 	{
 		/// Clears the modelDataArray, deleting all models!
 		modelDataArray.clear();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	const ModelManager::ModelData& ModelManager::getModelData(const Model& model)
 	{
 		return modelDataArray[model.modelID];
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Model ModelManager::loadModelOBJ(const std::string& path)
 	{
 #ifdef _DEBUG
@@ -121,7 +120,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Model ModelManager::createModel(const std::vector<Mesh>& meshes)
 	{
 		ModelID modelID = getNewModelID();
@@ -132,7 +131,7 @@ namespace SnackerEngine
 		modelData.meshes = meshes;
 		return Model(modelID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Model ModelManager::createModel(const Mesh& mesh)
 	{
 		ModelID modelID = getNewModelID();
@@ -144,5 +143,4 @@ namespace SnackerEngine
 		modelData.insertMesh(mesh);
 		return Model(modelID);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

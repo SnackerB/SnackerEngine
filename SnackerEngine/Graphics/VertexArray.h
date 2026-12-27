@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class VertexArray {
 		/// This is set to true if this VertexArray object is valid and corresponds to data on the GPU
 		bool valid;
@@ -42,5 +41,4 @@ namespace SnackerEngine
 		bool isValid() { return valid; };
 		const VertexBufferLayout& getLayout() { return layout; };
 	};
-	//------------------------------------------------------------------------------------------------------
 }

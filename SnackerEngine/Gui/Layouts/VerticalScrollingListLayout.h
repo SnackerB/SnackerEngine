@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiVerticalScrollingListLayout : public GuiVerticalListLayout
 	{
 	public:
@@ -154,5 +153,4 @@ namespace SnackerEngine
 		/// Callback function for scrolling the mouse wheel. Parameter the same as in Scene.h
 		virtual void callbackMouseScrollOnElement(const Vec2d& offset) override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }

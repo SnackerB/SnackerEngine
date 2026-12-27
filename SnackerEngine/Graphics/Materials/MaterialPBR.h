@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class MaterialDataPBR : public MaterialData
 	{
 		/// Constructor
@@ -19,7 +18,7 @@ namespace SnackerEngine
 		/// override for binding the material
 		void bind() override;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	class MaterialDataPBRTextured : public MaterialData
 	{
 		/// Constructor
@@ -33,5 +32,4 @@ namespace SnackerEngine
 		/// override for binding the material
 		void bind() override;
 	};
-	//------------------------------------------------------------------------------------------------------
 }

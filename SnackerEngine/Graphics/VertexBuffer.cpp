@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	void VertexBuffer::setDataAndFinalize(void* data, const unsigned int& size)
 	{
 		// Generate one buffer and set the ID to m_RendererID.
@@ -44,7 +43,7 @@ namespace SnackerEngine
 		valid = true;
 		sizeInBytes = size;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexBuffer::changeSubData(void* data, const unsigned int& size, const unsigned int& offset)
 	{
 		if (valid) {
@@ -58,13 +57,13 @@ namespace SnackerEngine
 		unBind();
 #endif // _DEBUG
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexBuffer::VertexBuffer(const VertexBufferStorageType storageType)
 		: valid(false), GPU_ID(0), storageType(storageType), sizeInBytes(0) {}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexBuffer::VertexBuffer()
 		: valid(false), GPU_ID(0), storageType(VertexBufferStorageType::DYNAMIC), sizeInBytes(0) {}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexBuffer::VertexBuffer(VertexBuffer&& vb) noexcept
 		: valid(vb.valid), GPU_ID(vb.GPU_ID), storageType(vb.storageType), sizeInBytes(vb.sizeInBytes)
 	{
@@ -74,7 +73,7 @@ namespace SnackerEngine
 		vb.storageType = VertexBufferStorageType::DYNAMIC;
 		vb.sizeInBytes = 0;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexBuffer& VertexBuffer::operator=(VertexBuffer&& vb) noexcept
 	{
 		this->~VertexBuffer();
@@ -90,7 +89,7 @@ namespace SnackerEngine
 		// Return reference to self
 		return *this;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	VertexBuffer::~VertexBuffer()
 	{
 		// glDeleteBuffers deletes n buffer objects named by the elements of the array buffers. 
@@ -103,7 +102,7 @@ namespace SnackerEngine
 			GLCall(glDeleteBuffers(1, &GPU_ID));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexBuffer::bind()
 	{
 		if (valid) {
@@ -113,13 +112,13 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Tried to bind vertex buffer which has no data on the GPU!" << LOGGER::ENDL;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexBuffer::unBind()
 	{
 		// Unbind all Buffers!
 		GLCall(glBindBuffer(GL_ARRAY_BUFFER, 0));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void VertexBuffer::setStorageType(VertexBufferStorageType storageType)
 	{
 		if (valid) {
@@ -129,5 +128,4 @@ namespace SnackerEngine
 			this->storageType = storageType;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
 }

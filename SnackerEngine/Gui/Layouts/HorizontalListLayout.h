@@ -8,7 +8,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiHorizontalListLayout : public GuiHorizontalLayout
 	{
 	private:
@@ -119,5 +118,4 @@ namespace SnackerEngine
 		/// belongs to any groups
 		void leaveAllGroups() override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }

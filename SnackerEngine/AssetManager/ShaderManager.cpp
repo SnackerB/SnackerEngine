@@ -21,14 +21,14 @@ namespace SnackerEngine
 			GLCall(glDeleteProgram(GPU_ID));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::ShaderData::bind() const
 	{
 		if (valid) {
 			GLCall(glUseProgram(GPU_ID));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::unbindAll()
 	{
 		GLCall(glUseProgram(0));
@@ -106,7 +106,7 @@ namespace SnackerEngine
 		// return the id of the compiled shader!
 		return id;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	/// Compiles a shader consisting of vertex and fragment shader and returns the program ID (=GPU_ID)
 	/// of the new shader. Returns an empty optional if something went wrong
 	std::optional<unsigned int> createShader(const std::string& vertexShader, const std::string& fragmentShader)
@@ -139,14 +139,14 @@ namespace SnackerEngine
 
 		return program;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	/// Struct storing the source code for the vertex and fragment shader
 	struct ShaderProgramSource
 	{
 		std::string vertexSource;
 		std::string fragmentSource;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// Parses the shader from the given filepath and returns a ShaderProgramSource struct
 	std::optional<ShaderProgramSource> parseShader(const std::string& filepath)
 	{
@@ -195,7 +195,7 @@ namespace SnackerEngine
 		// return a ShaderProgramSource struct.
 		return ShaderProgramSource{ ss[0].str(), ss[1].str() };
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	// Wraps the above functions into a single function that loads and compiles a shader.
 	// Returns an empty optional if something goes wrong
 	std::optional<unsigned int> loadAndCompileShader(const std::string& path)
@@ -209,7 +209,7 @@ namespace SnackerEngine
 
 		return createShader(source.value().vertexSource, source.value().fragmentSource);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	int ShaderManager::ShaderData::getUniformLocation(const std::string& name) const
 	{
 		GLCall(int location = glGetUniformLocation(GPU_ID, name.c_str()));
@@ -244,7 +244,7 @@ namespace SnackerEngine
 		loadedShadersCount--;
 		availableShaderIDs.push(shaderID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	ShaderManager::ShaderID ShaderManager::getNewShaderID()
 	{
 		if (loadedShadersCount >= maxShaders)
@@ -265,7 +265,7 @@ namespace SnackerEngine
 		++loadedShadersCount;
 		return id;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::initialize(const unsigned int& startingSize)
 	{
 		// Initializes queue with all possible shaderIDs. shaderID = 0 is reserved for invalid shaders.
@@ -290,7 +290,7 @@ namespace SnackerEngine
 			shaderData.path = "";
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::increaseReferenceCount(const Shader& shader)
 	{
 		if (shader.shaderID == 0)
@@ -307,7 +307,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		shaderDataArray[shader.shaderID].referenceCount++;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::decreaseReferenceCount(const Shader& shader)
 	{
 		if (shader.shaderID == 0)
@@ -327,7 +327,7 @@ namespace SnackerEngine
 			deleteShader(shader.shaderID);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::bind(const Shader& shader)
 	{
 #ifdef _DEBUG
@@ -342,7 +342,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		shaderDataArray[shader.shaderID].bind();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	ShaderManager::ShaderID ShaderManager::loadShader(const std::string& path)
 	{
 		// First look if shader was already valid
@@ -366,95 +366,94 @@ namespace SnackerEngine
 		stringToShaderID.insert({ path, shaderID });
 		return shaderID;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::terminate()
 	{
 		/// Clears the shaderDataArray, deleting all shaders from the GPU!
 		shaderDataArray.clear();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<float>(const Shader& shader, const std::string& name, const float& data)
 	{
 		GLCall(glUniform1f(shaderDataArray[shader.shaderID].getUniformLocation(name), data));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Vec2f>(const Shader& shader, const std::string& name, const Vec2f& data)
 	{
 		GLCall(glUniform2f(shaderDataArray[shader.shaderID].getUniformLocation(name), data.x, data.y));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Vec3f>(const Shader& shader, const std::string& name, const Vec3f& data)
 	{
 		GLCall(glUniform3f(shaderDataArray[shader.shaderID].getUniformLocation(name), data.x, data.y, data.z));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Vec4f>(const Shader& shader, const std::string& name, const Vec4f& data)
 	{
 		GLCall(glUniform4f(shaderDataArray[shader.shaderID].getUniformLocation(name), data.x, data.y, data.z, data.w));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<int>(const Shader& shader, const std::string& name, const int& data)
 	{
 		GLCall(glUniform1i(shaderDataArray[shader.shaderID].getUniformLocation(name), data));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Mat3f>(const Shader& shader, const std::string& name, const Mat3f& data)
 	{
 		GLCall(glUniformMatrix3fv(shaderDataArray[shader.shaderID].getUniformLocation(name), 1, GL_TRUE, &(data.data[0])));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Mat4f>(const Shader& shader, const std::string& name, const Mat4f& data)
 	{
 		GLCall(glUniformMatrix4fv(shaderDataArray[shader.shaderID].getUniformLocation(name), 1, GL_TRUE, &(data.data[0])));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Color3f>(const Shader& shader, const std::string& name, const Color3f& data)
 	{
 		GLCall(glUniform3f(shaderDataArray[shader.shaderID].getUniformLocation(name), data.r, data.g, data.b));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Color4f>(const Shader& shader, const std::string& name, const Color4f& data)
 	{
 		GLCall(glUniform4f(shaderDataArray[shader.shaderID].getUniformLocation(name), data.r, data.g, data.b, data.alpha));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Vec2i>(const Shader& shader, const std::string& name, const Vec2i& data)
 	{
 		GLCall(glUniform2i(shaderDataArray[shader.shaderID].getUniformLocation(name), data.x, data.y));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Vec3i>(const Shader& shader, const std::string& name, const Vec3i& data)
 	{
 		GLCall(glUniform3i(shaderDataArray[shader.shaderID].getUniformLocation(name), data.x, data.y, data.z));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void SnackerEngine::ShaderManager::setUniform<Vec4i>(const Shader& shader, const std::string& name, const Vec4i& data)
 	{
 		GLCall(glUniform4i(shaderDataArray[shader.shaderID].getUniformLocation(name), data.x, data.y, data.z, data.w));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void ShaderManager::setModelViewProjection(const Shader& shader, const Mat4f& model, const Mat4f& view, const Mat4f& projection)
 	{
 		setUniform<Mat4f>(shader, "u_model", model);
 		setUniform<Mat4f>(shader, "u_view", view);
 		setUniform<Mat4f>(shader, "u_projection", projection);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	const ShaderManager::ShaderData& ShaderManager::getShaderData(const Shader& shader)
 	{
 		return shaderDataArray[shader.shaderID];
 	}
-	//------------------------------------------------------------------------------------------------------
 }

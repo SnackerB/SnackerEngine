@@ -16,7 +16,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	void Engine::callbackKeyboard(GLFWwindow* window, int key, int scancode, int action, int mods)
 	{
 		if (activeScene)
@@ -24,7 +23,7 @@ namespace SnackerEngine
 			activeScene->callbackKeyboard(key, scancode, action, mods);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::callbackMouseButton(GLFWwindow* window, int button, int action, int mods)
 	{
 		if (activeScene)
@@ -32,7 +31,7 @@ namespace SnackerEngine
 			activeScene->callbackMouseButton(button, action, mods);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::callbackMouseMotion(GLFWwindow* window, double xpos, double ypos)
 	{
 		if (activeScene)
@@ -40,14 +39,14 @@ namespace SnackerEngine
 			activeScene->callbackMouseMotion(Vec2d(xpos, ypos));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::callbackWindowResize(GLFWwindow* window, int width, int height)
 	{
 		// If the window is minimized, do nothing (would otherwise report (0, 0) as window size)
 		if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) return;
 		onUpdateWindowSize(Vec2i(width, height));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::callbackWindowPosition(GLFWwindow* window, int posX, int posY)
 	{
 		// If the window is minimized, do nothing (would otherwise report (-32000, -32000) as window position)
@@ -57,7 +56,7 @@ namespace SnackerEngine
 			activeScene->callbackWindowPosition(Vec2i(posX, posY));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::callbackMouseScroll(GLFWwindow* window, double xoffset, double yoffset)
 	{
 		if (activeScene)
@@ -65,7 +64,7 @@ namespace SnackerEngine
 			activeScene->callbackMouseScroll(Vec2d(xoffset, yoffset));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::callbackCharacterInput(GLFWwindow* window, unsigned int codepoint)
 	{
 		if (activeScene)
@@ -73,7 +72,7 @@ namespace SnackerEngine
 			activeScene->callbackCharacterInput(codepoint);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::onUpdateWindowSize(Vec2i windowSize)
 	{
 		Renderer::screenDims = windowSize;
@@ -92,7 +91,7 @@ namespace SnackerEngine
 		}
 		return std::nullopt;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	/// Helper function that adds a trailing slash to the end of a path
 	static std::string addTrailingSlash(std::string path)
 	{
@@ -139,7 +138,7 @@ namespace SnackerEngine
 		errorLogger << LOGGER::BEGIN << "Could not find resource folder!" << LOGGER::ENDL;
 		return false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool Engine::initialize(const EngineSettings& settings)
 	{
 		// Search for resource path
@@ -171,7 +170,7 @@ namespace SnackerEngine
 		running = true;
 		return true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::terminate()
 	{
 		// Scenes own textures, shaders etc. and need to be destroyed while OpenGL is still running
@@ -243,7 +242,7 @@ namespace SnackerEngine
 	{
 		return static_cast<unsigned int>(std::round(drawTimer.getFramesPerSecond()));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Vec2<unsigned int> Engine::getDPI()
 	{
 		float scaleX = 1.0f, scaleY = 1.0f;
@@ -257,7 +256,7 @@ namespace SnackerEngine
 		glfwGetCursorPos(Renderer::activeWindow, &position.x, &position.y);
 		return position;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::setWindowSize(Vec2i windowSize)
 	{
 		// Clip window to native screen dimensions if it is too large
@@ -268,7 +267,7 @@ namespace SnackerEngine
 			windowSize.y = nativeScreenDims.y;
 		glfwSetWindowSize(Renderer::activeWindow, windowSize.x, windowSize.y);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	/// Helper function for setWindowPosition that determines if the given window is visible on any monitor
 	static bool isOnAnyMonitor(Vec2i position, Vec2i size)
 	{
@@ -287,29 +286,29 @@ namespace SnackerEngine
 		if (!isOnAnyMonitor(windowPosition, Renderer::screenDims)) return;
 		glfwSetWindowPos(Renderer::activeWindow, windowPosition.x, windowPosition.y);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<std::string> Engine::getClipboardString()
 	{
 		const char* text = glfwGetClipboardString(Renderer::activeWindow);
 		if (text) return std::string(text);
 		return std::nullopt;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::setClipboardString(const std::string& string)
 	{
 		glfwSetClipboardString(Renderer::activeWindow, string.c_str());
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::stopEngine()
 	{
 		running = false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Engine::addResourceFolderPath(const std::string& path)
 	{
 		resourcePaths.push_back(addTrailingSlash(path));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<std::string> Engine::getFullPath(std::string_view path)
 	{
 		std::optional<std::string> fullPath = findInResourceFolders(path);
@@ -317,13 +316,13 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "Could not resolve full path for \"" << path << "\": No such file." << LOGGER::ENDL;
 		return std::nullopt;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	const std::string& Engine::getDefaultResourcePath()
 	{
 		static std::string emptyString = "";
 		return resourcePaths.empty() ? emptyString : resourcePaths[0];
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<Buffer> Engine::loadFileRelativeToResourcePath(std::string_view path)
 	{
 		std::optional<std::string> fullPath = findInResourceFolders(path);
@@ -331,12 +330,12 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "Could not find file \"" << path << "\" relative to resource folders." << LOGGER::ENDL;
 		return std::nullopt;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool Engine::doesFileExistRelativeToResourcePath(std::string_view path)
 	{
 		return findInResourceFolders(path).has_value();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<nlohmann::json> Engine::loadJsonRelativeToResourcePath(std::string_view path)
 	{
 		std::optional<std::string> fullPath = findInResourceFolders(path);
@@ -354,7 +353,7 @@ namespace SnackerEngine
 			return std::nullopt;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool Engine::saveJsonRelativeToResourcePath(const nlohmann::json& json, const std::string& path)
 	{
 		if (resourcePaths.empty()) return false;
@@ -370,6 +369,5 @@ namespace SnackerEngine
 			return false;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
 }
 

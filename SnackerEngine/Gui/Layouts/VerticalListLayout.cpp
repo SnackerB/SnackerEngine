@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	std::vector<int> GuiVerticalListLayout::computeChildHeights(const std::vector<int>& minHeights, const std::vector<int>& preferredHeights, const std::vector<int>& maxHeights, int height)
 	{
 		std::vector<int> heights{};
@@ -109,7 +108,7 @@ namespace SnackerEngine
 		}
 		return heights;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::computeHeightHintsFromChildren()
 	{
 		if (getResizeMode() == ResizeMode::SAME_AS_PARENT || !shrinkHeightToChildren) return;
@@ -135,13 +134,13 @@ namespace SnackerEngine
 		setMinHeight(totalMinHeight);
 		setPreferredHeight(totalPreferredHeight);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout::GuiVerticalListLayout(const Color4f& backgroundColor)
 		: GuiVerticalLayout() 
 	{
 		setBackgroundColor(backgroundColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout::GuiVerticalListLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiVerticalLayout(json, parameterNameSet)
 	{
@@ -152,12 +151,12 @@ namespace SnackerEngine
 		if (!json.contains("outerVerticalBorder")) outerVerticalBorder = verticalBorder;
 		parseJson(shrinkHeightToChildren, "shrinkHeightToChildren", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout::~GuiVerticalListLayout()
 	{
 		leaveAllGroups();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout::GuiVerticalListLayout(const GuiVerticalListLayout& other) noexcept
 		: GuiVerticalLayout(other), alignmentVertical(other.alignmentVertical),
 		verticalBorder(other.verticalBorder), outerVerticalBorder(other.outerVerticalBorder), 
@@ -166,7 +165,7 @@ namespace SnackerEngine
 		if (other.groupID != -1) setVerticalLayoutGroupID(other.groupID);
 		else if (!other.groupName.empty()) setVerticalLayoutGroupName(other.groupName);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout& GuiVerticalListLayout::operator=(const GuiVerticalListLayout& other) noexcept
 	{
 		GuiVerticalLayout::operator=(other);
@@ -180,7 +179,7 @@ namespace SnackerEngine
 		else if (!other.groupName.empty()) setVerticalLayoutGroupName(other.groupName);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout::GuiVerticalListLayout(GuiVerticalListLayout&& other) noexcept
 		: GuiVerticalLayout(std::move(other)), alignmentVertical(other.alignmentVertical),
 		verticalBorder(other.verticalBorder), outerVerticalBorder(other.outerVerticalBorder),
@@ -189,7 +188,7 @@ namespace SnackerEngine
 		other.groupID = -1;
 		other.groupName = "";
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalListLayout& GuiVerticalListLayout::operator=(GuiVerticalListLayout&& other) noexcept
 	{
 		GuiVerticalLayout::operator=(std::move(other));
@@ -203,7 +202,7 @@ namespace SnackerEngine
 		other.groupID = -1;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::setAlignmentVertical(AlignmentVertical alignmentVertical)
 	{
 		if (alignmentVertical != this->alignmentVertical) {
@@ -211,7 +210,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::setVerticalBorder(unsigned verticalBorder)
 	{
 		if (verticalBorder != this->verticalBorder) {
@@ -219,7 +218,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::setOuterVerticalBorder(unsigned outerVerticalBorder)
 	{
 		if (outerVerticalBorder != this->outerVerticalBorder) {
@@ -227,7 +226,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiVerticalListLayout::setVerticalLayoutGroupID(GuiGroupID groupID)
 	{
 		if (this->groupID != -1) return false;
@@ -240,7 +239,7 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiVerticalListLayout::setVerticalLayoutGroupName(const std::string& groupName)
 	{
 		if (this->groupID != -1) return false;
@@ -260,7 +259,7 @@ namespace SnackerEngine
 		}
 		return setVerticalLayoutGroupID(tempGroupID.value());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::setShrinkHeightToChildren(bool shrinkHeightToChildren)
 	{
 		if (this->shrinkHeightToChildren != shrinkHeightToChildren) {
@@ -269,7 +268,7 @@ namespace SnackerEngine
 			else setPreferredHeight(SIZE_HINT_ARBITRARY);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalListLayout::animateVerticalBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalListLayoutVerticalBorderAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -281,7 +280,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalListLayoutVerticalBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalListLayout::animateOuterVerticalBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalListLayoutOuterVerticalBorderAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -293,13 +292,13 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalListLayoutOuterVerticalBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::onRegister()
 	{
 		GuiLayout::onRegister();
 		if (groupName != "" && groupID == -1) setVerticalLayoutGroupName(groupName);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::onSizeChange()
 	{
 		GuiLayout::onSizeChange();
@@ -308,7 +307,7 @@ namespace SnackerEngine
 			if (groupPointer) static_cast<VerticalLayoutGroup*>(groupPointer)->markForRecompute();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::enforceLayout()
 	{
 		GuiVerticalLayout::enforceLayout();
@@ -375,14 +374,14 @@ namespace SnackerEngine
 		// Compute new minHeight
 		computeHeightHintsFromChildren();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::leaveAllGroups()
 	{
 		if (groupID != -1) {
 			leaveGroup(groupID);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::VerticalLayoutGroup::onElementJoin(GuiID element, std::size_t position)
 	{
 		GuiManager* guiManager = getGuiManager();
@@ -394,12 +393,12 @@ namespace SnackerEngine
 		}
 		upToDate = false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::VerticalLayoutGroup::onElementLeave(GuiID element, std::size_t position)
 	{
 		onElementJoin(element, 0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalListLayout::VerticalLayoutGroup::recomputeHeights()
 	{
 		if (upToDate) return;
@@ -453,5 +452,4 @@ namespace SnackerEngine
 		}
 		heights = GuiVerticalListLayout::computeChildHeights(minHeights, preferredHeights, maxHeights, height - static_cast<int>(minHeights.size() - 1) * verticalBorder - 2 * outerVerticalBorder);
 	}
-	//--------------------------------------------------------------------------------------------------
 }

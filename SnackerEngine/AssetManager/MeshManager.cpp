@@ -8,15 +8,14 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	MeshManager::MeshData::~MeshData() {}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::MeshData::bind() const
 	{
 		va.bind();
 		ib.bind();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::MeshData::finalize()
 	{
 		if (valid) {
@@ -39,7 +38,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::deleteMesh(const MeshID& meshID)
 	{
 #ifdef _DEBUG
@@ -58,7 +57,7 @@ namespace SnackerEngine
 		loadedMeshesCount--;
 		availableMeshIDs.push(meshID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	MeshManager::MeshID MeshManager::getNewMeshID()
 	{
 		if (loadedMeshesCount >= maxMeshes)
@@ -79,7 +78,7 @@ namespace SnackerEngine
 		++loadedMeshesCount;
 		return id;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::initialize(const unsigned int& startingSize)
 	{
 		// Initializes queue with all possible meshIDs. meshID = 0 is reserved for invalid meshes.
@@ -91,7 +90,7 @@ namespace SnackerEngine
 		meshDataArray.resize(static_cast<std::size_t>(startingSize) + 1);
 		maxMeshes = startingSize;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::increaseReferenceCount(const Mesh& mesh)
 	{
 		if (mesh.meshID == 0)
@@ -108,7 +107,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		meshDataArray[mesh.meshID].referenceCount++;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::decreaseReferenceCount(const Mesh& mesh)
 	{
 		if (mesh.meshID == 0)
@@ -128,7 +127,7 @@ namespace SnackerEngine
 			deleteMesh(mesh.meshID);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::bind(const Mesh& mesh)
 	{
 #ifdef _DEBUG
@@ -143,22 +142,21 @@ namespace SnackerEngine
 #endif // _DEBUG
 		meshDataArray[mesh.meshID].bind();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::unbindAll()
 	{
 		VertexArray::unbind();
 		IndexBuffer::unBind();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void MeshManager::terminate()
 	{
 		/// Clears the meshDataArray, deleting all meshes from the GPU!
 		meshDataArray.clear();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	MeshManager::MeshData& MeshManager::getMeshData(const Mesh& mesh)
 	{
 		return meshDataArray[mesh.meshID];
 	}
-	//------------------------------------------------------------------------------------------------------
 }

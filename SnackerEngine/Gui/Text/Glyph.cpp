@@ -4,10 +4,9 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	Glyph::Glyph()
 		: advance(0.0), left{}, bottom{}, right{}, top{}, texLeft{}, texBottom{}, texRight{}, texTop{}, isWhitespace(true) {}
-	//------------------------------------------------------------------------------------------------------
+
 	Glyph::Glyph(const msdf_atlas::GlyphGeometry& glyphGeometry, const Vec2i& bitmapSize)
 		: advance(glyphGeometry.getAdvance()), left{}, bottom{}, right{}, top{}, 
 		texLeft{}, texBottom{}, texRight{}, texTop{}, isWhitespace(glyphGeometry.isWhitespace())
@@ -25,5 +24,4 @@ namespace SnackerEngine
 			//texTop -= border;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
 }

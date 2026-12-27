@@ -9,12 +9,11 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	static float computeAspect(Vec2i dimensions)
 	{
 		return static_cast<float>(dimensions.x) / static_cast<float>(dimensions.y);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Camera::Camera() 
 		: viewMatrix(0.0f), projectionMatrix(0.0f), viewProjMatrix(0.0f), position(0.0f), direction(0.0f, 0.0f, 1.0f), up(0.0f, 1.0f, 0.0f), target(0.0f, 0.0f, 1.0f),
 		pitch(0.0f), yaw(degToRad(180.0f)), fovy(degToRad(45.0f)), aspect(computeAspect(Renderer::getScreenDimensions())), near(0.1f), far(100.0f), cameraMode(CameraMode::DIRECTION)
@@ -24,7 +23,7 @@ namespace SnackerEngine
 		computeView();
 		viewProjMatrix = viewMatrix * projectionMatrix;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::computeDirectionAndTargetFromPitchAndYaw()
 	{
 		float cosPitch = cos(pitch);
@@ -35,16 +34,16 @@ namespace SnackerEngine
 		direction = { -sinYaw * cosPitch, sinPitch, -cosPitch * cosYaw }; // z-axis
 		target = position + direction;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::computePitchAndYawFromDirectionAndTarget()
 	{
 		// yeeted from https://stackoverflow.com/questions/52228411/compute-target-roll-pitch-and-yaw-angles-given-initial-and-target-positions-and
 		pitch = asin(direction.y / direction.magnitude());
 		yaw = atan2(direction.x, -direction.z);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Camera::~Camera() {}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::computeView()
 	{
 		switch (cameraMode)
@@ -64,13 +63,13 @@ namespace SnackerEngine
 		}
 		viewProjMatrix = viewMatrix * projectionMatrix;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::computeProjection()
 	{
 		projectionMatrix = Mat4f::PerspectiveProjection(fovy, aspect, near, far);
 		viewProjMatrix = viewMatrix * projectionMatrix;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setTargetVector(const Vec3f& target)
 	{
 		cameraMode = CameraMode::TARGET;
@@ -82,7 +81,7 @@ namespace SnackerEngine
 		up = cross(right, direction); // The "up" vector.
 		computeView();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setPosition(const Vec3f& position)
 	{
 		this->position = position;
@@ -102,7 +101,7 @@ namespace SnackerEngine
 			break;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setDirection(const Vec3f& direction)
 	{
 		cameraMode = CameraMode::DIRECTION;
@@ -114,112 +113,112 @@ namespace SnackerEngine
 		up = cross(right, direction); // The "up" vector.
 		computeView();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setPitch(const float& pitch)
 	{
 		cameraMode = CameraMode::DIRECTION;
 		this->pitch = pitch;
 		computeDirectionAndTargetFromPitchAndYaw();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setYaw(const float& yaw)
 	{
 		cameraMode = CameraMode::DIRECTION;
 		this->yaw = yaw;
 		computeDirectionAndTargetFromPitchAndYaw();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setFov(const float& fovy)
 	{
 		this->fovy = fovy;
 		computeProjection();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setAspect(const Vec2i& dimensions)
 	{
 		this->aspect = computeAspect(dimensions);
 		computeProjection();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setAspect(const float& aspect)
 	{
 		this->aspect = aspect;
 		computeProjection();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setNearPlane(const float& near)
 	{
 		this->near = near;
 		computeProjection();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::setFarPlane(const float& far)
 	{
 		this->far = far;
 		computeProjection();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Mat4f Camera::getViewMatrix() const
 	{
 		return viewMatrix;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Mat4f Camera::getProjectionMatrix() const
 	{
 		return projectionMatrix;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Mat4f Camera::getViewProjectionMatrix() const
 	{
 		return viewProjMatrix;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Vec3f Camera::getPosition() const
 	{
 		return position;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	float Camera::getNearPlane() const
 	{
 		return near;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	float Camera::getFarPlane() const
 	{
 		return far;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Camera::callbackWindowResize(const Vec2i& dimensions)
 	{
 		setAspect(dimensions);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::computeRightFromDirectionAndUp()
 	{
 		right = cross(direction, up); // The "right" vector.
 		right.normalize();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	FPSCamera::FPSCamera()
 		: Camera(), right(-1.0f, 0.0f, 0.0f), globalUp(0.0f, 1.0f, 0.0f), speed(5.0f), angleSpeed(0.05f), speedFactor(1.01f), lastMousePosition(0.0f), isMouseMovement(false), isMovement(false),
 		movingRight(false), movingLeft(false), movingUp(false), movingDown(false), movingForward(false), movingBackward(false)
 	{
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	FPSCamera::~FPSCamera()
 	{
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setSpeed(const float& speed)
 	{
 		this->speed = speed;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setAngleSpeed(const float& angleSpeed)
 	{
 		this->angleSpeed = angleSpeed;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::moveMouse(const Vec2d& delta)
 	{
 		yaw = fmodf(yaw - angleSpeed * static_cast<float>(delta.x) * angleSpeed, 2 * static_cast<float>(std::numbers::pi));
@@ -230,7 +229,7 @@ namespace SnackerEngine
 		computeDirectionAndTargetFromPitchAndYaw();
 		computeRightFromDirectionAndUp();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::update(const double& dt)
 	{
 		Vec3f velocity(0.0f);
@@ -244,20 +243,20 @@ namespace SnackerEngine
 		velocity *= speed;
 		position += velocity * static_cast<float>(dt);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::enableMouseMovement()
 	{
 		Renderer::hideCursor();
 		lastMousePosition = Engine::getMousePosition();
 		isMouseMovement = true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::disableMouseMovement()
 	{
 		Renderer::unhideCursor();
 		isMouseMovement = false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::toggleMouseMovement()
 	{
 		if (isMouseMovement)
@@ -269,12 +268,12 @@ namespace SnackerEngine
 			enableMouseMovement();
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::enableMovement()
 	{
 		isMovement = true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::disableMovement()
 	{
 		isMovement = false;
@@ -285,7 +284,7 @@ namespace SnackerEngine
 		movingRight = false;
 		movingUp = false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::toggleMovement()
 	{
 		if (isMovement)
@@ -297,7 +296,7 @@ namespace SnackerEngine
 			enableMovement();
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::callbackKeyboard(const int& key, const int& scancode, const int& action, const int& mods)
 	{
 		if (!isMovement) return;
@@ -328,7 +327,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::callbackMouseMotion(const Vec2d& position)
 	{
 		if (isMouseMovement)
@@ -337,7 +336,7 @@ namespace SnackerEngine
 			lastMousePosition = position;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::callbackMouseScroll(const Vec2d& offset)
 	{
 		if (isMouseMovement)
@@ -352,45 +351,44 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool FPSCamera::isEnableMovement()
 	{
 		return isMovement;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool FPSCamera::isEnableMouse()
 	{
 		return isMouseMovement;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setTargetVector(const Vec3f& target)
 	{
 		Camera::setTargetVector(target);
 		computeRightFromDirectionAndUp();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setPosition(const Vec3f& position)
 	{
 		Camera::setPosition(position);
 		computeRightFromDirectionAndUp();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setDirection(const Vec3f& direction)
 	{
 		Camera::setDirection(direction);
 		computeRightFromDirectionAndUp();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setPitch(const float& pitch)
 	{
 		Camera::setPitch(pitch);
 		computeRightFromDirectionAndUp();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void FPSCamera::setYaw(const float& yaw)
 	{
 		Camera::setYaw(yaw);
 		computeRightFromDirectionAndUp();
 	}
-	//------------------------------------------------------------------------------------------------------
 }

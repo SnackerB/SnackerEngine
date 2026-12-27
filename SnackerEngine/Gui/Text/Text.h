@@ -11,9 +11,8 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	using Unicode = unsigned;
-	//--------------------------------------------------------------------------------------------------
+
 	/// A StaticText object computes the text model once during construction. No parameters of the text
 	/// can be changed later, including fontSize, textwidth, the text itself, the font, etc.
 	class StaticText
@@ -73,7 +72,7 @@ namespace SnackerEngine
 		StaticText& operator=(const StaticText& other) = delete;
 		StaticText& operator=(StaticText&& other) noexcept;
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	/// A DynamicText object does everything a StaticText object does, but has functions that can be used
 	/// to change the parameters of the text, in which case the text model may be recomputed
 	class DynamicText : public StaticText
@@ -171,7 +170,7 @@ namespace SnackerEngine
 		/// Recomputes the text model
 		virtual void recompute();
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	/// A EditableText object does everything a DynamicText object does, but has functions that can be used
 	/// to control the cursor position and add/remove characters
 	class EditableText : public DynamicText
@@ -320,5 +319,4 @@ namespace SnackerEngine
 		/// Recomputes the text model
 		virtual void recompute() override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }

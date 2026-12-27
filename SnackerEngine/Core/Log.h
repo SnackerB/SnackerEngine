@@ -5,20 +5,19 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	/// The mode of the logger. Can be set to log to the console or a file respectively
 	enum class LOG_MODE
 	{
 		CONSOLE,
 		FILE,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// Special logger tokens: Do something special when streamed into a logger!
 	enum class LOGGER {
 		BEGIN, /// Prints "[ERROR]: ", "[WARNING]: " or "[INFO]: ", depending on which logger is used 
 		ENDL, /// Ends the current line, similar to std::endl
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// Base Logger class. Only used internally
 	class Logger
 	{
@@ -37,7 +36,7 @@ namespace SnackerEngine
 		// Returns false if the file could not be opened. The file is kept open for logging.
 		bool logToFile(const std::string& filename);
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// Logger for printing errors
 	class ErrorLogger : public Logger
 	{
@@ -45,7 +44,7 @@ namespace SnackerEngine
 		void startLog() override;
 		void setConsoleColor() override;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// Logger for printing warnings
 	class WarningLogger : public Logger
 	{
@@ -53,7 +52,7 @@ namespace SnackerEngine
 		void startLog() override;
 		void setConsoleColor() override;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// Logger for printing information
 	class InfoLogger : public Logger
 	{
@@ -61,14 +60,14 @@ namespace SnackerEngine
 		void startLog() override;
 		void setConsoleColor() override;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// These are the three loggers with which the user can interact.
 	/// Example: 
 	///		errorLogger << LOGGER::BEGIN << "an error occurred :(" << LOGGER::ENDL;
 	extern ErrorLogger errorLogger;
 	extern WarningLogger warningLogger;
 	extern InfoLogger infoLogger;
-	//------------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline Logger& Logger::operator<<(const T& val)
 	{
@@ -91,5 +90,4 @@ namespace SnackerEngine
 			return *this;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
 }

@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiPanel : public GuiElement
 	{
 	public:

@@ -3,7 +3,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	Color4f GuiButton::defaultDefaultColor = Color4f(0.5f, 0.5f, 0.7f, 1.0f);
 	Color4f GuiButton::defaultHoverColor = scaleRGB(GuiButton::defaultDefaultColor, 0.9f);
 	Color4f GuiButton::defaultPressedColor = scaleRGB(GuiButton::defaultDefaultColor, 0.8f); 
@@ -14,12 +13,12 @@ namespace SnackerEngine
 	Color4f GuiButton::defaultPressedBorderColor = GuiButton::defaultPressedBorderColor;
 	Color4f GuiButton::defaultPressedHoverBorderColor = GuiButton::defaultPressedHoverBorderColor;
 	Color4f GuiButton::defaultLockedBorderColor = GuiButton::defaultLockedBorderColor;
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::onButtonPress()
 	{
 		observableButtonPressed.trigger();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton::GuiButton(const Vec2i& position, const Vec2i& size, const std::string& text)
 		: GuiTextBox(position, size, text)
 	{
@@ -31,10 +30,10 @@ namespace SnackerEngine
 		setAlignmentHorizontal(AlignmentHorizontal::CENTER);
 		setAlignmentVertical(AlignmentVertical::CENTER);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton::GuiButton(const std::string& text)
 		: GuiButton(Vec2i(), Vec2i(), text) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton::GuiButton(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiTextBox(json, parameterNameSet)
 	{
@@ -69,16 +68,16 @@ namespace SnackerEngine
 		if (!json.contains("alignmentHorizontal")) setAlignmentHorizontal(AlignmentHorizontal::CENTER);
 		if (!json.contains("alignmentVertical")) setAlignmentVertical(AlignmentVertical::CENTER);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton::~GuiButton() {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton::GuiButton(const GuiButton& other) noexcept
 		: GuiTextBox(other), observableButtonPressed{}, defaultColor(other.defaultColor),
 		hoverColor(other.hoverColor), pressedColor(other.pressedColor), pressedHoverColor(other.pressedHoverColor), 
 		lockedColor(other.lockedColor), defaultBorderColor(other.defaultBorderColor), hoverBorderColor(other.hoverBorderColor), 
 		pressedBorderColor(other.pressedBorderColor), pressedHoverBorderColor(other.pressedHoverBorderColor),
 		lockedBorderColor(other.lockedBorderColor), isBeingPressed(false), isBeingHovered(false), locked(other.locked) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton& GuiButton::operator=(const GuiButton& other) noexcept
 	{
 		GuiTextBox::operator=(other);
@@ -98,14 +97,14 @@ namespace SnackerEngine
 		locked = other.locked;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton::GuiButton(GuiButton&& other) noexcept
 		: GuiTextBox(std::move(other)), observableButtonPressed(std::move(other.observableButtonPressed)), defaultColor(std::move(other.defaultColor)),
 		hoverColor(std::move(other.hoverColor)), pressedColor(std::move(other.pressedColor)), pressedHoverColor(std::move(other.pressedHoverColor)), lockedColor(std::move(other.lockedColor)),
 		defaultBorderColor(std::move(other.defaultBorderColor)), hoverBorderColor(std::move(other.hoverBorderColor)), pressedBorderColor(std::move(other.pressedBorderColor)), 
 		pressedHoverBorderColor(std::move(other.pressedHoverBorderColor)), lockedBorderColor(std::move(other.lockedBorderColor)),
 		isBeingPressed(std::move(other.isBeingPressed)), isBeingHovered(std::move(other.isBeingHovered)), locked(std::move(other.locked)) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiButton& GuiButton::operator=(GuiButton&& other) noexcept
 	{
 		GuiTextBox::operator=(std::move(other));
@@ -125,12 +124,12 @@ namespace SnackerEngine
 		locked = std::move(other.locked);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::subscribeToEventButtonPress(EventHandle& eventHandle)
 	{
 		observableButtonPressed.subscribe(eventHandle);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::lock()
 	{
 		signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON_ON_ELEMENT);
@@ -141,7 +140,7 @@ namespace SnackerEngine
 		setBackgroundColor(lockedColor);
 		setBorderColor(lockedBorderColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::unlock()
 	{
 		signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON_ON_ELEMENT);
@@ -155,7 +154,7 @@ namespace SnackerEngine
 			setBorderColor(defaultBorderColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setDefaultColor(const Color4f& defaultColor)
 	{
 		this->defaultColor = defaultColor;
@@ -163,7 +162,7 @@ namespace SnackerEngine
 			setBackgroundColor(this->defaultColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setHoverColor(const Color4f& hoverColor)
 	{
 		this->hoverColor = hoverColor;
@@ -171,7 +170,7 @@ namespace SnackerEngine
 			setBackgroundColor(this->hoverColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setPressedColor(const Color4f& pressedColor)
 	{
 		this->pressedColor = pressedColor;
@@ -179,7 +178,7 @@ namespace SnackerEngine
 			setBackgroundColor(this->pressedColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setPressedHoverColor(const Color4f& pressedHoverColor)
 	{
 		this->pressedHoverColor = pressedHoverColor;
@@ -187,7 +186,7 @@ namespace SnackerEngine
 			setBackgroundColor(this->pressedHoverColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setLockedColor(const Color4f& lockedColor)
 	{
 		this->lockedColor = lockedColor;
@@ -195,7 +194,7 @@ namespace SnackerEngine
 			setBackgroundColor(this->lockedColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setDefaultBorderColor(const Color4f& defaultBorderColor)
 	{
 		this->defaultBorderColor = defaultBorderColor;
@@ -203,7 +202,7 @@ namespace SnackerEngine
 			setBorderColor(this->defaultBorderColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setHoverBorderColor(const Color4f& hoverBorderColor)
 	{
 		this->hoverBorderColor = hoverBorderColor;
@@ -211,7 +210,7 @@ namespace SnackerEngine
 			setBorderColor(this->hoverBorderColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setPressedBorderColor(const Color4f& pressedBorderColor)
 	{
 		this->pressedBorderColor = pressedBorderColor;
@@ -219,7 +218,7 @@ namespace SnackerEngine
 			setBorderColor(this->pressedBorderColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setPressedHoverBorderColor(const Color4f& pressedHoverBorderColor)
 	{
 		this->pressedHoverBorderColor = pressedHoverBorderColor;
@@ -227,7 +226,7 @@ namespace SnackerEngine
 			setBorderColor(this->pressedHoverBorderColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::setLockedBorderColor(const Color4f& lockedBorderColor)
 	{
 		this->lockedBorderColor = lockedBorderColor;
@@ -235,7 +234,7 @@ namespace SnackerEngine
 			setBorderColor(this->lockedBorderColor);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animateDefaultColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonDefaultColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -247,7 +246,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonDefaultColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animateHoverColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonHoverColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -259,7 +258,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonHoverColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animatePressedColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonPressedColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -271,7 +270,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonPressedColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animatePressedHoverColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonPressedHoverColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -283,7 +282,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonPressedHoverColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animateLockedColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonLockedColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -295,7 +294,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonLockedColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animateDefaultBorderColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonDefaultBorderColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -307,7 +306,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonDefaultBorderColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animateHoverBorderColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonHoverBorderColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -319,7 +318,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonHoverBorderColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animatePressedBorderColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonPressedBorderColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -331,7 +330,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonPressedBorderColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animatePressedHoverBorderColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonPressedHoverBorderColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -343,7 +342,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonPressedHoverBorderColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiButton::animateLockedBorderColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiButtonLockedBorderColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -355,7 +354,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiButtonLockedBorderColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::onRegister()
 	{
 		GuiTextBox::onRegister();
@@ -368,7 +367,7 @@ namespace SnackerEngine
 		signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_ENTER);
 		signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_LEAVE);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_RELEASE)
@@ -388,7 +387,7 @@ namespace SnackerEngine
 			signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::callbackMouseButtonOnElement(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_PRESS)
@@ -399,7 +398,7 @@ namespace SnackerEngine
 			signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::callbackMouseEnter(const Vec2d& position)
 	{
 		isBeingHovered = true;
@@ -414,7 +413,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiButton::callbackMouseLeave(const Vec2d& position)
 	{
 		isBeingHovered = false;
@@ -429,5 +428,4 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

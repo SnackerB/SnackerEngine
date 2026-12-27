@@ -3,7 +3,6 @@
 #include <vector>
 
 namespace SnackerEngine {
-	//------------------------------------------------------------------------------------------------------
 	class IndexBuffer {
 		/// This is set to true if this IndexBuffer object is valid and corresponds to data on the GPU
 		bool valid;
@@ -37,5 +36,4 @@ namespace SnackerEngine {
 		/// Returns the number of indices stored in this IndexBuffer object
 		unsigned int getCount() const { return indexCount; };
 	};
-	//------------------------------------------------------------------------------------------------------
 }

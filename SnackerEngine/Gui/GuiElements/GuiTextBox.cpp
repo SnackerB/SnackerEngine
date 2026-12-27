@@ -8,12 +8,11 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	Color4f GuiTextBox::defaultTextColor = Color4f(1.0f, 1.0f);
 	Color4f GuiTextBox::defaultBackgroundColor = Color4f(0.0f, 0.0f);
 	unsigned GuiTextBox::defaultRecomputeTries = 10;
 	GuiTextBox::SizeHintModes GuiTextBox::defaultSizeHintModes = { GuiTextBox::SizeHintMode::ARBITRARY, GuiTextBox::SizeHintMode::ARBITRARY, GuiTextBox::SizeHintMode::ARBITRARY };
-	//--------------------------------------------------------------------------------------------------
+
 	/// Helper functions for parsing JSON
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag)
 	{
@@ -93,7 +92,7 @@ namespace SnackerEngine
 			default: return "ARBITRATRY";
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::computeModelMatrices()
 	{
 		if (!dynamicText) return;
@@ -143,7 +142,7 @@ namespace SnackerEngine
 			translateMatrixText = Mat4f::Translate(Vec3f(textPosition.x, textPosition.y, 0));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::recomputeText()
 	{
 		if (!dynamicText) return;
@@ -226,7 +225,7 @@ namespace SnackerEngine
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::onRegister(std::unique_ptr<DynamicText>&& dynamicText)
 	{
 		GuiPanel::onRegister();
@@ -236,25 +235,25 @@ namespace SnackerEngine
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double GuiTextBox::getScaledBottom()
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels(dynamicText->getBottom()) * scaleFactor;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double GuiTextBox::getScaledTop()
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels(dynamicText->getTop()) * scaleFactor;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double GuiTextBox::getScaledTextVerticalMidpoint()
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels((dynamicText->getTop() + dynamicText->getBottom()) / 2.0) * scaleFactor;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::recomputeTextOnSizeChange()
 	{
 		if (doRecomputeOnSizeChange && getParseMode() != StaticText::ParseMode::SINGLE_LINE && lastSizeOnRecomputeText != getSize())
@@ -268,7 +267,7 @@ namespace SnackerEngine
 			computeModelMatrices();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2f GuiTextBox::computeTextPosition()
 	{
 		if (!dynamicText) return Vec2f(0.0f, 0.0f);
@@ -324,7 +323,7 @@ namespace SnackerEngine
 		Vec2f position = Vec2f(static_cast<float>(textOffset.x + leftBorder), static_cast<float>(textOffset.y - topBorder));
 		return position;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::drawText(const Vec2i& worldPosition, std::optional<Color4f> textColor)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -342,7 +341,7 @@ namespace SnackerEngine
 			else SnackerEngine::Renderer::draw(dynamicText->getModel(), material);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::drawText(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale, std::optional<Color4f> textColor)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -361,7 +360,7 @@ namespace SnackerEngine
 			else SnackerEngine::Renderer::draw(dynamicText->getModel(), material);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::computeHeightHints()
 	{
 		if (!dynamicText) return;
@@ -395,7 +394,7 @@ namespace SnackerEngine
 		}
 		//infoLogger << LOGGER::BEGIN << "height hints: " << getMinHeight() << " " << getMaxHeight() << " " << getPreferredHeight() << LOGGER::ENDL;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::computeWidthHints()
 	{
 		if (!dynamicText) return;
@@ -435,19 +434,19 @@ namespace SnackerEngine
 			break;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Material GuiTextBox::constructTextMaterial(const Font& font, const Color4f& textColor, const Color4f& backgroundColor)
 	{
 		return Material(std::move(std::make_unique<SimpleTextMaterialData>(Shader("shaders/gui/basic2DText.shader"),
 			font, textColor)));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiTextBox::GuiTextBox(const Vec2i& position, const Vec2i& size, const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const Color4f& backgroundColor)
 		: GuiPanel(position, size, ResizeMode::RESIZE_RANGE, backgroundColor), fontSize(fontSize), lineHeightMultiplier(lineHeightMultiplier), text(text), font(font) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiTextBox::GuiTextBox(const std::string& text)
 		: GuiPanel({}, {}, ResizeMode::RESIZE_RANGE, defaultBackgroundColor), text(text) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiTextBox::GuiTextBox(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiPanel(json, parameterNameSet)
 	{
@@ -516,7 +515,7 @@ namespace SnackerEngine
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiTextBox::GuiTextBox(const GuiTextBox& other) noexcept
 		: GuiPanel(other), dynamicText(other.dynamicText ? std::make_unique<DynamicText>(*other.dynamicText) : nullptr),
 		material(other.material), textColor(other.textColor), scaleMatrixText(other.scaleMatrixText),
@@ -528,7 +527,7 @@ namespace SnackerEngine
 		lastSizeOnRecomputeText(other.lastSizeOnRecomputeText), text(other.text),
 		parseMode(other.parseMode), alignmentHorizontal(other.alignmentHorizontal),
 		alignmentVertical(other.alignmentVertical), font(other.font) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiTextBox& GuiTextBox::operator=(const GuiTextBox& other) noexcept
 	{
 		GuiPanel::operator=(other);
@@ -557,48 +556,48 @@ namespace SnackerEngine
 		font = other.font;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiTextBox::getTextWidth() const 
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels(dynamicText->getTextWidth());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiTextBox::getTextWidthWithBorders() const
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels(dynamicText->getTextWidth()) + leftBorder + rightBorder;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiTextBox::getTextHeight() const
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels(dynamicText->getTextHeight());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiTextBox::getTextHeightWithBorders() const
 	{
 		if (!dynamicText) return 0;
 		return pointsToPixels(dynamicText->getTextHeight()) + topBorder + bottomBorder;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiTextBox::getMaxBorder() const
 	{
 		return std::max(leftBorder, std::max(rightBorder, std::max(topBorder, bottomBorder)));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double GuiTextBox::getLineHeight() const
 	{
 		if (dynamicText) return dynamicText->getLineHeight();
 		return 0.0;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setTextColor(const Color4f& textColor)
 	{
 		this->textColor = textColor;
 		material = constructTextMaterial(font, textColor, getBackgroundColor());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setTextScaleMode(TextScaleMode textScaleMode)
 	{
 		if (this->textScaleMode != textScaleMode) {
@@ -606,35 +605,35 @@ namespace SnackerEngine
 			recomputeText();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setSizeHintModeMinSize(const SizeHintMode& sizeHintModeMinSize)
 	{
 		sizeHintModes.sizeHintModeMinSize = sizeHintModeMinSize;
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setSizeHintModeMaxSize(const SizeHintMode& sizeHintModeMaxSize)
 	{
 		sizeHintModes.sizeHintModeMaxSize = sizeHintModeMaxSize;
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setSizeHintModePreferredSize(const SizeHintMode& sizeHintModePreferredSize)
 	{
 		sizeHintModes.sizeHintModePreferredSize = sizeHintModePreferredSize;
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setSizeHintModes(const SizeHintModes& sizeHintModes)
 	{
 		this->sizeHintModes = sizeHintModes;
 		computeHeightHints();
 		computeWidthHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setLeftBorder(const int& leftBorder)
 	{
 		if (this->leftBorder != leftBorder) {
@@ -643,7 +642,7 @@ namespace SnackerEngine
 			computeWidthHints();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setRightBorder(const int& rightBorder)
 	{
 		if (this->rightBorder != rightBorder) {
@@ -652,7 +651,7 @@ namespace SnackerEngine
 			computeWidthHints();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setTopBorder(const int& topBorder)
 	{
 		if (this->topBorder != topBorder) {
@@ -661,7 +660,7 @@ namespace SnackerEngine
 			computeWidthHints();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setBottomBorder(const int& bottomBorder)
 	{
 		if (this->bottomBorder != bottomBorder) {
@@ -670,7 +669,7 @@ namespace SnackerEngine
 			computeWidthHints();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setBorder(const int& border)
 	{
 		bool changed = false;
@@ -695,7 +694,7 @@ namespace SnackerEngine
 			computeWidthHints();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setFontSize(const double& fontSize)
 	{
 		if (this->fontSize != fontSize) {
@@ -708,7 +707,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setLineHeightMultiplier(double lineHeightMultiplier)
 	{
 		if (this->lineHeightMultiplier != lineHeightMultiplier) {
@@ -721,14 +720,14 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setRecomputeTries(int recomputeTries)
 	{
 		this->recomputeTries = recomputeTries;
 		recomputeText();
 		computeModelMatrices();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setDoRecomputeOnSizeChange(const bool& doRecomputeOnSizeChange)
 	{
 		if (this->doRecomputeOnSizeChange != doRecomputeOnSizeChange)
@@ -739,7 +738,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setText(const std::string& text)
 	{
 		this->text = text;
@@ -750,7 +749,7 @@ namespace SnackerEngine
 			computeModelMatrices();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setParseMode(const StaticText::ParseMode& parseMode)
 	{
 		if (this->parseMode != parseMode) {
@@ -762,7 +761,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setAlignmentHorizontal(AlignmentHorizontal alignmentHorizontal)
 	{
 		if (this->alignmentHorizontal != alignmentHorizontal) {
@@ -774,7 +773,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setAlignmentVertical(AlignmentVertical alignmentVertical)
 	{
 		if (this->alignmentVertical != alignmentVertical) {
@@ -783,7 +782,7 @@ namespace SnackerEngine
 			computeModelMatrices();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setFont(const Font& font)
 	{
 		if (this->font.fontID != font.fontID) {
@@ -797,13 +796,13 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::setBackgroundColor(const Color4f& backgroundColor)
 	{
 		GuiPanel::setBackgroundColor(backgroundColor);
 		material = constructTextMaterial(font, textColor, backgroundColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateTextColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxTextColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -815,7 +814,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxTextColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -827,7 +826,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateLeftBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxLeftBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -839,7 +838,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxLeftBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateRightBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxRightBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -851,7 +850,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxRightBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateTopBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxTopBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -863,7 +862,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxTopBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateBottomBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxBottomBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -875,7 +874,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxBottomBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateFontSize(const double& startVal, const double& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxFontSizeAnimatable : public GuiElementValueAnimatable<double>
@@ -887,7 +886,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxFontSizeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiTextBox::animateBackgroundColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiTextBoxBackgroundColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -899,7 +898,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextBoxBackgroundColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::draw(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -911,7 +910,7 @@ namespace SnackerEngine
 		drawText(worldPosition, translate, scale);
 		popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::draw(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale, const Vec2i& clippingBoxOffset, const Vec2i& clippingBoxSize)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -923,7 +922,7 @@ namespace SnackerEngine
 		drawText(worldPosition, translate, scale);
 		popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::draw(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale, const Vec2f& translateText, const Vec2f& scaleText, const Vec2i& clippingBoxOffset, const Vec2i& clippingBoxSize)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -935,7 +934,7 @@ namespace SnackerEngine
 		drawText(worldPosition, translateText, scaleText);
 		popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::draw(const Vec2i& worldPosition)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -947,18 +946,17 @@ namespace SnackerEngine
 		drawText(worldPosition);
 		popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::onRegister()
 	{
 		onRegister(std::move(std::make_unique<DynamicText>(text, font, fontSize, pixelsToPoints(static_cast<double>(getWidth() - leftBorder - rightBorder)), lineHeightMultiplier, parseMode, alignmentHorizontal)));
 		computeWidthHints();
 		computeHeightHints();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiTextBox::onSizeChange()
 	{
 		GuiPanel::onSizeChange();
 		recomputeTextOnSizeChange();
 	}
-	//--------------------------------------------------------------------------------------------------
 }

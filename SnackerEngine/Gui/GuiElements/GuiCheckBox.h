@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiCheckBox : public GuiScaleButton
 	{
 	public:
@@ -139,5 +138,4 @@ namespace SnackerEngine
 		/// Returns a reference to the variable handle
 		VariableHandle<bool>& getVariableHandle() { return checked; }
 	};
-	//--------------------------------------------------------------------------------------------------
 }

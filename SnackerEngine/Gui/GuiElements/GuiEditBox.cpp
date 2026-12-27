@@ -7,14 +7,13 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	Color4f GuiEditBox::defaultSelectionBoxColor = Color4f(0.8f, 0.8f, 1.0f, 0.5f);
 	Color4f GuiEditBox::defaultBackgroundColor = Color4f(0.0f, 1.0f);
 	Color4f GuiEditBox::defaultPlaceholderTextColor = Color4f(0.0f, 0.5f);
 	float GuiEditBox::defaultCursorWidth{};
 	double GuiEditBox::defaultCursorBlinkingTime = 0.5;
 	GuiTextBox::SizeHintModes GuiEditBox::defaultSizeHintModes = { GuiTextBox::SizeHintMode::SET_TO_TEXT_SIZE, GuiTextBox::SizeHintMode::ARBITRARY, GuiTextBox::SizeHintMode::ARBITRARY };
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::computeTextOffsetAndCursorOffset()
 	{
 		if (!dynamicText) return;
@@ -38,7 +37,7 @@ namespace SnackerEngine
 		textPosition += textOffset;
 		cursorPosition = textPosition + cursorOffsetFromText;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::computeTextOffsetAndCursorOffsetKeepTextOffset()
 	{
 		if (!dynamicText) return;
@@ -70,7 +69,7 @@ namespace SnackerEngine
 		}
 		cursorPosition = textPosition + cursorOffsetFromText;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::computeTextOffsetAndCursorOffsetKeepCursorOffset()
 	{
 		if (!dynamicText) return;
@@ -101,7 +100,7 @@ namespace SnackerEngine
 		}
 		cursorPosition = textPosition + cursorOffsetFromText;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::computeTextOffsetAndCursorOffsetAdvanceCursor()
 	{
 		if (!dynamicText) return;
@@ -135,7 +134,7 @@ namespace SnackerEngine
 		}
 		cursorPosition = textPosition + cursorOffsetFromText;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::computeModelMatrixCursor()
 	{
 		Vec2f cursorSize = static_cast<EditableText&>(*dynamicText).getCursorSize();
@@ -143,7 +142,7 @@ namespace SnackerEngine
 		cursorSize.y = pointsToPixels(cursorSize.y) * scaleFactor;
 		modelMatrixCursor = Mat4f::TranslateAndScale(Vec3f(cursorPosition.x, cursorPosition.y * scaleFactor, 0.0f), cursorSize);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::computeModelMatricesSelectionBoxes()
 	{
 		if (!dynamicText) return;
@@ -155,7 +154,7 @@ namespace SnackerEngine
 			modelMatricesSelectionBoxes.push_back(Mat4f::TranslateAndScale(textPosition + Vec2f(pointsToPixels(selectionBox.position.x), pointsToPixels(selectionBox.position.y)) * static_cast<float>(scaleFactor), Vec2f(pointsToPixels(selectionBox.size.x), pointsToPixels(selectionBox.size.y)) * static_cast<float>(scaleFactor)));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2d GuiEditBox::getMouseOffsetToText()
 	{
 		// Get mouse offset to upper left corner of element
@@ -164,16 +163,16 @@ namespace SnackerEngine
 		mousePos /= pointsToPixels(1.0);
 		return mousePos;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::OnTextEdit()
 	{
 		eventTextWasEdited.trigger();
 		if (dynamicText) setText(dynamicText->getText());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiEditBox::GuiEditBox(const Vec2i& position, const Vec2i& size, const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const Color4f& backgroundColor)
 		: GuiTextBox(position, size, text, font, fontSize, lineHeightMultiplier, backgroundColor) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiEditBox::GuiEditBox(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiTextBox(json, parameterNameSet)
 	{
@@ -187,7 +186,7 @@ namespace SnackerEngine
 		if (cursorBlinkTime.has_value()) cursorBlinkingTimer.setTimeStep(cursorBlinkTime.value());
 		if (!json.contains("backgroundColor")) setBackgroundColor(defaultBackgroundColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiEditBox::GuiEditBox(const GuiEditBox& other) noexcept
 		: GuiTextBox(other), selectionBoxColor(other.selectionBoxColor), cursorWidth(other.cursorWidth), 
 		active(false), cursorIsVisible(false),
@@ -195,7 +194,7 @@ namespace SnackerEngine
 		eventTextWasEdited{}, eventEnterWasPressed{}, displayPlaceholderText{ false },
 		placeholderText(other.placeholderText), placeholderTextColor(other.placeholderTextColor),
 		deselectWhenEnterWasPressed(other.deselectWhenEnterWasPressed) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiEditBox& GuiEditBox::operator=(const GuiEditBox& other) noexcept
 	{
 		// TODO: Change all constructors and move/copy operators
@@ -215,20 +214,20 @@ namespace SnackerEngine
 		deselectWhenEnterWasPressed = other.deselectWhenEnterWasPressed;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::string_view GuiEditBox::getText() const
 	{
 		if (displayPlaceholderText) return "";
 		return GuiTextBox::getText();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::setCursorWidth(float cursorWidth)
 	{
 		this->cursorWidth = cursorWidth;
 		if (dynamicText) static_cast<EditableText&>(*dynamicText).setCursorWidth(cursorWidth);
 		computeModelMatrixCursor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::setPlaceholderText(const std::string& placeholderText)
 	{
 		if (this->placeholderText != placeholderText) {
@@ -236,7 +235,7 @@ namespace SnackerEngine
 			if (displayPlaceholderText) GuiTextBox::setText(placeholderText);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::setText(const std::string& text)
 	{
 		if (text.empty()) {
@@ -261,17 +260,17 @@ namespace SnackerEngine
 			cursorIsVisible = true;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::subscribeEventTextWasEdited(EventHandle& eventHandle)
 	{
 		eventTextWasEdited.subscribe(eventHandle);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::setEventHandleEnterWasPressed(EventHandle& eventHandle)
 	{
 		eventEnterWasPressed.subscribe(eventHandle);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::draw(const Vec2i& worldPosition)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -305,7 +304,7 @@ namespace SnackerEngine
 		// Draw children
 		GuiElement::draw(worldPosition);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::onRegister()
 	{
 		std::string_view text = getText();
@@ -319,7 +318,7 @@ namespace SnackerEngine
 		signUpEvent(CallbackType::MOUSE_LEAVE);
 		computeTextOffsetAndCursorOffset();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::onSizeChange()
 	{
 		GuiTextBox::onSizeChange();
@@ -327,12 +326,12 @@ namespace SnackerEngine
 		computeModelMatrixCursor();
 		computeModelMatricesSelectionBoxes();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiEditBox::isColliding(const Vec2i& offset) const
 	{
 		return isCollidingBoundingBox(offset) ? IsCollidingResult::COLLIDE_IF_CHILD_DOES_NOT : IsCollidingResult::NOT_COLLIDING;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiEditBox::animateSelectionBoxColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiEditBoxSelectionBoxColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -344,7 +343,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiEditBoxSelectionBoxColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiEditBox::animateCursorWidth(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiEditBoxCursorWidthAnimatable : public GuiElementValueAnimatable<float>
@@ -356,7 +355,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiEditBoxCursorWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiEditBox::animateCursorBlinkTime(const double& startVal, const double& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiEditBoxCursorBlinkTimeAnimatable : public GuiElementValueAnimatable<double>
@@ -368,7 +367,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiEditBoxCursorBlinkTimeAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
 		if (active && button == MOUSE_BUTTON_LEFT) {
@@ -392,7 +391,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackMouseMotion(const Vec2d& position)
 	{
 		Vec2d mousePos = getMouseOffsetToText();
@@ -403,7 +402,7 @@ namespace SnackerEngine
 		cursorBlinkingTimer.reset();
 		cursorIsVisible = true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackKeyboard(const int& key, const int& scancode, const int& action, const int& mods)
 	{
 		if (active && (action == ACTION_PRESS || action == ACTION_REPEAT))
@@ -550,7 +549,7 @@ namespace SnackerEngine
 			computeModelMatricesSelectionBoxes();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackCharacterInput(const unsigned int& codepoint)
 	{
 		if (active)
@@ -564,7 +563,7 @@ namespace SnackerEngine
 			computeModelMatricesSelectionBoxes();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackMouseButtonOnElement(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_PRESS) {
@@ -587,17 +586,17 @@ namespace SnackerEngine
 			cursorIsVisible = true;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackMouseEnter(const Vec2d& position)
 	{
 		Renderer::setCursorShape(Renderer::CursorShape::IBEAM);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::callbackMouseLeave(const Vec2d& position)
 	{
 		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiEditBox::update(const double& dt)
 	{
 		if (active) {
@@ -606,5 +605,4 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

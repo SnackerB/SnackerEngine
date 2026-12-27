@@ -8,13 +8,12 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	FrameBuffer::FrameBuffer()
 		: GPU_ID(0), renderBufferID(0), dimensions(0), texture(Texture()), valid(false), doDepthTesting(true), doStencilTesting(false) {}
-	//--------------------------------------------------------------------------------------------------
+
 	FrameBuffer::FrameBuffer(const Vec2i& dimensions, const bool& doDepthTesting, const bool& doStencilTesting)
 		: GPU_ID(0), renderBufferID(0), dimensions(dimensions), texture(Texture()), valid(false), doDepthTesting(doDepthTesting), doStencilTesting(doStencilTesting) {}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::setDoDepthTesting(const bool& doDepthTesting)
 	{
 #ifdef _DEBUG
@@ -26,7 +25,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		this->doDepthTesting = doDepthTesting;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::setDoStencilTesting(const bool& doStencilTesting)
 	{
 #ifdef _DEBUG
@@ -38,7 +37,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		this->doStencilTesting = doStencilTesting;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::setScreenDimensions(const Vec2i& dimensions)
 	{
 #ifdef _DEBUG
@@ -50,7 +49,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		this->dimensions = dimensions;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::attachTexture(const Texture& texture)
 	{
 #ifdef _DEBUG
@@ -62,7 +61,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		this->texture = texture;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::finalize()
 	{
 #ifdef _DEBUG
@@ -130,7 +129,7 @@ namespace SnackerEngine
 		}
 		GLCall(glBindFramebuffer(GL_FRAMEBUFFER, 0));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	FrameBuffer::~FrameBuffer()
 	{
 		if (valid)
@@ -142,7 +141,7 @@ namespace SnackerEngine
 			GLCall(glDeleteFramebuffers(1, &GPU_ID));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::bindAsTarget()
 	{
 #ifdef _DEBUG
@@ -155,12 +154,12 @@ namespace SnackerEngine
 		GLCall(glBindFramebuffer(GL_FRAMEBUFFER, GPU_ID));
 		GLCall(glBindRenderbuffer(GL_RENDERBUFFER, renderBufferID));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::unbindAllTargets()
 	{
 		GLCall(glBindFramebuffer(GL_FRAMEBUFFER, 0));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::bindTexture(const unsigned int& slot)
 	{
 #ifdef _DEBUG
@@ -172,7 +171,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		texture.bind(slot);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void FrameBuffer::resize(const Vec2i& dimensions)
 	{
 #ifdef _DEBUG
@@ -192,5 +191,4 @@ namespace SnackerEngine
 		// And generate new one
 		finalize();
 	}
-	//--------------------------------------------------------------------------------------------------
 }

@@ -7,16 +7,15 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	IndexBuffer::IndexBuffer()
 		: valid(false), GPU_ID(0), indexCount(0) {}
-	//------------------------------------------------------------------------------------------------------
+
 	IndexBuffer::IndexBuffer(const std::vector<unsigned int>& indices)
 		: IndexBuffer()
 	{
 		setIndices(indices);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	IndexBuffer::IndexBuffer(IndexBuffer&& ib) noexcept
 		: valid(ib.valid), GPU_ID(ib.GPU_ID), indexCount(ib.indexCount)
 	{
@@ -25,7 +24,7 @@ namespace SnackerEngine
 		ib.GPU_ID = 0;
 		ib.indexCount = 0;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	IndexBuffer& IndexBuffer::operator=(IndexBuffer&& ib) noexcept
 	{
 		this->~IndexBuffer();
@@ -39,14 +38,14 @@ namespace SnackerEngine
 		// Returns reference to self
 		return *this;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	IndexBuffer::~IndexBuffer()
 	{
 		if (valid) {
 			GLCall(glDeleteBuffers(1, &GPU_ID));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void IndexBuffer::bind() const
 	{
 		if (valid) {
@@ -56,12 +55,12 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Tried to bind indexBuffer which was not initialized!" << LOGGER::ENDL;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void IndexBuffer::unBind()
 	{
 		GLCall(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void IndexBuffer::setIndices(const std::vector<unsigned int>& indices)
 	{
 		if (valid) {
@@ -80,5 +79,4 @@ namespace SnackerEngine
 		valid = true;
 		indexCount = static_cast<unsigned int>(indices.size());
 	}
-	//------------------------------------------------------------------------------------------------------
 }

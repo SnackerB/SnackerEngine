@@ -11,7 +11,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	/// Class that works as a buffer for textureData. Each single pixel can be modified seperately
 	class TextureDataBuffer : public Buffer
 	{
@@ -56,5 +55,4 @@ namespace SnackerEngine
 		/// on the file type.
 		static std::optional<TextureDataBuffer> loadTextureDataBuffer2DFromRawData(const SnackerEngine::ConstantBufferView& bufferView, const std::string filename);
 	};
-	//------------------------------------------------------------------------------------------------------
 }

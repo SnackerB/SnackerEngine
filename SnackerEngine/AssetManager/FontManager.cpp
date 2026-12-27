@@ -76,7 +76,7 @@ namespace SnackerEngine
             fontHandles[fontID] = nullptr;
         }
     }
-    //------------------------------------------------------------------------------------------------------
+
     FontManager::FontID FontManager::getNewFontID()
     {
         if (loadedFontsCount >= maxFonts)
@@ -101,7 +101,7 @@ namespace SnackerEngine
         ++loadedFontsCount;
         return id;
     }
-    //------------------------------------------------------------------------------------------------------
+
     bool FontManager::loadNewFont(const std::string& path, const FontID& fontID)
     {
         fontHandles[fontID] = msdfgen::loadFont(freetypeHandle, path.c_str());
@@ -132,7 +132,7 @@ namespace SnackerEngine
         if (loadFontsPersistently) fontDataArray[fontID].persistent = true;
         return true;
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::loadDefaultCharset(const FontID& fontID)
     {
         // Load a set of character glyphs:
@@ -153,7 +153,7 @@ namespace SnackerEngine
         TextureManager::fillTexture2D(fontDataArray[fontID].msdfTexture, storageRef.pixels);
         GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
     }
-    //------------------------------------------------------------------------------------------------------
+
     bool FontManager::addNewGlyph(const Unicode& codepoint, const FontID& fontID)
     {
         // Load the glyph
@@ -192,7 +192,7 @@ namespace SnackerEngine
         }
         return true;
     }
-    //------------------------------------------------------------------------------------------------------
+
     Glyph FontManager::getGlyph(Font& font, const Unicode& codepoint)
     {
 #ifdef _DEBUG
@@ -228,7 +228,7 @@ namespace SnackerEngine
         msdfgen::BitmapConstRef<msdfgen::byte, 3> bitmap = fontDataArray[font.fontID].dynamicAtlas.atlasGenerator().atlasStorage();
         return Glyph(*glyph, Vec2i(bitmap.width, bitmap.height));
     }
-    //------------------------------------------------------------------------------------------------------
+
     bool FontManager::loadFontDataFromFile(const std::string& path, const FontID& fontID)
     {
         infoLogger << LOGGER::BEGIN << "Trying to load font at " << path << LOGGER::ENDL;
@@ -282,7 +282,7 @@ namespace SnackerEngine
         infoLogger << LOGGER::BEGIN << "Successfully loaded font at " << path << LOGGER::ENDL;
         return result.second;
     }
-    //------------------------------------------------------------------------------------------------------
+
     bool FontManager::saveFontDataInFile(const FontID& fontID, const std::string& path)
     {
         auto& fontData = fontDataArray[fontID];
@@ -292,7 +292,7 @@ namespace SnackerEngine
         success = fontData.msdfTexture.saveInFile(path+".png", true);
         return success;
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::initialize(const unsigned int& startingSize)
     {
         // Initializes queue with all possible FontIDs. FontID = 0 is reserved for invalid Fonts.
@@ -312,7 +312,7 @@ namespace SnackerEngine
         loadedFontsCount = 0;
         loadFontsPersistently = false;
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::increaseReferenceCount(const Font& font)
     {
         if (font.fontID == 0)
@@ -329,7 +329,7 @@ namespace SnackerEngine
 #endif // _DEBUG
         fontDataArray[font.fontID].referenceCount++;
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::decreaseReferenceCount(const Font& font)
     {
         if (font.fontID == 0)
@@ -349,7 +349,7 @@ namespace SnackerEngine
             deleteFont(font.fontID);
         }
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::bind(const Font& font)
     {
 #ifdef _DEBUG
@@ -364,12 +364,12 @@ namespace SnackerEngine
 #endif // _DEBUG
         fontDataArray[font.fontID].bind();
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::unbindAll()
     {
         GLCall(glBindTexture(0, 0));
     }
-    //------------------------------------------------------------------------------------------------------
+
     FontManager::FontID FontManager::loadFont(const std::string& path, const std::string& existingFontDataPath)
     {
         // First look if font was already valid
@@ -413,7 +413,7 @@ namespace SnackerEngine
             return 0;
         }
     }
-    //------------------------------------------------------------------------------------------------------
+
     void FontManager::terminate()
     {
         fontDataArray.clear();
@@ -425,15 +425,14 @@ namespace SnackerEngine
         if (freetypeHandle)
             msdfgen::deinitializeFreetype(freetypeHandle);
     }
-    //------------------------------------------------------------------------------------------------------
+
     const FontData& FontManager::getFontData(const Font& font)
     {
         return fontDataArray[font.fontID];
     }
-    //------------------------------------------------------------------------------------------------------
+
     bool FontManager::isValidGlyph(const Font& font, const Unicode& codepoint)
     {
         return fontDataArray[font.fontID].fontGeometry.getGlyph(codepoint) != nullptr;
     }
-    //------------------------------------------------------------------------------------------------------
 }

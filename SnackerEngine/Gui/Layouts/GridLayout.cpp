@@ -3,7 +3,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	std::pair<Vec2i, Vec2i> GuiGridLayout::computeLargestMinSizeAndPreferredSize() const
 	{
 		const auto& children = getChildren();
@@ -31,17 +30,17 @@ namespace SnackerEngine
 		}
 		return std::make_pair(largestMinSize, largestPreferredSize);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiGridLayout::computeTotalBorderX() const
 	{
 		return 2 * outerBorder + (totalColumns - 1) * border;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiGridLayout::computeTotalBorderY() const
 	{
 		return 2 * outerBorder + (totalRows - 1) * border;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiGridLayout::computeAnchorPoint(const Vec2i& firstGridCellSize, const Vec2i& gridCellSize, int totalBorderX, int totalBorderY) const
 	{
 		return computeAnchorPoint(
@@ -49,7 +48,7 @@ namespace SnackerEngine
 			firstGridCellSize.y + gridCellSize.y * (totalRows - 1) + totalBorderY
 		);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiGridLayout::computeAnchorPoint(int totalGridWidth, int totalGridHeight) const
 	{
 		Vec2i anchorPoint(0, 0);
@@ -83,7 +82,7 @@ namespace SnackerEngine
 		}
 		return anchorPoint;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::positionChildren(const Vec2i& anchorPoint, const Vec2i& firstCellSize, const Vec2i& cellSize)
 	{
 		const auto& children = getChildren();
@@ -103,7 +102,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::positionChildren(const Vec2i& anchorPoint, const std::vector<int>& gridCellWidths, const std::vector<int>& gridCellHeights)
 	{
 		std::vector<int> cellPositionsX;
@@ -125,7 +124,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::enforceLayoutSplitCellsEqually()
 	{
 		// Find the largest minWidth and minHeight, and the largest preferredWidth and preferredHeight
@@ -165,7 +164,7 @@ namespace SnackerEngine
 			setPreferredSize(Vec2i(largestPreferredSize.x * totalColumns + totalBorderX, largestPreferredSize.x * totalRows + totalBorderY));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::enforceLayoutSplitCellsEquallyShrink()
 	{
 		// Find the largest minWidth and minHeight, and the largest preferredWidth and preferredHeight
@@ -215,7 +214,7 @@ namespace SnackerEngine
 			setPreferredSize(Vec2i(largestPreferredSize.x * totalColumns + totalBorderX, largestPreferredSize.x * totalRows + totalBorderY));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::enforceLayoutAdaptCellsShrink()
 	{
 		const auto& children = getChildren();
@@ -299,7 +298,7 @@ namespace SnackerEngine
 			setPreferredSize(Vec2i(totalPreferredWidth, totalPreferredHeight));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiGridLayout::Mode> tag)
 	{
 		if (!json.is_string()) {
@@ -312,7 +311,7 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid GuiGridLayout::Mode." << LOGGER::ENDL;
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout::Mode parseJson(const nlohmann::json& json, JsonTag<GuiGridLayout::Mode> tag)
 	{
 		if (json == "SPLIT_CELLS_EQUALLY") return GuiGridLayout::Mode::SPLIT_CELLS_EQUALLY;
@@ -320,10 +319,10 @@ namespace SnackerEngine
 		if (json == "ADAPT_CELLS_SHRINK") return GuiGridLayout::Mode::ADAPT_CELLS_SHRINK;
 		return GuiGridLayout::Mode::SPLIT_CELLS_EQUALLY;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout::GuiGridLayout(unsigned totalColumns, unsigned totalRows, Mode mode, unsigned border, unsigned outerBorder)
 		: GuiLayout(), totalColumns(totalColumns), totalRows(totalRows), mode(mode), border(border), outerBorder(outerBorder) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout::GuiGridLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiLayout(json, parameterNameSet)
 	{
@@ -335,7 +334,7 @@ namespace SnackerEngine
 		parseJson(alignmentHorizontal, "alignmentHorizontal", json, parameterNameSet);
 		parseJson(alignmentVertical, "alignmentVertical", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout::GuiGridLayout(const GuiGridLayout& other) noexcept
 		: GuiLayout(other), totalColumns(other.totalColumns), totalRows(other.totalRows),
 		border(other.border), outerBorder(other.outerBorder), mode(other.mode), 
@@ -343,7 +342,7 @@ namespace SnackerEngine
 		alignmentVertical(other.alignmentVertical), layoutOptions{}
 	{
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout& GuiGridLayout::operator=(const GuiGridLayout& other) noexcept
 	{
 		GuiLayout::operator=(other);
@@ -357,7 +356,7 @@ namespace SnackerEngine
 		layoutOptions.clear();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout::GuiGridLayout(GuiGridLayout&& other) noexcept
 		: GuiLayout(std::move(other)), totalColumns(other.totalColumns), totalRows(other.totalRows),
 		border(other.border), outerBorder(other.outerBorder), mode(other.mode), 
@@ -366,7 +365,7 @@ namespace SnackerEngine
 	{
 		other.layoutOptions.clear();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiGridLayout& GuiGridLayout::operator=(GuiGridLayout&& other) noexcept
 	{
 		GuiLayout::operator=(std::move(other));
@@ -381,12 +380,12 @@ namespace SnackerEngine
 		other.layoutOptions.clear();
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiGridLayout::registerChild(GuiElement& guiElement)
 	{
 		return registerChild(guiElement, 0, 0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiGridLayout::registerChild(GuiElement& guiElement, unsigned row, unsigned column)
 	{
 		if (GuiLayout::registerChild(guiElement)) {
@@ -395,7 +394,7 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiGridLayout::registerChild(GuiElement& guiElement, const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 	{
 		unsigned row = 0;
@@ -404,7 +403,7 @@ namespace SnackerEngine
 		parseJson(column, "column", json, parameterNameSet);
 		return registerChild(guiElement, row, column);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::setTotalColumns(unsigned totalColumns)
 	{
 		if (this->totalColumns != totalColumns) {
@@ -412,7 +411,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::setTotalRows(unsigned totalRows)
 	{
 		if (this->totalRows != totalRows) {
@@ -420,7 +419,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::setBorder(unsigned border)
 	{
 		if (this->border != border) {
@@ -428,7 +427,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::setOuterBorder(unsigned outerBorder)
 	{
 		if (this->outerBorder != outerBorder) {
@@ -436,7 +435,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiGridLayout::animateTotalColumns(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiGridLayoutTotalColumnsAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -448,7 +447,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiGridLayoutTotalColumnsAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiGridLayout::animateTotalRows(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiGridLayoutTotalRowsAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -460,7 +459,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiGridLayoutTotalRowsAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiGridLayout::animateBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiGridLayoutBorderAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -472,7 +471,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiGridLayoutBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiGridLayout::animateOuterBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiGridLayoutOuterBorderAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -484,7 +483,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiGridLayoutOuterBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<unsigned> GuiGridLayout::removeChild(GuiID guiElement)
 	{
 		std::optional<unsigned> index = GuiLayout::removeChild(guiElement);
@@ -493,7 +492,7 @@ namespace SnackerEngine
 		}
 		return index;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGridLayout::enforceLayout()
 	{
 		if (!getGuiManager()) return;
@@ -518,5 +517,4 @@ namespace SnackerEngine
 			break;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

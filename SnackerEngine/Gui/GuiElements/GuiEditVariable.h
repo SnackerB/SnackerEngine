@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	template<typename T>
 	class GuiEditVariable : public GuiEditBox
 	{
@@ -72,7 +71,7 @@ namespace SnackerEngine
 		//==============================================================================================
 		std::unique_ptr<GuiElementAnimatable> animateValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction = AnimationFunction::linear);
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiEditVariable<T>::updateText()
 	{
@@ -80,7 +79,7 @@ namespace SnackerEngine
 		else setText(formatter->to_string(value.get()));
 		GuiEditBox::OnTextEdit();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiEditVariable<T>::updateValue()
 	{
@@ -94,14 +93,14 @@ namespace SnackerEngine
 		}
 		updateText();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiEditVariable<T>::OnTextEdit()
 	{
 		GuiEditBox::OnTextEdit();
 		updateValue();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiEditVariable<T>::GuiEditVariable(const T& value, const Vec2i& position, const Vec2i& size, const Font& font, const double& fontSize)
 		: GuiEditBox(position, size, "", font, fontSize), value( this )
@@ -115,7 +114,7 @@ namespace SnackerEngine
 		setAlignmentHorizontal(AlignmentHorizontal::CENTER);
 		setAlignmentVertical(AlignmentVertical::CENTER);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiEditVariable<T>::GuiEditVariable(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiEditBox(json, parameterNameSet)
@@ -134,12 +133,12 @@ namespace SnackerEngine
 		if (!json.contains("alignmentVertical")) setAlignmentVertical(AlignmentVertical::CENTER);
 		updateText();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiEditVariable<T>::GuiEditVariable(const GuiEditVariable& other) noexcept
 		: GuiEditBox(other), value(other.value), minValue(other.minValue), maxValue(other.maxValue),
 		formatter(other.formatter ? std::make_unique(*other.formatter) : nullptr) {}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiEditVariable<T>& GuiEditVariable<T>::operator=(const GuiEditVariable& other) noexcept
 	{
@@ -150,7 +149,7 @@ namespace SnackerEngine
 		formatter = other.formatter ? std::make_unique(*other.formatter) : nullptr;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiEditVariable<T>::GuiEditVariable(GuiEditVariable&& other) noexcept
 		: GuiEditBox(std::move(other)), value(std::move(other.value)),
@@ -158,7 +157,7 @@ namespace SnackerEngine
 	{
 		value.parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiEditVariable<T>& GuiEditVariable<T>::operator=(GuiEditVariable&& other) noexcept
 	{
@@ -170,7 +169,7 @@ namespace SnackerEngine
 		formatter = std::move(other.formatter);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiEditVariable<T>::setValue(const T& value)
 	{
@@ -181,7 +180,7 @@ namespace SnackerEngine
 			updateText();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiEditVariable<T>::setMinValue(const std::optional<T>& minValue)
 	{
@@ -192,7 +191,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiEditVariable<T>::setMaxValue(const std::optional<T>& maxValue)
 	{
@@ -203,7 +202,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiEditVariable<T>::animateValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -216,10 +215,9 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiEditVariableValueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiEditVariableFloat = GuiEditVariable<float>;
 	using GuiEditVariableDouble = GuiEditVariable<double>;
 	using GuiEditVariableInt = GuiEditVariable<int>;
 	using GuiEditVariableUnsignedInt = GuiEditVariable<unsigned>;
-	//--------------------------------------------------------------------------------------------------
 }

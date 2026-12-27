@@ -4,13 +4,12 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	void GuiHorizontalWeightedLayout::stopResizing()
 	{
 		signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_MOTION);
 		signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::computePercentagesFromWeights()
 	{
 		double totalWeight = getTotalWeight();
@@ -20,7 +19,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::computeWeightsFromPercentages()
 	{
 		double totalWeight = getTotalWeight();
@@ -28,7 +27,7 @@ namespace SnackerEngine
 			weights[i] = percentages[i] * totalWeight;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::onRegisterChild(double weight)
 	{
 		// Compute weights from percentages for all children
@@ -40,7 +39,7 @@ namespace SnackerEngine
 		computePercentagesFromWeights();
 		registerEnforceLayoutDown();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::computeWidthHintsFromChildren()
 	{
 		if (getResizeMode() != ResizeMode::RESIZE_RANGE) return;
@@ -66,7 +65,7 @@ namespace SnackerEngine
 		setMinWidth(totalMinWidth);
 		setPreferredWidth(totalPreferredWidth);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiHorizontalWeightedLayout::GuiHorizontalWeightedLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiHorizontalLayout(json, parameterNameSet)
 	{
@@ -77,7 +76,7 @@ namespace SnackerEngine
 		parseJson(resizeAreaWidth, "resizeAreaWidth", json, parameterNameSet);
 		parseJson(allowMoveBorders, "allowMoveBorders", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiHorizontalWeightedLayout::registerChild(GuiElement& guiElement, double weight)
 	{
 		if (GuiHorizontalLayout::registerChild(guiElement)) {
@@ -86,12 +85,12 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiHorizontalWeightedLayout::registerChild(GuiElement& guiElement)
 	{
 		return registerChild(guiElement, 1.0);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiHorizontalWeightedLayout::registerChild(GuiElement& guiElement, const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 	{
 		if (GuiHorizontalLayout::registerChild(guiElement, json, parameterNameSet)) {
@@ -102,26 +101,26 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	double GuiHorizontalWeightedLayout::getTotalWeight() const
 	{
 		double totalWeight = 0.0;
 		for (double weight : weights) totalWeight += weight;
 		return totalWeight;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<double> GuiHorizontalWeightedLayout::getWeight(GuiID childID) const
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(childID);
 		return index.has_value() ? weights[index.value()] : std::optional<double>();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<double> GuiHorizontalWeightedLayout::getPercentage(GuiID childID) const
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(childID);
 		return index.has_value() ? percentages[index.value()] : std::optional<double>();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::setWeight(GuiID childID, double weight)
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(childID);
@@ -131,7 +130,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::setPercentage(GuiID childID, double percentage)
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(childID);
@@ -141,7 +140,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::setHorizontalBorder(int horizontalBorder)
 	{
 		if (this->horizontalBorder != horizontalBorder) {
@@ -149,7 +148,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::setOuterHorizontalBorder(int outerHorizontalBorder)
 	{
 		if (this->outerHorizontalBorder != outerHorizontalBorder) {
@@ -157,7 +156,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::setAlignmentHorizontal(AlignmentHorizontal alignmentHorizontal)
 	{
 		if (this->alignmentHorizontal != alignmentHorizontal) {
@@ -165,7 +164,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::setAllowMoveBorders(bool allowMoveBorders)
 	{
 		if (isResizing) stopResizing();
@@ -186,7 +185,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalWeightedLayout::animateWeight(GuiID childID, const double& startVal, const double& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalWeightedLayoutWeightAnimatable : public GuiElementValueAnimatable<double>
@@ -199,7 +198,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalWeightedLayoutWeightAnimatable>(*this, childID, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalWeightedLayout::animatePercentage(GuiID childID, const double& startVal, const double& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalWeightedLayoutPercentageAnimatable : public GuiElementValueAnimatable<double>
@@ -212,7 +211,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalWeightedLayoutPercentageAnimatable>(*this, childID, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalWeightedLayout::animateHorizontalBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalWeightedLayoutHorizontalBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -224,7 +223,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalWeightedLayoutHorizontalBorderAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalWeightedLayout::animateOuterHorizontalBorder(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalWeightedLayoutOuterHorizontalBorderAnimatable : public GuiElementValueAnimatable<int>
@@ -236,7 +235,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalWeightedLayoutOuterHorizontalBorderAnimatable >(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiHorizontalWeightedLayout::animateResizeAreaWidth(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiHorizontalWeightedLayoutResizeAreaWidthAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -248,7 +247,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiHorizontalWeightedLayoutResizeAreaWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::onRegister()
 	{
 		GuiLayout::onRegister();
@@ -258,7 +257,7 @@ namespace SnackerEngine
 			signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_LEAVE);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<unsigned> GuiHorizontalWeightedLayout::removeChild(GuiID guiElement)
 	{
 		std::optional<unsigned> index = GuiHorizontalLayout::removeChild(guiElement);
@@ -275,7 +274,7 @@ namespace SnackerEngine
 		}
 		return index;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::enforceLayout()
 	{
 		GuiHorizontalLayout::enforceLayout();
@@ -356,7 +355,7 @@ namespace SnackerEngine
 		// Compute the min width of this layout from its children
 		computeWidthHintsFromChildren();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<std::pair<unsigned int, int>> GuiHorizontalWeightedLayout::getCollidingBorderAndOffset(const Vec2i& offset) const
 	{
 		const auto& children = getChildren();
@@ -369,20 +368,20 @@ namespace SnackerEngine
 		}
 		return {};
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiHorizontalWeightedLayout::isColliding(const Vec2i& offset) const
 	{
 		if (offset.y < 0 || offset.y > getHeight()) return IsCollidingResult::NOT_COLLIDING;
 		return getCollidingBorderAndOffset(offset) ? IsCollidingResult::COLLIDE_STRONG : IsCollidingResult::COLLIDE_CHILD;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_RELEASE) {
 			stopResizing();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::callbackMouseMotion(const Vec2d& position)
 	{
 		int borderPos = getMouseOffsetX() - mouseOffset;
@@ -429,7 +428,7 @@ namespace SnackerEngine
 		weights[resizeBorder] = totalWeight * percentages[resizeBorder];
 		weights[resizeBorder + 1] = totalWeight * percentages[resizeBorder + 1];
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::callbackMouseButtonOnElement(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_PRESS) {
@@ -443,15 +442,14 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::callbackMouseEnter(const Vec2d& position)
 	{
 		Renderer::setCursorShape(Renderer::CursorShape::HRESIZE);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiHorizontalWeightedLayout::callbackMouseLeave(const Vec2d& position)
 	{
 		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
 	}
-	//--------------------------------------------------------------------------------------------------
 }

@@ -10,7 +10,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class MeshManager
 	{
 		/// This struct stores all the data that is necessary to store for each mesh
@@ -87,7 +86,7 @@ namespace SnackerEngine
 		template<typename T>
 		static Mesh createMesh(const VertexBufferLayout& layout, const std::vector<T>& vertices, const std::vector<unsigned int>& indices, const VertexBuffer::VertexBufferStorageType& storageType = VertexBuffer::VertexBufferStorageType::STATIC);
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline Mesh MeshManager::createMesh(const VertexBufferLayout& layout, const std::vector<T>& vertices, const std::vector<unsigned int>& indices, const VertexBuffer::VertexBufferStorageType& storageType)
 	{
@@ -100,5 +99,4 @@ namespace SnackerEngine
 		meshData.finalize();
 		return Mesh(meshID);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

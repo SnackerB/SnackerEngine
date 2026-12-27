@@ -3,12 +3,11 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	std::string encodeUTF8(std::u8string input)
 	{
 		return std::string(input.begin(), input.end());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	/*
 	void appendUnicodeCharacter(std::stringstream& ss, const Unicode& codepoint)
 	{
@@ -37,7 +36,7 @@ namespace SnackerEngine
 		}
 	}
 	*/
-	//--------------------------------------------------------------------------------------------------
+
 	std::string encodeUTF8(const std::vector<Unicode>& codepoints)
 	{
 		std::vector<char> chars;
@@ -68,7 +67,7 @@ namespace SnackerEngine
 		}
 		return std::string(chars.begin(), chars.end());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void appendUnicodeCharacter(std::vector<char>& charsUTF8, const Unicode& codepoint)
 	{
 		if (codepoint < 128) {
@@ -94,5 +93,4 @@ namespace SnackerEngine
 			charsUTF8.push_back(static_cast<char>(0b10000000) | static_cast<char>(0b111111 & codepoint));
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

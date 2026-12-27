@@ -2,7 +2,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	std::vector<int> GuiLayout::distributeSizeBetweenChildren(const std::vector<int>& minSizes, const std::vector<int>& preferredSizes, int remainingSize)
 	{
 		std::vector<int> sizes = minSizes;
@@ -43,7 +42,7 @@ namespace SnackerEngine
 		}
 		return sizes;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiLayout::isColliding(const Vec2i& offset) const
 	{
 		if (offset.x >= 0 && offset.x <= getWidth() &&
@@ -52,5 +51,4 @@ namespace SnackerEngine
 		}
 		else return IsCollidingResult::NOT_COLLIDING;
 	}
-	//--------------------------------------------------------------------------------------------------
 }

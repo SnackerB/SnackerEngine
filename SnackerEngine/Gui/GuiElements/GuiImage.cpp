@@ -5,10 +5,9 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	Shader GuiImage::defaultImageShader{};
 	Texture GuiImage::defaultTexture{};
-	//------------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag)
 	{
 		if (!json.is_string()) return false;
@@ -17,7 +16,7 @@ namespace SnackerEngine
 			|| temp == "FIT_IMAGE_TO_SIZE") return true;
 		return false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	GuiImage::GuiImageMode parseJson(const nlohmann::json& json, JsonTag<GuiImage::GuiImageMode> tag)
 	{
 		std::string temp = static_cast<std::string>(json);
@@ -25,7 +24,7 @@ namespace SnackerEngine
 		else if (temp == "FIT_IMAGE_TO_SIZE") return GuiImage::GuiImageMode::FIT_IMAGE_TO_SIZE;
 		return GuiImage::GuiImageMode::FIT_IMAGE_TO_SIZE;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag)
 	{
 		if (!json.is_string()) return false;
@@ -36,7 +35,7 @@ namespace SnackerEngine
 			|| temp == "DYNAMIC") return true;
 		return false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	GuiImage::GuiImageSizeHintMode parseJson(const nlohmann::json& json, JsonTag<GuiImage::GuiImageSizeHintMode> tag)
 	{
 		std::string temp = static_cast<std::string>(json);

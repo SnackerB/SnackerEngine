@@ -3,10 +3,9 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	GuiPositioningLayout::GuiPositioningLayout(Mode mode)
 		: GuiLayout(), mode(mode) {}
-	//--------------------------------------------------------------------------------------------------
+
 	/// Helper functions for parsing JSON
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiPositioningLayout::Mode> tag)
 	{
@@ -26,7 +25,7 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid GuiPositioningLayout::Mode." << LOGGER::ENDL;
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPositioningLayout::Mode parseJson(const nlohmann::json& json, JsonTag<GuiPositioningLayout::Mode> tag)
 	{
 		if (json == "CENTER") return GuiPositioningLayout::Mode::CENTER;
@@ -40,7 +39,7 @@ namespace SnackerEngine
 		if (json == "BOTTOM_LEFT") return GuiPositioningLayout::Mode::BOTTOM_LEFT;
 		return GuiPositioningLayout::Mode::CENTER;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiPositioningLayout::GuiPositioningLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiLayout(json, parameterNameSet), mode(Mode::CENTER)
 	{
@@ -59,7 +58,7 @@ namespace SnackerEngine
 		parseJson(shrinkWidthToChildren, "shrinkWidthToChildren", json, parameterNameSet);
 		parseJson(shrinkHeightToChildren, "shrinkHeightToChildren", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPositioningLayout::setLeftBorder(int leftBorder)
 	{
 		if (this->leftBorder != leftBorder) {
@@ -67,7 +66,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPositioningLayout::setRightBorder(int rightBorder)
 	{
 		if (this->rightBorder != rightBorder) {
@@ -75,7 +74,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPositioningLayout::setTopBorder(int topBorder)
 	{
 		if (this->topBorder != topBorder) {
@@ -83,7 +82,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPositioningLayout::setBottomBorder(int bottomBorder)
 	{
 		if (this->bottomBorder != bottomBorder) {
@@ -91,7 +90,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPositioningLayout::setMode(Mode mode)
 	{
 		if (this->mode != mode) {
@@ -99,7 +98,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiPositioningLayout::enforceLayout()
 	{
 		const std::vector<GuiID>& children = getChildren();
@@ -222,5 +221,4 @@ namespace SnackerEngine
 			setMaxHeight(maxHeight);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

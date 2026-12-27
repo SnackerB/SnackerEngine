@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	/// Helper functions for parsing JSON
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiScaleButton::ButtonScaleMode> tag)
 	{
@@ -32,7 +31,7 @@ namespace SnackerEngine
 		default: return "SCALE_PROPORTIONAL";
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiScaleButton::computeTransformMatrixAndClippingBox()
 	{
 		double textScaleFactor = 1.0f;

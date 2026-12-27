@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	Color4f GuiVerticalScrollingListLayout::defaultBackgroundColor = Color4f(0.0f, 0.0f);
 	unsigned GuiVerticalScrollingListLayout::defaultScrollBarWidth = 23;
 	Color4f GuiVerticalScrollingListLayout::defaultScrollbarColor = Color4f(0.0f, 0.0f, 1.0f, 1.0f);
@@ -14,10 +13,10 @@ namespace SnackerEngine
 	unsigned GuiVerticalScrollingListLayout::defaultScrollbarBorderTop = 10;
 	unsigned GuiVerticalScrollingListLayout::defaultScrollbarBorderBottom = 10;
 	float GuiVerticalScrollingListLayout::defaultScrollSpeed = 50.0f;
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalScrollingListLayout::GuiVerticalScrollingListLayout(Color4f backgroundColor, Color4f scrollbarColor, Color4f scrollbarBackgroundColor)
 		: GuiVerticalListLayout(backgroundColor), scrollbarColor(scrollbarColor), scrollbarBackgroundColor(scrollbarBackgroundColor) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalScrollingListLayout::GuiVerticalScrollingListLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiVerticalListLayout(json, parameterNameSet)
 	{
@@ -33,7 +32,7 @@ namespace SnackerEngine
 		parseJson(rightBorderWhenScrollbarVisible, "rightBorderWhenScrollbarVisible", json, parameterNameSet);
 		parseJson(preferScrollToBottom, "preferScrollToBottom", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalScrollingListLayout::GuiVerticalScrollingListLayout(const GuiVerticalScrollingListLayout& other) noexcept
 		: GuiVerticalListLayout(other), currentVerticalHeight(other.currentVerticalHeight), currentVerticalOffset(other.currentVerticalOffset),
 		scrollSpeed(other.scrollSpeed), visiblePercentage(other.visiblePercentage), 
@@ -47,7 +46,7 @@ namespace SnackerEngine
 		shrinkHeightToChildren(other.shrinkHeightToChildren),
 		rightBorderWhenScrollbarVisible(other.rightBorderWhenScrollbarVisible),
 		preferScrollToBottom(other.preferScrollToBottom) {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalScrollingListLayout& GuiVerticalScrollingListLayout::operator=(const GuiVerticalScrollingListLayout& other) noexcept
 	{
 		GuiVerticalListLayout::operator=(other);
@@ -73,7 +72,7 @@ namespace SnackerEngine
 		preferScrollToBottom = other.preferScrollToBottom;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalScrollingListLayout::GuiVerticalScrollingListLayout(GuiVerticalScrollingListLayout&& other) noexcept
 		: GuiVerticalListLayout(std::move(other)), currentVerticalHeight(other.currentVerticalHeight), currentVerticalOffset(other.currentVerticalOffset),
 		scrollSpeed(other.scrollSpeed), visiblePercentage(other.visiblePercentage),
@@ -91,7 +90,7 @@ namespace SnackerEngine
 		other.scrollbar = nullptr;
 		other.scrollbarBackground = nullptr;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalScrollingListLayout& GuiVerticalScrollingListLayout::operator=(GuiVerticalScrollingListLayout&& other) noexcept
 	{
 		GuiVerticalListLayout::operator=(std::move(other));
@@ -119,7 +118,7 @@ namespace SnackerEngine
 		other.scrollbarBackground = nullptr;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiVerticalScrollingListLayout::registerChild(GuiElement& guiElement)
 	{
 		bool scrollToBottom = false;
@@ -140,7 +139,7 @@ namespace SnackerEngine
 		}
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::setTotalOffsetPercentage(float totalOffsetPercentage)
 	{
 		float newOffsetPercentage = totalOffsetPercentage * (1.0f - visiblePercentage);
@@ -149,7 +148,7 @@ namespace SnackerEngine
 			computeScrollBar();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::setScrollbarBorderRight(unsigned scrollbarBorderRight)
 	{
 		if (this->scrollbarBorderRight != scrollbarBorderRight) {
@@ -157,7 +156,7 @@ namespace SnackerEngine
 			computeScrollbarPositionAndSize();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::setScrollbarBorderTop(unsigned scrollbarBorderTop)
 	{
 		if (this->scrollbarBorderTop != scrollbarBorderTop) {
@@ -165,7 +164,7 @@ namespace SnackerEngine
 			computeScrollbarPositionAndSize();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::setScrollbarBorderBottom(unsigned scrollbarBorderBottom)
 	{
 		if (this->scrollbarBorderBottom != scrollbarBorderBottom) {
@@ -173,7 +172,7 @@ namespace SnackerEngine
 			computeScrollbarPositionAndSize();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::setShrinkHeightToChildren(bool shrinkHeightToChildren)
 	{
 		if (this->shrinkHeightToChildren != shrinkHeightToChildren) {
@@ -181,7 +180,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateScrollSpeed(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutScrollSpeedAnimatable : public GuiElementValueAnimatable<float>
@@ -193,7 +192,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutScrollSpeedAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateTotalOffsetPercentage(const float& startVal, const float& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutTotalOffsetPercentageAnimatable : public GuiElementValueAnimatable<float>
@@ -205,7 +204,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutTotalOffsetPercentageAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateScrollbarBackgroundColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutScrollbarBackgroundColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -217,7 +216,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutScrollbarBackgroundColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateScrollbarColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutScrollbarColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -229,7 +228,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutScrollbarColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateScrollbarBorderRight(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutScrollBarBorderRightAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -241,7 +240,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutScrollBarBorderRightAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateScrollbarBorderTop(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutScrollBarBorderTopAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -253,7 +252,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutScrollBarBorderTopAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalScrollingListLayout::animateScrollbarBorderBottom(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalScrollingListLayoutScrollBarBorderBottomAnimatable : public GuiElementValueAnimatable<unsigned>
@@ -265,7 +264,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiVerticalScrollingListLayoutScrollBarBorderBottomAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::computeScrollBar()
 	{
 		if (static_cast<int>(currentVerticalHeight) <= getHeight()) {
@@ -302,7 +301,7 @@ namespace SnackerEngine
 			computeFirstAndLastVisibleElements();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::computeScrollbarPositionAndSize()
 	{
 		if (!scrollbar || !scrollbarBackground) return;
@@ -313,7 +312,7 @@ namespace SnackerEngine
 		scrollbar->setPositionAndSize(Vec2i(scrollbarPositionX, scrollbarBackgroundPositionY + offsetPercentage * static_cast<float>(scrollbarBackgroundHeight)),
 			Vec2i(scrollbarWidth, std::floor(visiblePercentage * static_cast<float>(scrollbarBackgroundHeight))));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::computeFirstAndLastVisibleElements()
 	{
 		/// Compute first visible element
@@ -338,7 +337,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::draw(const Vec2i& worldPosition)
 	{
 		GuiManager* const& guiManager = getGuiManager();
@@ -358,14 +357,14 @@ namespace SnackerEngine
 		}
 		if (getClipChildren()) popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::onRegister()
 	{
 		GuiVerticalListLayout::onRegister();
 		signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_SCROLL_ON_ELEMENT);
 		signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON_ON_ELEMENT);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::enforceLayout()
 	{
 		if (scrollbarBackground && scrollbar && rightBorderWhenScrollbarVisible >= 0) {
@@ -395,7 +394,7 @@ namespace SnackerEngine
 		computeScrollBar();
 		if (shrinkHeightToChildren) setPreferredHeight(currentVerticalHeight);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	Vec2i GuiVerticalScrollingListLayout::getChildOffset(const GuiID& childID) const
 	{
 		GuiElement* child = getElement(childID);
@@ -404,7 +403,7 @@ namespace SnackerEngine
 		result.y -= static_cast<int>(std::floor(currentVerticalOffset));
 		return result;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiElement::IsCollidingResult GuiVerticalScrollingListLayout::isColliding(const Vec2i& offset) const
 	{
 		if (offset.x >= 0 && offset.x <= getWidth() &&
@@ -424,12 +423,12 @@ namespace SnackerEngine
 		}
 		return IsCollidingResult::NOT_COLLIDING;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiID GuiVerticalScrollingListLayout::getCollidingChild(const Vec2i& offset) const
 	{
 		return GuiLayout::getCollidingChild(Vec2i(offset.x, offset.y + static_cast<int>(std::floor(currentVerticalOffset))));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_RELEASE) {
@@ -437,7 +436,7 @@ namespace SnackerEngine
 			signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::callbackMouseMotion(const Vec2d& position)
 	{
 		Vec2i mouseOffset = getMouseOffset();
@@ -448,7 +447,7 @@ namespace SnackerEngine
 		currentVerticalOffset = static_cast<int>(currentVerticalHeight * offsetPercentage);
 		computeScrollBar();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::callbackMouseButtonOnElement(const int& button, const int& action, const int& mods)
 	{
 		if (button == MOUSE_BUTTON_LEFT && action == ACTION_PRESS) {
@@ -470,7 +469,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalScrollingListLayout::callbackMouseScrollOnElement(const Vec2d& offset)
 	{
 		currentVerticalOffset -= static_cast<int>(offset.y * static_cast<double>(scrollSpeed));
@@ -478,5 +477,4 @@ namespace SnackerEngine
 		else offsetPercentage = currentVerticalOffset / static_cast<float>(currentVerticalHeight);
 		computeScrollBar();
 	}
-	//--------------------------------------------------------------------------------------------------
 }

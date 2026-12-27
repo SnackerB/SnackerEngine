@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	int GuiCheckBox::defaultCheckBoxSize{};
 	Color4f GuiCheckBox::defaultColorDefaultTrue = Color4f(0.4f, 0.4f, 1.0f, 1.0f);
 	Color4f GuiCheckBox::defaultColorHoverTrue = Color4f(0.35f, 0.35f, 1.0f, 1.0f);
@@ -18,14 +17,14 @@ namespace SnackerEngine
 	Texture GuiCheckBox::defaultCheckMarkTexture{};
 	Shader GuiCheckBox::defaultCheckMarkShader{};
 	bool GuiCheckBox::defaultDrawCheckMark = true;
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiCheckBox::onButtonPress()
 	{
 		checked.set(!checked);
 		GuiButton::onButtonPress();
 		updateButtonColor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiCheckBox::updateButtonColor()
 	{
 		if (checked) {
@@ -41,7 +40,7 @@ namespace SnackerEngine
 			setPressedHoverColor(colorHoverPressedFalse);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiCheckBox::GuiCheckBox(int size)
 		: GuiScaleButton(Vec2i(), Vec2i(size, size), "")
 	{
@@ -52,7 +51,7 @@ namespace SnackerEngine
 		setSizeHintModes({ SizeHintMode::ARBITRARY, SizeHintMode::ARBITRARY , SizeHintMode::ARBITRARY });
 		updateButtonColor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiCheckBox::GuiCheckBox(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiScaleButton::GuiScaleButton(json, parameterNameSet)
 	{
@@ -89,7 +88,7 @@ namespace SnackerEngine
 		if (!json.contains("sizeHintModeMaxSize")) setSizeHintModeMaxSize(SizeHintMode::ARBITRARY);
 		updateButtonColor();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiCheckBox::GuiCheckBox(const GuiCheckBox& other) noexcept
 		: GuiScaleButton(other), checked(other.checked), colorDefaultTrue(other.colorDefaultTrue),
 		colorHoverTrue(other.colorHoverTrue), colorPressedTrue(other.colorPressedTrue),
@@ -101,7 +100,7 @@ namespace SnackerEngine
 	{
 		checked.parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiCheckBox& GuiCheckBox::operator=(const GuiCheckBox& other) noexcept
 	{
 		GuiButton::operator=(other);
@@ -122,7 +121,7 @@ namespace SnackerEngine
 		checkMarkSize = other.checkMarkSize;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiCheckBox::GuiCheckBox(GuiCheckBox&& other) noexcept
 		: GuiScaleButton(std::move(other)), checked(std::move(other.checked)),
 		colorDefaultTrue(std::move(other.colorDefaultTrue)), colorHoverTrue(std::move(other.colorHoverTrue)), 
@@ -135,7 +134,7 @@ namespace SnackerEngine
 	{
 		checked.parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiCheckBox& GuiCheckBox::operator=(GuiCheckBox&& other) noexcept
 	{
 		GuiScaleButton::operator=(std::move(other));
@@ -156,7 +155,7 @@ namespace SnackerEngine
 		checkMarkSize = std::move(other.checkMarkSize);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiCheckBox::setChecked(bool checked)
 	{
 		if (this->checked != checked) {
@@ -164,7 +163,7 @@ namespace SnackerEngine
 			updateButtonColor();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiCheckBox::draw(const Vec2i& worldPosition)
 	{
 		GuiScaleButton::draw(worldPosition);
@@ -189,7 +188,7 @@ namespace SnackerEngine
 			Renderer::draw(guiManager->getModelSquare());
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorDefaultTrue(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorDefaultTrueAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -201,7 +200,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorDefaultTrueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorHoverTrue(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorHoverTrueAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -213,7 +212,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorHoverTrueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorPressedTrue(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorPressedTrueAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -225,7 +224,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorPressedTrueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorHoverPressedTrue(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorHoverPressedTrueAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -237,7 +236,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorHoverPressedTrueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorDefaultFalse(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorDefaultFalseAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -249,7 +248,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorDefaultFalseAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorHoverFalse(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorHoverFalseAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -261,7 +260,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorHoverFalseAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorPressedFalse(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorPressedFalseAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -273,7 +272,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorPressedFalseAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateColorHoverPressedFalse(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxColorHoverPressedFalseAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -285,7 +284,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxColorHoverPressedFalseAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiCheckBox::animateCheckMarkColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiCheckBoxCheckMarkColorAnimatable : public GuiElementValueAnimatable<Color4f>
@@ -297,5 +296,4 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiCheckBoxCheckMarkColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
 }

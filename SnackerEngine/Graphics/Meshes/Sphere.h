@@ -4,7 +4,5 @@
 
 namespace SnackerEngine 
 {
-	//------------------------------------------------------------------------------------------------------
 	Mesh createMeshUVSphere(const unsigned int& numLatitudeLines, const unsigned int& numLongitudeLines);
-	//------------------------------------------------------------------------------------------------------
 }

@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	Mesh createMeshUVSphere(const unsigned int& numLatitudeLines, const unsigned int& numLongitudeLines)
 	{
 		// Snacked from https://gamedev.stackexchange.com/questions/150191/opengl-calculate-uv-sphere-vertices
@@ -125,5 +124,4 @@ namespace SnackerEngine
 		layout.push<float>(3); // tangent
 		return MeshManager::createMesh(layout, verticesFinal, indices);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

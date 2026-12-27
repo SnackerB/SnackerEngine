@@ -2,7 +2,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	bool GuiGroup::join(GuiID element)
 	{
 		for (auto e : elements) {
@@ -12,7 +11,7 @@ namespace SnackerEngine
 		onElementJoin(element, elements.size() - 1);
 		return true;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiGroup::leave(GuiID element)
 	{
 		for (auto it = elements.begin(); it != elements.end(); ++it) {
@@ -23,5 +22,4 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
 }

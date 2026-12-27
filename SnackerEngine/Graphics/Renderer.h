@@ -7,14 +7,12 @@
 
 #include <string>
 
-//----------------------------------------------------------------------------------------------------------
 /// Forward declaration of GLFWindow class
 struct GLFWwindow;
 struct GLFWcursor;
-//----------------------------------------------------------------------------------------------------------
+
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	/// This is the main class for rendering everything.
 	/// Note that it is a fully static class that cannot be constructed
 	class Renderer
@@ -86,5 +84,4 @@ namespace SnackerEngine
 		/// Deleted constructor: this is a static class!
 		Renderer() = delete;
 	};
-	//------------------------------------------------------------------------------------------------------
 }

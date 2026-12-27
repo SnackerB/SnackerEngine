@@ -3,7 +3,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	// vertex data for only positions cube
 	const static std::vector<float> positions = {
 		0.0, 0.0, 0.0,
@@ -11,13 +10,13 @@ namespace SnackerEngine
 		1.0, 1.0, 0.0,
 		1.0, 0.0, 0.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// index data for only positions cube
 	const static std::vector<unsigned int> indices = {
 		0, 1, 2,
 		2, 3, 0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// textCoordinates
 	const static std::vector<float> texCoords = {
 		0.0, 0.0,
@@ -25,7 +24,7 @@ namespace SnackerEngine
 		1.0, 1.0,
 		1.0, 0.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// normal vectors
 	const static std::vector<float> normals = {
 		0.0, 0.0, 1.0,
@@ -33,7 +32,7 @@ namespace SnackerEngine
 		0.0, 0.0, 1.0,
 		0.0, 0.0, 1.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// tangent vectors
 	const static std::vector<float> tangents = {
 		1.0, 0.0, 0.0,
@@ -41,7 +40,7 @@ namespace SnackerEngine
 		1.0, 0.0, 0.0,
 		1.0, 0.0, 0.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	Mesh createMeshPlane(const bool& TexCoords, const bool& Normals, const bool& Tangents)
 	{
 		VertexBufferLayout layout;
@@ -83,5 +82,4 @@ namespace SnackerEngine
 		}
 		return MeshManager::createMesh(layout, vertices, indices);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

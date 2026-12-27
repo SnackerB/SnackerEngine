@@ -9,7 +9,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class Shader
 	{
 	private:
@@ -41,7 +40,7 @@ namespace SnackerEngine
 		/// Destructor
 		~Shader();
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	bool isOfType(const nlohmann::json& json, JsonTag<Shader> tag);
 	Shader parseJson(const nlohmann::json& json, JsonTag<Shader> tag);
 }

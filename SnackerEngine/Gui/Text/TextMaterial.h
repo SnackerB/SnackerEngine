@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	struct SimpleTextMaterialData : public MaterialData
 	{
 		/// The font the text is in
@@ -21,5 +20,4 @@ namespace SnackerEngine
 		/// virtual destructor
 		~SimpleTextMaterialData() {};
 	};
-	//------------------------------------------------------------------------------------------------------
 }

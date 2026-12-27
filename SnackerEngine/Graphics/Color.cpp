@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	bool isOfType(const nlohmann::json& json, JsonTag<Color3f> tag)
 	{
 		return json.is_array() && json.size() == 3 &&
@@ -15,7 +14,7 @@ namespace SnackerEngine
 		return json.is_array() && json.size() == 4 &&
 			json[0].is_number() && json[1].is_number() && json[2].is_number() && json[3].is_number();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Color3f parseJson(const nlohmann::json& json, JsonTag<Color3f> tag)
 	{
 		Color3f result{};
@@ -40,7 +39,7 @@ namespace SnackerEngine
 		else result.alpha = json[3];
 		return result;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<> Color3f interpolate(const Color3f& a, const Color3f& b, double percentage)
 	{
 		return Color3f(a.r + ((b.r - a.r) * static_cast<float>(percentage)), a.g + ((b.g - a.g) * static_cast<float>(percentage)), a.b + ((b.b - a.b) * static_cast<float>(percentage)));
@@ -49,5 +48,4 @@ namespace SnackerEngine
 	{
 		return Color4f(a.r + ((b.r - a.r) * static_cast<float>(percentage)), a.g + ((b.g - a.g) * static_cast<float>(percentage)), a.b + ((b.b - a.b) * static_cast<float>(percentage)), a.alpha + ((b.alpha - a.alpha) * static_cast<float>(percentage)));
 	}
-	//------------------------------------------------------------------------------------------------------
 }

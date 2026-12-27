@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class Scene
 	{
 	protected:
@@ -53,5 +52,4 @@ namespace SnackerEngine
 		/// dt:			The time that passed since the last update, in seconds.
 		virtual void update(const double& dt) {};
 	};
-	//------------------------------------------------------------------------------------------------------
 }

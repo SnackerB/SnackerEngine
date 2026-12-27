@@ -20,7 +20,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	template<typename T>
 	class GuiSliderBox : public GuiTextBox
 	{
@@ -149,7 +148,7 @@ namespace SnackerEngine
 		/// Callback function for mouse button input on this GuiElement object. Parameters the same as in Scene.h
 		virtual void callbackMouseButtonOnElement(const int& button, const int& action, const int& mods) override;
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline int GuiSliderBox<T>::defaultSliderButtonWidth = 20;
 	template<typename T>
@@ -158,7 +157,7 @@ namespace SnackerEngine
 	inline Color4f GuiSliderBox<T>::defaultBackgroundColor = Color4f(0.0f, 1.0f);
 	template<typename T>
 	inline GuiTextBox::SizeHintModes GuiSliderBox<T>::defaultSizeHintModes = { GuiTextBox::SizeHintMode::SET_TO_TEXT_SIZE, GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT, GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT };
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::setValue(const T& value)
 	{
@@ -169,7 +168,7 @@ namespace SnackerEngine
 			computeSliderButtonPositionFromValue();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>::GuiSliderBox(const Vec2i& position, const Vec2i& size)
 		: GuiTextBox(position, size, "")
@@ -187,7 +186,7 @@ namespace SnackerEngine
 		setBackgroundColor(defaultBackgroundColor);
 		setSizeHintModes(defaultSizeHintModes);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>::GuiSliderBox(const T& minValue, const T& maxValue, const T& value)
 		:GuiTextBox(Vec2i{}, Vec2i{}, ""), value(this), minValue(minValue), maxValue(maxValue)
@@ -204,7 +203,7 @@ namespace SnackerEngine
 		setBackgroundColor(defaultBackgroundColor);
 		setSizeHintModes(defaultSizeHintModes);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>::GuiSliderBox(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiTextBox(json, parameterNameSet)
@@ -225,7 +224,7 @@ namespace SnackerEngine
 		if (!json.contains("sizeHintModeMaxSize")) setSizeHintModeMaxSize(defaultSizeHintModes.sizeHintModeMaxSize);
 		computeSliderButtonPositionFromValue();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>::GuiSliderBox(const GuiSliderBox& other) noexcept
 		: GuiTextBox(other),
@@ -235,7 +234,7 @@ namespace SnackerEngine
 		sliderButtonModelMatrix{}, value(other.value), minValue(other.minValue),
 		maxValue(other.maxValue), mouseOffset(0) {
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>& GuiSliderBox<T>::operator=(const GuiSliderBox& other) noexcept
 	{
@@ -252,7 +251,7 @@ namespace SnackerEngine
 		mouseOffset = 0;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>::GuiSliderBox(GuiSliderBox&& other) noexcept
 		: GuiTextBox(std::move(other)),
@@ -265,7 +264,7 @@ namespace SnackerEngine
 	{
 		value.parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>& GuiSliderBox<T>::operator=(GuiSliderBox&& other) noexcept
 	{
@@ -283,34 +282,34 @@ namespace SnackerEngine
 		mouseOffset = other.mouseOffset;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template <typename T>
 	inline void GuiSliderBox<T>::updateText(const T& value)
 	{
 		if (!formatter) setText(to_string(value));
 		else setText(formatter->to_string(value));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::setSliderButtonWidth(int sliderButtonWidth)
 	{
 		computeSliderButtonPositionFromValue();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::setMinValue(const T& minValue)
 	{
 		this->minValue = minValue;
 		setValue(this->value);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::setMaxValue(const T& maxValue)
 	{
 		this->maxValue = maxValue;
 		setValue(this->value);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiSliderBox<T>::animateSliderButtonWidth(const int& startVal, const int& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -323,7 +322,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiSliderBoxSliderButtonWidthAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiSliderBox<T>::animateSliderButtonColor(const Color4f& startVal, const Color4f& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -336,7 +335,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiSliderBoxSliderButtonColorAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiSliderBox<T>::animateValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -349,7 +348,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiSliderBoxValueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiSliderBox<T>::animateMinValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -362,7 +361,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiSliderBoxMinValueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiSliderBox<T>::animateMaxValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -375,7 +374,7 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiSliderBoxMaxValueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::draw(const Vec2i& worldPosition)
 	{
@@ -393,7 +392,7 @@ namespace SnackerEngine
 		Renderer::draw(guiManager->getModelSquare());
 		popClippingBox();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::onRegister()
 	{
@@ -401,14 +400,14 @@ namespace SnackerEngine
 		signUpEvent(CallbackType::MOUSE_BUTTON_ON_ELEMENT);
 		computeSliderButtonModelMatrix();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::onSizeChange()
 	{
 		GuiTextBox::onSizeChange();
 		computeSliderButtonPositionFromValue();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::computeSliderButtonPositionFromValue()
 	{
@@ -418,13 +417,13 @@ namespace SnackerEngine
 		sliderButtonOffsetX = std::max(0, static_cast<int>(std::lround(static_cast<double>(getWidth() - sliderButtonWidth) * percentage)));
 		computeSliderButtonModelMatrix();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::computeSliderButtonModelMatrix()
 	{
 		sliderButtonModelMatrix = Mat4f::TranslateAndScale(Vec3f(sliderButtonOffsetX, -getHeight(), 0), Vec3f(sliderButtonWidth, getHeight(), 0));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::computeValueFromSliderButtonPosition()
 	{
@@ -436,13 +435,13 @@ namespace SnackerEngine
 			updateText(value);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSliderBox<T>::IsCollidingResult GuiSliderBox<T>::isColliding(const Vec2i& offset) const
 	{
 		return isCollidingBoundingBox(offset) ? IsCollidingResult::COLLIDE_IF_CHILD_DOES_NOT : IsCollidingResult::NOT_COLLIDING;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
@@ -453,7 +452,7 @@ namespace SnackerEngine
 			computeSliderButtonPositionFromValue();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::callbackMouseMotion(const Vec2d& position)
 	{
@@ -464,7 +463,7 @@ namespace SnackerEngine
 		computeSliderButtonModelMatrix();
 		computeValueFromSliderButtonPosition();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSliderBox<T>::callbackMouseButtonOnElement(const int& button, const int& action, const int& mods)
 	{
@@ -484,10 +483,9 @@ namespace SnackerEngine
 			signUpEvent(CallbackType::MOUSE_BUTTON);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiSliderBoxFloat = GuiSliderBox<float>;
 	using GuiSliderBoxDouble = GuiSliderBox<double>;
 	using GuiSliderBoxInt = GuiSliderBox<int>;
 	using GuiSliderBoxUnsignedInt = GuiSliderBox<unsigned>;
-	//--------------------------------------------------------------------------------------------------
 }

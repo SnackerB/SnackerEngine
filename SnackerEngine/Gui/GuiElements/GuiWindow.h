@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiWindow : public GuiPanel
 	{
 	public:
@@ -121,5 +120,4 @@ namespace SnackerEngine
 		/// Callback function for mouse button input on this GuiElement object. Parameters the same as in Scene.h
 		virtual void callbackMouseButtonOnElement(const int& button, const int& action, const int& mods) override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }

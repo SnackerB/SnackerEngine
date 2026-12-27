@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiVerticalLayout::VerticalLayoutMode> tag)
 	{
 		return json.is_string() && (
@@ -12,7 +11,7 @@ namespace SnackerEngine
 			json == "CHILD_WIDTH_TO_LAYOUT_WIDTH" ||
 			json == "LARGEST_PREFERRED_WIDTH");
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalLayout::VerticalLayoutMode parseJson(const nlohmann::json& json, JsonTag<GuiVerticalLayout::VerticalLayoutMode> tag)
 	{
 		if (json == "CHILD_WIDTH_RANGE") return GuiVerticalLayout::VerticalLayoutMode::CHILD_WIDTH_RANGE;
@@ -20,7 +19,7 @@ namespace SnackerEngine
 		else if (json == "LARGEST_PREFERRED_WIDTH") return GuiVerticalLayout::VerticalLayoutMode::LARGEST_PREFERRED_WIDTH;
 		return GuiVerticalLayout::VerticalLayoutMode::CHILD_WIDTH_RANGE;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalLayout::setAlignmentHorizontal(GuiID childID, AlignmentHorizontal alignmentHorizontal)
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(childID);
@@ -29,7 +28,7 @@ namespace SnackerEngine
 			registerEnforceLayoutDown();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	int GuiVerticalLayout::computeChildPositionX(int childWidth, AlignmentHorizontal alignmentHorizontal) const
 	{
 		switch (alignmentHorizontal)
@@ -40,12 +39,12 @@ namespace SnackerEngine
 		default: return 0;
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalLayout::onRegisterChild(AlignmentHorizontal alignmentHorizontal)
 	{
 		alignmentsHorizontal.push_back(alignmentHorizontal);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalLayout::setShrinkWidthToChildren(bool shrinkWidthToChildren)
 	{
 		if (this->shrinkWidthToChildren != shrinkWidthToChildren) {
@@ -54,7 +53,7 @@ namespace SnackerEngine
 			else setPreferredWidth(SIZE_HINT_ARBITRARY);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalLayout::computeWidthHintsFromChildren()
 	{
 		if (getResizeMode() == ResizeMode::SAME_AS_PARENT || !shrinkWidthToChildren) return;
@@ -92,7 +91,7 @@ namespace SnackerEngine
 			setPreferredWidth(SIZE_HINT_ARBITRARY);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalLayout::GuiVerticalLayout(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiLayout(json, parameterNameSet)
 	{
@@ -107,14 +106,14 @@ namespace SnackerEngine
 		parseJson(horizontalBorderRight, "horizontalBorderRight", json, parameterNameSet);
 		parseJson(shrinkWidthToChildren, "shrinkWidthToChildren", json, parameterNameSet);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalLayout::GuiVerticalLayout(const GuiVerticalLayout& other) noexcept
 		: GuiLayout(other), verticalLayoutMode(other.verticalLayoutMode),
 		defaultAlignmentHorizontal(other.defaultAlignmentHorizontal),
 		alignmentsHorizontal{}, horizontalBorderLeft(other.horizontalBorderLeft),
 		horizontalBorderRight(other.horizontalBorderRight),
 		shrinkWidthToChildren{ other.shrinkWidthToChildren } {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalLayout& GuiVerticalLayout::operator=(const GuiVerticalLayout& other) noexcept
 	{
 		GuiLayout::operator=(other);
@@ -126,7 +125,7 @@ namespace SnackerEngine
 		shrinkWidthToChildren = other.shrinkWidthToChildren;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalLayout::GuiVerticalLayout(GuiVerticalLayout&& other) noexcept
 		: GuiLayout(std::move(other)), verticalLayoutMode(other.verticalLayoutMode), 
 		defaultAlignmentHorizontal(other.defaultAlignmentHorizontal),
@@ -134,7 +133,7 @@ namespace SnackerEngine
 		horizontalBorderLeft(std::move(other.horizontalBorderLeft)),
 		horizontalBorderRight(std::move(other.horizontalBorderRight)),
 		shrinkWidthToChildren{ other.shrinkWidthToChildren } {}
-	//--------------------------------------------------------------------------------------------------
+
 	GuiVerticalLayout& GuiVerticalLayout::operator=(GuiVerticalLayout&& other) noexcept
 	{
 		GuiLayout::operator=(std::move(other));
@@ -146,7 +145,7 @@ namespace SnackerEngine
 		shrinkWidthToChildren = other.shrinkWidthToChildren;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiVerticalLayout::registerChild(GuiElement& guiElement, AlignmentHorizontal alignmentHorizontal)
 	{
 		if (GuiLayout::registerChild(guiElement)) {
@@ -155,12 +154,12 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiVerticalLayout::registerChild(GuiElement& guiElement)
 	{
 		return registerChild(guiElement, defaultAlignmentHorizontal);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	bool GuiVerticalLayout::registerChild(GuiElement& guiElement, const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 	{
 		if (GuiLayout::registerChild(guiElement, json, parameterNameSet)) {
@@ -171,13 +170,13 @@ namespace SnackerEngine
 		}
 		return false;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<AlignmentHorizontal> GuiVerticalLayout::getAlignmentHorizontal(GuiID childID)
 	{
 		std::optional<unsigned> index = getIndexIntoChildrenVector(childID);
 		return index.has_value() ? alignmentsHorizontal[index.value()] : std::optional<AlignmentHorizontal>();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::unique_ptr<GuiElementAnimatable> GuiVerticalLayout::animateHorizontalBorder(const unsigned& startVal, const unsigned& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
 		class GuiVerticalLayoutHorizontalBorderAnimatable: public GuiElementValueAnimatable<unsigned>
@@ -197,14 +196,14 @@ namespace SnackerEngine
 	{
 		return std::unique_ptr<GuiElementAnimatable>();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	std::optional<unsigned> GuiVerticalLayout::removeChild(GuiID guiElement)
 	{
 		std::optional<unsigned> index = GuiLayout::removeChild(guiElement);
 		if (index.has_value()) alignmentsHorizontal.erase(alignmentsHorizontal.begin() + index.value());
 		return index;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	void GuiVerticalLayout::enforceLayout()
 	{
 		/// Set x position and width of children
@@ -263,5 +262,4 @@ namespace SnackerEngine
 		}
 		computeWidthHintsFromChildren();
 	}
-	//--------------------------------------------------------------------------------------------------
 }

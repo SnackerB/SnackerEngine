@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiWrapperLayout : public GuiLayout
 	{
 	private:
@@ -43,5 +42,4 @@ namespace SnackerEngine
 		/// children as well
 		virtual void enforceLayout() override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }

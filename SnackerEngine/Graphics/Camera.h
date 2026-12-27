@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	/// Class that represents a point of view in a 3D scene, can be used for easier rendering
 	class Camera
 	{
@@ -80,7 +79,7 @@ namespace SnackerEngine
 		/// Callback function for window resize
 		void callbackWindowResize(const Vec2i& screenDims);
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	class FPSCamera : public Camera
 	{
 	protected:
@@ -139,5 +138,4 @@ namespace SnackerEngine
 		void setPitch(const float& pitch) override; /// Sets mode to DIRECTION
 		void setYaw(const float& yaw) override; /// Sets mode to DIRECTION
 	};
-	//------------------------------------------------------------------------------------------------------
 }

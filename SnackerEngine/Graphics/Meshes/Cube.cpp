@@ -2,7 +2,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	// vertex data for only positions cube
 	const static std::vector<float> positionsCubeSmall = {
 		// front
@@ -16,7 +15,7 @@ namespace SnackerEngine
 		 1.0,  1.0, -1.0,
 		-1.0,  1.0, -1.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// index data for only positions cube
 	const static std::vector<unsigned int> indicesCubeSmall = {
 		// front
@@ -38,7 +37,7 @@ namespace SnackerEngine
 		3, 2, 6,
 		6, 7, 3
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// positions for cube with more data than just positions
 	const static std::vector<float> positionsCubeLarge = {
 		// front
@@ -72,7 +71,7 @@ namespace SnackerEngine
 		 1.0, -1.0,  1.0,
 		-1.0, -1.0,  1.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// indices for cube with more data than just positions
 	const static std::vector<unsigned int> indicesCubeLarge = {
 		// front
@@ -94,7 +93,7 @@ namespace SnackerEngine
 		20, 21, 22,
 		22, 23, 20,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// textCoordinates
 	const static std::vector<float> texCoordsCubeLarge = {
 		// front
@@ -128,7 +127,7 @@ namespace SnackerEngine
 		1.0f, 1.0f,
 		0.0f, 1.0f,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// normal vectors
 	const static std::vector<float> normalsCubeLarge = {
 		// front
@@ -162,7 +161,7 @@ namespace SnackerEngine
 		0.0, -1.0, 0.0,
 		0.0, -1.0, 0.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	// tangent vectors
 	const static std::vector<float> tangentsCubeLarge = {
 		// front
@@ -196,7 +195,7 @@ namespace SnackerEngine
 	  1.0, 0.0, 0.0,
 	  1.0, 0.0, 0.0,
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	Mesh createMeshCube(const bool& TexCoords, const bool& Normals, const bool& Tangents)
 	{
 		if (!TexCoords && !Normals && !Tangents) {
@@ -244,5 +243,4 @@ namespace SnackerEngine
 		}
 		return MeshManager::createMesh(layout, vertices, indicesCubeLarge);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

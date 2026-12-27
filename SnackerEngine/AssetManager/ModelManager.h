@@ -8,7 +8,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class ModelManager
 	{
 		/// This struct stores all the data that is necessary to store for each model
@@ -77,5 +76,4 @@ namespace SnackerEngine
 		/// Deleted constructor: this is a purely virtual class!
 		ModelManager() = delete;
 	};
-	//------------------------------------------------------------------------------------------------------
 }

@@ -13,10 +13,9 @@
 #include <concepts>
 #include "External/nlohmann_json/json.hpp"
 
-//----------------------------------------------------------------------------------------------------------
 /// Forward declaration of GLFWindow struct
 struct GLFWwindow;
-//----------------------------------------------------------------------------------------------------------
+
 namespace SnackerEngine
 {
 	/// Settings the Engine is started with
@@ -33,7 +32,7 @@ namespace SnackerEngine
 		/// Limits the frame rate, 0 means no limit
 		unsigned int maxFramesPerSecond = 0;
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	/// This is the main class for controlling the engine!
 	/// Note that this is a purely static class
 	class Engine
@@ -134,5 +133,4 @@ namespace SnackerEngine
 		terminate();
 		return 0;
 	}
-	//------------------------------------------------------------------------------------------------------
 }

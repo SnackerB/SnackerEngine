@@ -176,7 +176,7 @@ namespace SnackerEngine
 		/// position:	position relative to this elements top left corner
 		virtual void callbackMouseMotion(const Vec2d& position) override;
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline Vec2i GuiSlider<T>::defaultSliderButtonSize = Vec2i(30, 30);
 	template<typename T>
@@ -185,7 +185,7 @@ namespace SnackerEngine
 	inline Color4f GuiSlider<T>::defaultSliderButtonColor = Color4f(1.0f, 0.0f, 0.0f, 1.0f);
 	template<typename T>
 	inline Color4f GuiSlider<T>::defaultBackgroundColor = Color4f(1.0f, 1.0f, 1.0f, 1.0f);
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>::GuiSlider(const Vec2i& position, const Vec2i& size)
 		: GuiElement(position, size)
@@ -198,7 +198,7 @@ namespace SnackerEngine
 		sliderButton.setPressedHoverColor(defaultSliderButtonColor);
 		sliderButton.setPressedColor(defaultSliderButtonColor);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>::GuiSlider(const T& minValue, const T& maxValue, const T& value)
 		: GuiSlider(Vec2i(), Vec2i()), minValue(minValue), maxValue(maxValue)
@@ -212,7 +212,7 @@ namespace SnackerEngine
 		sliderButton.setPressedColor(defaultSliderButtonColor);
 		this->value.set(value);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>::GuiSlider(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiElement(json, parameterNameSet)
@@ -237,7 +237,7 @@ namespace SnackerEngine
 		value.set(temp);
 		computeSliderButtonPositionFromValue();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>::GuiSlider(const GuiSlider& other) noexcept
 		: GuiElement(other), value(this), minValue(other.minValue), maxValue(other.maxValue), mouseOffset(0)
@@ -246,7 +246,7 @@ namespace SnackerEngine
 		sliderBackground = other.sliderBackground;
 		sliderButton = other.sliderButton;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>& GuiSlider<T>::operator=(const GuiSlider& other) noexcept
 	{
@@ -261,7 +261,7 @@ namespace SnackerEngine
 		sliderButton.parentElement = this;
 		mouseOffset = 0;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>::GuiSlider(GuiSlider&& other) noexcept
 		: GuiElement(std::move(other)), value(std::move(other.value)), minValue(std::move(other.minValue)),
@@ -272,7 +272,7 @@ namespace SnackerEngine
 		sliderBackground.parentElement = this;
 		sliderButton.parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>& GuiSlider<T>::operator=(GuiSlider&& other) noexcept
 	{
@@ -287,7 +287,7 @@ namespace SnackerEngine
 		sliderButton.parentElement = this;
 		mouseOffset = std::move(other.mouseOffset);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::setValue(const T& value)
 	{
@@ -298,7 +298,7 @@ namespace SnackerEngine
 			computeSliderButtonPositionFromValue();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::draw(const Vec2i& worldPosition)
 	{
@@ -309,7 +309,7 @@ namespace SnackerEngine
 		// We need to draw the button without a cplipping box, since it is a scale button and get larger than the element.
 		sliderButton.draw(worldPosition + sliderButton.getPosition());
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::onRegister()
 	{
@@ -319,7 +319,7 @@ namespace SnackerEngine
 		registerChild(sliderButton);
 		onSizeChange();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::onSizeChange()
 	{
@@ -327,7 +327,7 @@ namespace SnackerEngine
 		computeBackgroundPositionAndSize();
 		computeSliderButtonPositionFromValue();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::computeBackgroundPositionAndSize()
 	{
@@ -335,7 +335,7 @@ namespace SnackerEngine
 			Vec2i(sliderButton.getWidth() / 2, (getHeight() - sliderBackground.getHeight()) / 2),
 			Vec2i(getWidth() - sliderButton.getWidth(), sliderBackground.getHeight()));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::computeSliderButtonPositionFromValue()
 	{
@@ -344,7 +344,7 @@ namespace SnackerEngine
 		sliderButton.setPositionX(static_cast<double>(getWidth() - sliderButton.getWidth()) * percentage);
 		sliderButton.setPositionY((getHeight() - sliderButton.getHeight()) / 2);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::computeValueFromSliderButtonPosition()
 	{
@@ -355,7 +355,7 @@ namespace SnackerEngine
 			value.set(temp);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::notifyLeftMouseButtonPressOnSliderBackground()
 	{
@@ -369,7 +369,7 @@ namespace SnackerEngine
 		mouseOffset = mouseOffset - sliderButton.getPositionX();
 		sliderButton.setIsBeingPressed(true);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::notifyLeftMouseButtonPressOnSliderButton()
 	{
@@ -378,13 +378,13 @@ namespace SnackerEngine
 		signUpEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON);
 		mouseOffset = getMouseOffsetX() - sliderButton.getPositionX();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiSlider<T>::IsCollidingResult GuiSlider<T>::isColliding(const Vec2i& offset) const
 	{
 		return IsCollidingResult::COLLIDE_CHILD;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::callbackMouseButton(const int& button, const int& action, const int& mods)
 	{
@@ -395,7 +395,7 @@ namespace SnackerEngine
 			computeSliderButtonPositionFromValue();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiSlider<T>::callbackMouseMotion(const Vec2d& position)
 	{
@@ -405,10 +405,9 @@ namespace SnackerEngine
 		sliderButton.setPositionX(newSliderButtonPositionX);
 		computeValueFromSliderButtonPosition();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiSliderFloat = GuiSlider<float>;
 	using GuiSliderDouble = GuiSlider<double>;
 	using GuiSliderInt = GuiSlider<int>;
 	using GuiSliderUnsignedInt = GuiSlider<unsigned>;
-	//--------------------------------------------------------------------------------------------------
 }

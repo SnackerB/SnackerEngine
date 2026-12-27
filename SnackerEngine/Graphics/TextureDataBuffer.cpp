@@ -5,7 +5,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	/// Helper function computing the stride (in "number of Elements") of a given textureDataFormat
 	static unsigned int determineStride(const Texture::TextureDataFormat& textureDataFormat) 
 	{
@@ -18,7 +17,7 @@ namespace SnackerEngine
 		default: return 0;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	/// Helper function determining the bytes per element necessary for storing a texture of a given textureDataPrecision
 	unsigned int determineBytesPerElement(const Texture::TextureDataPrecision textureDataPrecision)
 	{
@@ -29,12 +28,12 @@ namespace SnackerEngine
 		default: return 1;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	unsigned int TextureDataBuffer::computeIndex(const Vec2i& position) const
 	{
 		return position.y * (padding + size2D.x * stride) + position.x * stride;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureDataBuffer::setSingleValue(const unsigned int& index, const int& value)
 	{
 		if (std::endian::native == std::endian::big) {
@@ -90,7 +89,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureDataBuffer::setSingleValue(const unsigned int& index, const float& value)
 	{
 		switch (textureDataPrecision)
@@ -126,12 +125,12 @@ namespace SnackerEngine
 		}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	unsigned int TextureDataBuffer::computeDataStorageSize()
 	{
 		return (stride * size2D.x + padding) * size2D.y;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureDataBuffer::TextureDataBuffer(const Texture::TextureDataType& textureDataType, const Texture::TextureDataPrecision& textureDataPrecision, const Texture::TextureDataFormat& textureDataFormat, const Vec2i& size2D)
 		: Buffer{}, textureDataType(textureDataType), textureDataPrecision(textureDataPrecision), textureDataFormat(textureDataFormat), size2D(size2D), stride(determineStride(textureDataFormat)), padding(0), bytesPerElement(determineBytesPerElement(textureDataPrecision))
 	{
@@ -155,23 +154,23 @@ namespace SnackerEngine
 		}
 		data.resize(dataSize, static_cast<std::byte>(0));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureDataBuffer::TextureDataBuffer(const Texture& texture)
 		: TextureDataBuffer(TextureManager::getTextureData(texture).textureDataType, TextureManager::getTextureData(texture).textureDataPrecision, TextureManager::getTextureData(texture).textureDataFormat, TextureManager::getTextureData(texture).size) {}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureDataBuffer::TextureDataBuffer(const Texture& texture, const Vec2i& size)
 		: TextureDataBuffer(TextureManager::getTextureData(texture).textureDataType, TextureManager::getTextureData(texture).textureDataPrecision, TextureManager::getTextureData(texture).textureDataFormat, size) {}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<TextureDataBuffer> TextureDataBuffer::loadTextureDataBuffer2D(const std::string& path)
 	{
 		return std::move(TextureManager::loadTextureDataBuffer2D(path));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<TextureDataBuffer> TextureDataBuffer::loadTextureDataBuffer2DFromRawData(const SnackerEngine::ConstantBufferView& bufferView, const std::string filename)
 	{
 		return TextureManager::loadTextureDataBufferFromRawData(bufferView, filename);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const float& value) 
 	{
@@ -183,7 +182,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		setSingleValue(computeIndex(position), value);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const Vec2f& value)
 	{
@@ -197,7 +196,7 @@ namespace SnackerEngine
 		setSingleValue(index, value.x);
 		setSingleValue(index + bytesPerElement, value.y);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const Vec3f& value)
 	{
@@ -212,7 +211,7 @@ namespace SnackerEngine
 		setSingleValue(index + bytesPerElement, value.y);
 		setSingleValue(index + 2 * bytesPerElement, value.z);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const Vec4f& value)
 	{
@@ -228,7 +227,7 @@ namespace SnackerEngine
 		setSingleValue(index + 2 * bytesPerElement, value.z);
 		setSingleValue(index + 3 * bytesPerElement, value.w);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const int& value)
 	{
@@ -240,7 +239,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		setSingleValue(computeIndex(position), value);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const Vec2i& value)
 	{
@@ -254,7 +253,7 @@ namespace SnackerEngine
 		setSingleValue(index, value.x);
 		setSingleValue(index + bytesPerElement, value.y);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const Vec3i& value)
 	{
@@ -269,7 +268,7 @@ namespace SnackerEngine
 		setSingleValue(index + bytesPerElement, value.y);
 		setSingleValue(index + 2 * bytesPerElement, value.z);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	template<>
 	void TextureDataBuffer::setPixel(const Vec2i& position, const Vec4i& value)
 	{
@@ -285,5 +284,4 @@ namespace SnackerEngine
 		setSingleValue(index + 2 * bytesPerElement, value.z);
 		setSingleValue(index + 3 * bytesPerElement, value.w);
 	}
-	//------------------------------------------------------------------------------------------------------
 }

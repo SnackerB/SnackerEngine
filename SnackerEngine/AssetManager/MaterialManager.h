@@ -9,7 +9,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class MaterialManager
 	{
 	private:
@@ -58,5 +57,4 @@ namespace SnackerEngine
 		/// Creates a material from a materialData object
 		static Material createMaterial(std::unique_ptr<MaterialData>&& materialDataPtr);
 	};
-	//------------------------------------------------------------------------------------------------------
 }

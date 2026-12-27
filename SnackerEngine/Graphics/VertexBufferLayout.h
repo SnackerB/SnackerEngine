@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	struct VertexBufferElement
 	{
 		/// The type of this vertexBufferElement, can be GL_FLOAT, GL_UNSIGNED_INT, GL_UNSIGNED_BYTE
@@ -18,7 +17,7 @@ namespace SnackerEngine
 		/// Helper function that can be used to determine the size of a given type
 		static unsigned int GetSizeOfType(const unsigned int& type);
 	};
-	//------------------------------------------------------------------------------------------------------
+
 	class VertexBufferLayout
 	{
 	private:
@@ -40,5 +39,4 @@ namespace SnackerEngine
 		const inline unsigned int GetStride() const { return stride; }
 
 	};
-	//------------------------------------------------------------------------------------------------------
 }

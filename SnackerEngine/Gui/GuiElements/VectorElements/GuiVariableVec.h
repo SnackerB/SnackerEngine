@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	/// Base class for all GuiElements that display or edit vectors of some kind. Base functionality included are basic setters/getters
 	/// for GuiTextBox elements, and the handling of variableHandles.
 	template<typename T, typename VecT, std::size_t N>
@@ -160,7 +159,7 @@ namespace SnackerEngine
 		/// This function can e.g. be used for registering callbacks at the guiManager
 		virtual void onRegister() override;
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline void GuiVariableVec<T, VecT, N>::updateChildElements()
 	{
@@ -168,13 +167,13 @@ namespace SnackerEngine
 			componentVariableHandles[static_cast<unsigned int>(i)].set(value.get()[static_cast<unsigned int>(i)]);
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline void GuiVariableVec<T, VecT, N>::updateValue()
 	{
 		for (std::size_t i = 0; i < N; ++i) value.set(componentVariableHandles[i].get(), i);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline void GuiVariableVec<T, VecT, N>::parseJSON(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 	{
@@ -215,7 +214,7 @@ namespace SnackerEngine
 		if (value.has_value()) setValue(value.value());
 		else setValue(this->value);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiVariableVec<T, VecT, N>::GuiVariableVec(const VecT& value)
 		: GuiHorizontalWeightedLayout(), components(), value(value) 
@@ -244,7 +243,7 @@ namespace SnackerEngine
 		for (std::size_t i = 0; i < N; ++i) componentVariableHandles.push_back(GuiVariableVecComponentVariableHandle(this, this->value.get()[static_cast<unsigned int>(i)]));
 		updateChildElements();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiVariableVec<T, VecT, N>::GuiVariableVec(const GuiVariableVec& other) noexcept
 		: GuiHorizontalWeightedLayout(other), value(other.value), components(other.components),
@@ -254,7 +253,7 @@ namespace SnackerEngine
 		componentVariableHandles.reserve(N);
 		for (std::size_t i = 0; i < N; ++i) componentVariableHandles.push_back(GuiVariableVecComponentVariableHandle(this, value.get(i)));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiVariableVec<T, VecT, N>& GuiVariableVec<T, VecT, N>::operator=(const GuiVariableVec& other) noexcept
 	{
@@ -266,7 +265,7 @@ namespace SnackerEngine
 		for (std::size_t i = 0; i < N; ++i) componentVariableHandles.push_back(GuiVariableVecComponentVariableHandle(this, value.get(i)));
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiVariableVec<T, VecT, N>::GuiVariableVec(GuiVariableVec&& other) noexcept
 		: GuiHorizontalWeightedLayout(std::move(other)), components(std::move(other.components)),
@@ -275,7 +274,7 @@ namespace SnackerEngine
 	{
 		for (std::size_t i = 0; i < N; ++i) componentVariableHandles[i].parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline GuiVariableVec<T, VecT, N>& GuiVariableVec<T, VecT, N>::operator=(GuiVariableVec&& other) noexcept
 	{
@@ -287,7 +286,7 @@ namespace SnackerEngine
 		for (std::size_t i = 0; i < N; ++i) componentVariableHandles[i].parentElement = this;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T, typename VecT, std::size_t N>
 	inline void GuiVariableVec<T, VecT, N>::onRegister()
 	{

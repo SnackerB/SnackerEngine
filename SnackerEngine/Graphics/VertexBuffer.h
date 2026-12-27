@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	class VertexBuffer {
 	public:
 		/// The storage type is a hint to GLFW how the storage will most likely be used
@@ -78,5 +77,4 @@ namespace SnackerEngine
 		/// Returns the size of the stored data in bytes
 		unsigned int getSizeInBytes() { return sizeInBytes; };
 	};
-	//------------------------------------------------------------------------------------------------------
 }

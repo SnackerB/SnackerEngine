@@ -14,13 +14,12 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	/// Forward declarations
 	class GuiManager;
 	class GuiGroup;
 	using GuiGroupID = int;
 	class GuiElementAnimatable;
-	//--------------------------------------------------------------------------------------------------
+
 	/// Base class for all GuiElements, including Layouts!
 	class GuiElement
 	{

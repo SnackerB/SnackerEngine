@@ -7,7 +7,6 @@
 
 namespace SnackerEngine
 {
-	//------------------------------------------------------------------------------------------------------
 	bool Renderer::initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName)
 	{
 		// Print errors reported by GLFW
@@ -67,23 +66,23 @@ namespace SnackerEngine
 		// Successfully initialized!
 		return true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::terminate()
 	{
 		glfwTerminate();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Vec2i Renderer::getNativeScreenDimensions()
 	{
 		const GLFWvidmode* mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
 		return Vec2i(mode->width, mode->height);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Vec2i Renderer::getScreenDimensions()
 	{
 		return screenDims;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Vec2i Renderer::getWindowPosition()
 	{
 		if (!activeWindow) return Vec2i();
@@ -91,77 +90,77 @@ namespace SnackerEngine
 		GLCall(glfwGetWindowPos(activeWindow, &result.x, &result.y));
 		return result;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::changeViewPort(const Vec2i& viewPort)
 	{
 		currentViewPort = viewPort;
 		GLCall(glViewport(GLint(0), GLint(0), static_cast<GLint>(viewPort.x), static_cast<GLint>(viewPort.y)));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::hideCursor()
 	{
 		GLCall(glfwSetInputMode(activeWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::unhideCursor()
 	{
 		glfwSetInputMode(activeWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::clear()
 	{
 		GLCall(glClearColor(static_cast<GLclampf>(clearColor.r), static_cast<GLclampf>(clearColor.g), static_cast<GLclampf>(clearColor.b), 1.0f));
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //  | GL_STENCIL_BUFFER_BIT); // TODO: Stencil buffer
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::setClearColor(const Color3f& clearColor)
 	{
 		Renderer::clearColor = clearColor;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::swapBuffers()
 	{
 		GLCall(glfwSwapBuffers(activeWindow));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::enableDepthTesting()
 	{
 		GLCall(glEnable(GL_DEPTH_TEST));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::disableDepthTesting()
 	{
 		GLCall(glDisable(GL_DEPTH_TEST));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::enableBlending()
 	{
 		GLCall(glEnable(GL_BLEND));
 		GLCall(glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)); // TODO: Make this variable!
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::disableBlending()
 	{
 		GLCall(glDisable(GL_BLEND));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::enableScissorTest(const Vec2i& position, const Vec2i& size)
 	{
 		GLCall(glEnable(GL_SCISSOR_TEST));
 		GLCall(glScissor(position.x, position.y, size.x, size.y));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::enableScissorTest(const Vec4i& clippingBox)
 	{
 		GLCall(glEnable(GL_SCISSOR_TEST));
 		GLCall(glScissor(clippingBox.x, clippingBox.y, clippingBox.z, clippingBox.w));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::disableScissorTest()
 	{
 		GLCall(glDisable(GL_SCISSOR_TEST));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::draw(const Model& model, const Material& material)
 	{
 		material.bind();
@@ -173,7 +172,7 @@ namespace SnackerEngine
 			GLCall(glDrawElements(GL_TRIANGLES, ib.getCount(), GL_UNSIGNED_INT, 0));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::draw(const Model& model)
 	{
 		for (const auto& mesh : model.getMeshes()) {
@@ -184,7 +183,7 @@ namespace SnackerEngine
 			GLCall(glDrawElements(GL_TRIANGLES, ib.getCount(), GL_UNSIGNED_INT, 0));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void Renderer::setCursorShape(const CursorShape& cursorShape)
 	{
 		switch (cursorShape)
@@ -229,5 +228,4 @@ namespace SnackerEngine
 		}
 		GLCall(glfwSetCursor(activeWindow, currentCursor));
 	}
-	//------------------------------------------------------------------------------------------------------
 }

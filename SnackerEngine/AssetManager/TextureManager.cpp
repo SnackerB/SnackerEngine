@@ -22,7 +22,7 @@ namespace SnackerEngine
 			GLCall(glDeleteTextures(1, &GPU_ID));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureManager::TextureData::TextureData(TextureData&& other) noexcept
 		: GPU_ID(other.GPU_ID), referenceCount(other.referenceCount), persistent(other.persistent),
 		valid(other.valid), path(std::move(other.path)), size(other.size), textureType(other.textureType),
@@ -32,7 +32,7 @@ namespace SnackerEngine
 		other.GPU_ID = 0;
 		other.valid = false;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureManager::TextureData& TextureManager::TextureData::operator=(TextureData&& other) noexcept
 	{
 		if (valid) {
@@ -53,7 +53,7 @@ namespace SnackerEngine
 		other.valid = false;
 		return *this;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::TextureData::bind(const unsigned int& slot) const
 	{
 		if (valid) {
@@ -69,7 +69,7 @@ namespace SnackerEngine
 			}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::TextureData::determineTextureDataFormat(const int& nrComponents)
 	{
 		switch (nrComponents)
@@ -104,7 +104,7 @@ namespace SnackerEngine
 		}
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	int TextureManager::TextureData::determineNumberComponents() const
 	{
 		switch (textureDataFormat)
@@ -116,7 +116,7 @@ namespace SnackerEngine
 		default: return 0;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	//======================================================================================================
 	// Helper functions for extracting GLenums
 	//======================================================================================================
@@ -268,7 +268,7 @@ namespace SnackerEngine
 	{
 		return str.size() >= suffix.size() && 0 == str.compare(str.size() - suffix.size(), suffix.size(), suffix);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	// Helper function that sets up important flags for a loaded textureDataObject
 	bool setUpTextureData(SnackerEngine::TextureManager::TextureData& textureData, int nrComponents, int width, int height, void* data, const std::string& fullPath)
 	{
@@ -302,7 +302,7 @@ namespace SnackerEngine
 		// Loaded texture successfully!
 		return true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	static bool loadTexture2D(TextureManager::TextureData& textureData, const std::string& fullPath)
 	{
 		// Determine data type (either float (hdr) or unsigned byte (non hdr))
@@ -322,7 +322,7 @@ namespace SnackerEngine
 		}
 		return setUpTextureData(textureData, nrComponents, width, height, data, fullPath);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool loadTexture2DFromRawData(TextureManager::TextureData& textureData, const ConstantBufferView& buffer, const std::string& fullPath)
 	{
 		// Determine data type (either float (hdr) or unsigned byte (non hdr))
@@ -342,7 +342,7 @@ namespace SnackerEngine
 		}
 		return setUpTextureData(textureData, nrComponents, width, height, data, fullPath);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	static void createTexture2D(TextureManager::TextureData& textureData, const bool& mip)
 	{
 		GLCall(glGenTextures(1, &textureData.GPU_ID));
@@ -363,7 +363,7 @@ namespace SnackerEngine
 		GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
 		textureData.valid = true;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	static void createTextureCubemap(TextureManager::TextureData& textureData, const bool& mip)
 	{
 		GLCall(glGenTextures(1, &textureData.GPU_ID));
@@ -412,7 +412,7 @@ namespace SnackerEngine
 		loadedTexturesCount--;
 		availableTextureIDs.push(textureID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureManager::TextureID TextureManager::getNewTextureID()
 	{
 		if (loadedTexturesCount >= maxTextures)
@@ -433,7 +433,7 @@ namespace SnackerEngine
 		++loadedTexturesCount;
 		return id;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::fillTexture2D(Texture& texture, const void* data, const bool& mip)
 	{
 		const TextureData& textureData = textureDataArray[texture.textureID];
@@ -443,7 +443,7 @@ namespace SnackerEngine
 			GLCall(glGenerateMipmap(GL_TEXTURE_2D));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::fillTexture2D(Texture& texture, const void* data, const Vec2i& offset, const Vec2i& size, const bool& mip)
 	{
 		const TextureData& textureData = textureDataArray[texture.textureID];
@@ -453,7 +453,7 @@ namespace SnackerEngine
 			GLCall(glGenerateMipmap(GL_TEXTURE_2D));
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::resize(Texture& texture, const Vec2i& size, const bool& mip)
 	{
 		TextureData& textureData = textureDataArray[texture.textureID];
@@ -468,7 +468,7 @@ namespace SnackerEngine
 			createTexture2D(textureData, mip);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::initialize(const unsigned int& startingSize)
 	{
 		// Initializes queue with all possible textureIDs. textureID = 0 is reserved for missing textures.
@@ -488,7 +488,7 @@ namespace SnackerEngine
 			errorLogger << LOGGER::BEGIN << "Could not load default texture" << LOGGER::ENDL;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::increaseReferenceCount(const Texture& texture)
 	{
 		if (texture.textureID == 0)
@@ -505,7 +505,7 @@ namespace SnackerEngine
 #endif // _DEBUG
 		textureDataArray[texture.textureID].referenceCount++;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::decreaseReferenceCount(const Texture& texture)
 	{
 		if (texture.textureID == 0)
@@ -525,7 +525,7 @@ namespace SnackerEngine
 			deleteTexture(texture.textureID);
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::bind(const Texture& texture, const unsigned int& slot)
 	{
 #ifdef _DEBUG
@@ -540,19 +540,19 @@ namespace SnackerEngine
 #endif // _DEBUG
 		textureDataArray[texture.textureID].bind(slot);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::unbindAll()
 	{
 		GLCall(glBindTexture(GL_TEXTURE_2D, 0));
 		GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, 0));
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::terminate()
 	{
 		/// Clears the textureDataArray, deleting all textures from the GPU!
 		textureDataArray.clear();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::pair<Texture, bool> TextureManager::loadTexture2D(const std::string& path, const bool& persistent)
 	{
 		// First, look if texture is already loaded!
@@ -579,7 +579,7 @@ namespace SnackerEngine
 		stringToTextureID[fullPath.value()] = textureID;
 		return std::make_pair(Texture(textureID), true);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::pair<Texture, bool> TextureManager::loadTexture2DFromRawData(const ConstantBufferView& buffer, const std::string& fileName, bool persistent)
 	{
 		// Important so the image gets loaded the way OpenGL expects.
@@ -595,7 +595,7 @@ namespace SnackerEngine
 		stringToTextureID[fileName] = textureID;
 		return std::make_pair(Texture(textureID), true);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	TextureDataBuffer TextureManager::getTextureDataFromGPU(Texture& texture, const int& mipLevel)
 	{
 		TextureDataBuffer buffer(texture);
@@ -603,7 +603,7 @@ namespace SnackerEngine
 		GLCall(glGetTexImage(GL_TEXTURE_2D, mipLevel, getFormatGL(buffer.textureDataFormat), getTypeGL(buffer.textureDataType), (void*)buffer.getDataPtr()));
 		return buffer;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<TextureDataBuffer> TextureManager::loadTextureDataBuffer2D(const std::string& path)
 	{
 		std::optional<std::string> fullPath = Engine::getFullPath(path);
@@ -641,7 +641,7 @@ namespace SnackerEngine
 		// Loaded texture successfully!
 		return std::move(buffer);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	std::optional<TextureDataBuffer> TextureManager::loadTextureDataBufferFromRawData(const ConstantBufferView& buffer, const std::string& path)
 	{
 		// Important so the image gets loaded the way OpenGL expects.
@@ -674,7 +674,7 @@ namespace SnackerEngine
 		// Loaded texture successfully!
 		return std::move(result);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	bool TextureManager::saveTexture2D(Texture& texture, const std::string& path, const bool& relativeToResourceDir)
 	{
 		std::string fullPath;
@@ -688,7 +688,7 @@ namespace SnackerEngine
 		const Vec2i& size = texture.getSize();
 		return stbi_write_png(fullPath.c_str(), size.x, size.y, textureDataArray[texture.textureID].determineNumberComponents(), (void*)buffer.getDataPtr(), buffer.stride * size.x) == 1;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Texture TextureManager::createTexture(const Vec2i& dimensions, const Texture::TextureType& type, const Texture::TextureDataType& dataType, const Texture::TextureDataFormat& dataFormat, const Texture::TextureDataPrecision& dataPrecision, const bool& mip)
 	{
 		TextureID textureID = getNewTextureID();
@@ -706,7 +706,7 @@ namespace SnackerEngine
 		}
 		return Texture(textureID);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Texture TextureManager::createTextureFromBuffer(TextureDataBuffer& buffer, const bool& mip)
 	{
 		// TODO: Make this work with cubemaps as well
@@ -714,12 +714,12 @@ namespace SnackerEngine
 		texture.fill2D(buffer, mip);
 		return texture;
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::fillTexture2D(Texture& texture, TextureDataBuffer& textureDataBuffer, const bool& mip)
 	{
 		fillTexture2D(texture, textureDataBuffer, Vec2i(0), mip);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::fillTexture2D(Texture& texture, TextureDataBuffer& textureDataBuffer, const Vec2i& offset, const bool& mip)
 	{
 		const TextureData& textureData = textureDataArray[texture.textureID];
@@ -732,7 +732,7 @@ namespace SnackerEngine
 		}
 		fillTexture2D(texture, (void*)textureDataBuffer.getDataPtr(), offset, textureDataBuffer.size2D, mip);
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	void TextureManager::copyTexture2D(const Texture& source, Texture& target, const Vec2i& offset)
 	{
 		Vec2i sourceSize = source.getSize();
@@ -749,7 +749,7 @@ namespace SnackerEngine
 		GLCall(glCopyTexSubImage2D(GL_TEXTURE_2D, 0, offset.x, offset.y, 0, 0, sourceSize.x, sourceSize.y));
 		framebuffer.unbindAllTargets();
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	Vec2i TextureManager::getSize(const Texture& texture)
 	{
 		if (texture.textureID > maxTextures || !textureDataArray[texture.textureID].valid) {
@@ -760,10 +760,9 @@ namespace SnackerEngine
 			return textureDataArray[texture.textureID].size;
 		}
 	}
-	//------------------------------------------------------------------------------------------------------
+
 	const TextureManager::TextureData& TextureManager::getTextureData(const Texture& texture)
 	{
 		return textureDataArray[texture.textureID];
 	}
-	//------------------------------------------------------------------------------------------------------
 }

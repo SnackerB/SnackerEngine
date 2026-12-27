@@ -9,11 +9,10 @@ namespace SnackerEngine
 #else
 #define GLCall(x) x
 #endif // NDEBUG
-	//------------------------------------------------------------------------------------------------------
+
 	/// Clears and prints all previous GL errors
 	void GLClearErrors();
-	//------------------------------------------------------------------------------------------------------
+
 	/// Prints errors if there were any
 	bool GLLogCall(const char* function, const char* file, int line);
-	//------------------------------------------------------------------------------------------------------
 }

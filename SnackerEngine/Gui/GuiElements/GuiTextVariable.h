@@ -6,7 +6,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	template<typename T> 
 	class GuiTextVariable : public GuiTextBox
 	{
@@ -59,14 +58,14 @@ namespace SnackerEngine
 		//==============================================================================================
 		std::unique_ptr<GuiElementAnimatable> animateValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction = AnimationFunction::linear);
 	};
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiTextVariable<T>::updateText()
 	{
 		if (!formatter) setText(to_string(value.get()));
 		else setText(formatter->to_string(value.get()));
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiTextVariable<T>::GuiTextVariable(const T& value, const Vec2i& position, const Vec2i& size, const Font& font, const double& fontSize)
 		: GuiTextBox(position, size, "", font, fontSize)
@@ -76,7 +75,7 @@ namespace SnackerEngine
 		setSizeHintModePreferredSize(SizeHintMode::SET_TO_TEXT_SIZE);
 		updateText();
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiTextVariable<T>::GuiTextVariable(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiTextBox(json, parameterNameSet)
@@ -92,12 +91,12 @@ namespace SnackerEngine
 		updateText();
 
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiTextVariable<T>::GuiTextVariable(const GuiTextVariable& other) noexcept
 		: GuiTextBox(other), value(other.value),
 		formatter(other.formatter ? std::make_unique(*other.formatter) : nullptr) {}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiTextVariable<T>& GuiTextVariable<T>::operator=(const GuiTextVariable& other) noexcept
 	{
@@ -105,7 +104,7 @@ namespace SnackerEngine
 		value = other.value;
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiTextVariable<T>::GuiTextVariable(GuiTextVariable&& other) noexcept 
 		: GuiTextBox(std::move(other)), value(std::move(other.value)),
@@ -113,7 +112,7 @@ namespace SnackerEngine
 	{
 		value.parentElement = this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline GuiTextVariable<T>& GuiTextVariable<T>::operator=(GuiTextVariable&& other) noexcept
 	{
@@ -123,7 +122,7 @@ namespace SnackerEngine
 		formatter = std::move(other.formatter);
 		return *this;
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline void GuiTextVariable<T>::setValue(const T& value)
 	{
@@ -132,7 +131,7 @@ namespace SnackerEngine
 			updateText();
 		}
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	template<typename T>
 	inline std::unique_ptr<GuiElementAnimatable> GuiTextVariable<T>::animateValue(const T& startVal, const T& stopVal, double duration, std::function<double(double)> animationFunction)
 	{
@@ -145,22 +144,21 @@ namespace SnackerEngine
 		};
 		return std::make_unique<GuiTextVariableValueAnimatable>(*this, startVal, stopVal, duration, animationFunction);
 	}
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiTextVariableFloat = GuiTextVariable<float>;
 	using GuiTextVariableDouble = GuiTextVariable<double>;
 	using GuiTextVariableInt = GuiTextVariable<int>;
 	using GuiTextVariableUnsignedInt = GuiTextVariable<unsigned>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiTextVariableVec2f = GuiTextVariable<Vec2f>;
 	using GuiTextVariableVec2d = GuiTextVariable<Vec2d>;
 	using GuiTextVariableVec2i = GuiTextVariable<Vec2i>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiTextVariableVec3f = GuiTextVariable<Vec3f>;
 	using GuiTextVariableVec3d = GuiTextVariable<Vec3d>;
 	using GuiTextVariableVec3i = GuiTextVariable<Vec3i>;
-	//--------------------------------------------------------------------------------------------------
+
 	using GuiTextVariableVec4f = GuiTextVariable<Vec4f>;
 	using GuiTextVariableVec4d = GuiTextVariable<Vec4d>;
 	using GuiTextVariableVec4i = GuiTextVariable<Vec4i>;
-	//--------------------------------------------------------------------------------------------------
 }

@@ -4,7 +4,6 @@
 
 namespace SnackerEngine
 {
-	//--------------------------------------------------------------------------------------------------
 	class GuiHorizontalWeightedLayout : public GuiHorizontalLayout
 	{
 	private:
@@ -126,5 +125,4 @@ namespace SnackerEngine
 		/// position:	position relative to this elements top left corner
 		virtual void callbackMouseLeave(const Vec2d& position) override;
 	};
-	//--------------------------------------------------------------------------------------------------
 }
