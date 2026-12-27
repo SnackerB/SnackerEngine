@@ -13,7 +13,7 @@ namespace SnackerEngine
 		/// Maximum content length a message is allowed to have
 		unsigned int maxContentLength = 50 * 1000 * 1000; // 50 MB
 		/// MessageID for the next message
-		std::atomic<uint32_t> nextMessageID{ 0 };
+		std::atomic<std::uint32_t> nextMessageID{ 0 };
 		/// The TCP Endpoint through which messages are received and sent
 		TCPEndpoint endpointTCP{};
 		/// Header of an unfinished to be received message that is yet to be fully parsed

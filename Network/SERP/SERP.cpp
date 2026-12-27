@@ -64,14 +64,14 @@ namespace SnackerEngine
 		// Destination pointer
 		std::byte* out = &buffer[0];
 		// helper function for writing a 16bit integer into the buffer, converting from host to network byte order
-		auto write16 = [&out](uint16_t value) {
-			uint16_t netValue = htons(value);
+		auto write16 = [&out](std::uint16_t value) {
+			std::uint16_t netValue = htons(value);
 			memcpy(out, &netValue, sizeof(netValue));
 			out += sizeof(netValue);
 			};
 		// helper function for writing a 32bit integer into the buffer, converting from host to network byte order
-		auto write32 = [&out](uint32_t value) {
-			uint32_t netValue = htonl(value);
+		auto write32 = [&out](std::uint32_t value) {
+			std::uint32_t netValue = htonl(value);
 			memcpy(out, &netValue, sizeof(netValue));
 			out += sizeof(netValue);
 			};
@@ -100,12 +100,12 @@ namespace SnackerEngine
 		const std::byte* in = &buffer[0];
 		// helper function for reading a 16bit integer from the buffer, converting from network to host byte order
 		auto read16 = [&in]() { 
-			uint16_t value; 
+			std::uint16_t value; 
 			memcpy(&value, in, sizeof(value)); 
 			in += sizeof(value); return ntohs(value);
 			};
 		auto read32 = [&in]() { 
-			uint32_t value; 
+			std::uint32_t value; 
 			memcpy(&value, in, sizeof(value)); 
 			in += sizeof(value); return ntohl(value);
 			};
@@ -135,26 +135,26 @@ namespace SnackerEngine
 	bool SERPMessage::serializeDestinations(BufferView buffer) const
 	{
 		if (destinations.empty()) return true;
-		if (buffer.size() != sizeof(uint16_t) * destinations.size()) return false;
+		if (buffer.size() != sizeof(std::uint16_t) * destinations.size()) return false;
 		if (destinations.size() != header.destination) return false;
 		std::size_t offset = 0;
-		uint16_t temp;
+		std::uint16_t temp;
 		for (auto it = destinations.begin(); it != destinations.end(); ++it) {
 			temp = *it;
 			temp = htons(temp);
-			memcpy(&buffer[offset], &temp, sizeof(uint16_t));
-			offset += sizeof(uint16_t);
+			memcpy(&buffer[offset], &temp, sizeof(std::uint16_t));
+			offset += sizeof(std::uint16_t);
 		}
 		return true;
 	}
 
-	std::unordered_set<uint16_t> SERPMessage::parseDestinations(ConstantBufferView bufferView, std::uint16_t count)
+	std::unordered_set<std::uint16_t> SERPMessage::parseDestinations(ConstantBufferView bufferView, std::uint16_t count)
 	{
-		if (bufferView.size() != count * sizeof(uint16_t)) return {};
-		std::unordered_set<uint16_t> destinations;
+		if (bufferView.size() != count * sizeof(std::uint16_t)) return {};
+		std::unordered_set<std::uint16_t> destinations;
 		for (std::size_t i = 0; i < count; ++i) {
 			std::uint16_t destination;
-			memcpy(&destination, &bufferView[i * sizeof(uint16_t)], sizeof(uint16_t));
+			memcpy(&destination, &bufferView[i * sizeof(std::uint16_t)], sizeof(std::uint16_t));
 			destination = ntohs(destination);
 			if (destination > 9999) return {};
 			destinations.insert(destination);
@@ -176,14 +176,14 @@ namespace SnackerEngine
 	{
 		header.setMultiSendFlag(true);
 		destinations.insert(destination);
-		header.destination = static_cast<uint16_t>(destinations.size());
+		header.destination = static_cast<std::uint16_t>(destinations.size());
 	}
 
 	void SERPMessage::removeDestination(SERPID destination)
 	{
 		destinations.erase(destination);
 		if (header.getMultiSendFlag())
-			header.destination = static_cast<uint16_t>(destinations.size());
+			header.destination = static_cast<std::uint16_t>(destinations.size());
 	}
 
 	void SERPMessage::clearDestinations()
@@ -194,13 +194,13 @@ namespace SnackerEngine
 
 	void SERPRequest::finalize()
 	{
-		header.contentLength = static_cast<uint32_t>(sizeof(uint16_t) * destinations.size() + target.size() + 1 + content.size());
+		header.contentLength = static_cast<std::uint32_t>(sizeof(std::uint16_t) * destinations.size() + target.size() + 1 + content.size());
 	}
 
 	SERPRequest::SERPRequest(SERPHeader header, const std::string& target, ConstantBufferView content)
 		: SERPMessage(header), target(target), content(content.copyBytes()) {}
 
-	SERPRequest::SERPRequest(SERPHeader header, const std::string& target, ConstantBufferView content, std::unordered_set<uint16_t> destinations)
+	SERPRequest::SERPRequest(SERPHeader header, const std::string& target, ConstantBufferView content, std::unordered_set<std::uint16_t> destinations)
 		: SERPMessage(header, std::move(destinations)), target(target), content(content.copyBytes()) {}
 
 	std::unique_ptr<SERPRequest> SERPRequest::parse(const SERPHeader& header, ConstantBufferView buffer)
@@ -208,12 +208,12 @@ namespace SnackerEngine
 		// Check if content has correct length
 		if (header.contentLength != buffer.size()) return nullptr;
 		// Check if multisend and parse destinations
-		std::unordered_set<uint16_t> destinations{};
+		std::unordered_set<std::uint16_t> destinations{};
 		if (header.getMultiSendFlag()) {
-			if (buffer.size() < header.destination * sizeof(uint16_t)) return nullptr;
-			destinations = std::move(parseDestinations(buffer.getBufferView(0, header.destination*sizeof(uint16_t)), header.destination));
+			if (buffer.size() < header.destination * sizeof(std::uint16_t)) return nullptr;
+			destinations = std::move(parseDestinations(buffer.getBufferView(0, header.destination*sizeof(std::uint16_t)), header.destination));
 			if (destinations.size() != header.destination) return nullptr;
-			buffer = buffer.getBufferView(header.destination * sizeof(uint16_t));
+			buffer = buffer.getBufferView(header.destination * sizeof(std::uint16_t));
 		}
 		// Find first newline to parse target string
 		std::size_t newLinePos = buffer.find_first_of(static_cast<std::byte>('\n'));
@@ -229,11 +229,11 @@ namespace SnackerEngine
 
 	Buffer SERPRequest::serialize()
 	{
-		Buffer result(SERPHeader::serializedSize + destinations.size() * sizeof(uint16_t) + target.size() + 1 + content.size());
+		Buffer result(SERPHeader::serializedSize + destinations.size() * sizeof(std::uint16_t) + target.size() + 1 + content.size());
 		header.serialize(result.getBufferView(0, SERPHeader::serializedSize));
 		std::size_t offset = SERPHeader::serializedSize;
-		serializeDestinations(result.getBufferView(offset, destinations.size() * sizeof(uint16_t)));
-		offset += destinations.size() * sizeof(uint16_t);
+		serializeDestinations(result.getBufferView(offset, destinations.size() * sizeof(std::uint16_t)));
+		offset += destinations.size() * sizeof(std::uint16_t);
 		if (!target.empty()) memcpy(&result[offset], &target[0], target.size());
 		result.set(offset + target.size(), static_cast<std::byte>('\n'));
 		offset += target.size() + 1;
@@ -270,7 +270,7 @@ namespace SnackerEngine
 	}
 
 	SERPRequest::SERPRequest(SERPID destination, RequestStatusCode requestStatusCode, const std::string& target, const Buffer& content)
-		: SERPMessage(SERPHeader{ 0, static_cast<uint16_t>(destination), 0, 0, 0b0000000000000000, static_cast<uint16_t>(requestStatusCode)}), target(target), content(content.copyBytes()) {}
+		: SERPMessage(SERPHeader{ 0, static_cast<std::uint16_t>(destination), 0, 0, 0b0000000000000000, static_cast<std::uint16_t>(requestStatusCode)}), target(target), content(content.copyBytes()) {}
 
 	RequestStatusCode SERPRequest::getRequestStatusCode() const
 	{
@@ -287,13 +287,13 @@ namespace SnackerEngine
 
 	void SERPResponse::finalize()
 	{
-		header.contentLength = static_cast<uint32_t>(sizeof(uint16_t) * destinations.size() + content.size());
+		header.contentLength = static_cast<std::uint32_t>(sizeof(std::uint16_t) * destinations.size() + content.size());
 	}
 
 	SERPResponse::SERPResponse(SERPHeader header, ConstantBufferView content)
 		: SERPMessage(header), content(content.copyBytes()) {}
 
-	SERPResponse::SERPResponse(SERPHeader header, ConstantBufferView content, std::unordered_set<uint16_t> destinations)
+	SERPResponse::SERPResponse(SERPHeader header, ConstantBufferView content, std::unordered_set<std::uint16_t> destinations)
 		: SERPMessage(header, std::move(destinations)), content(content.copyBytes()) {}
 
 	std::unique_ptr<SERPResponse> SERPResponse::parse(const SERPHeader& header, ConstantBufferView buffer)
@@ -302,10 +302,10 @@ namespace SnackerEngine
 		if (header.contentLength != buffer.size()) return nullptr;
 		// Check if multisend and parse destinations
 		if (header.getMultiSendFlag()) {
-			if (buffer.size() < header.destination * sizeof(uint16_t)) return nullptr;
-			std::unordered_set<uint16_t> destinations = std::move(parseDestinations(buffer.getBufferView(0, header.destination * sizeof(uint16_t)), header.destination));
+			if (buffer.size() < header.destination * sizeof(std::uint16_t)) return nullptr;
+			std::unordered_set<std::uint16_t> destinations = std::move(parseDestinations(buffer.getBufferView(0, header.destination * sizeof(std::uint16_t)), header.destination));
 			if (destinations.size() != header.destination) return nullptr;
-			buffer = buffer.getBufferView(header.destination * sizeof(uint16_t));
+			buffer = buffer.getBufferView(header.destination * sizeof(std::uint16_t));
 			// Return new message
 			return std::unique_ptr<SERPResponse>(new SERPResponse(header, buffer, std::move(destinations)));
 		}
@@ -317,11 +317,11 @@ namespace SnackerEngine
 
 	Buffer SERPResponse::serialize()
 	{
-		Buffer result(SERPHeader::serializedSize + destinations.size() * sizeof(uint16_t) + content.size());
+		Buffer result(SERPHeader::serializedSize + destinations.size() * sizeof(std::uint16_t) + content.size());
 		header.serialize(result.getBufferView(0, SERPHeader::serializedSize));
 		std::size_t offset = SERPHeader::serializedSize;
-		serializeDestinations(result.getBufferView(offset, destinations.size() * sizeof(uint16_t)));
-		offset += destinations.size() * sizeof(uint16_t);
+		serializeDestinations(result.getBufferView(offset, destinations.size() * sizeof(std::uint16_t)));
+		offset += destinations.size() * sizeof(std::uint16_t);
 		if (!content.empty()) memcpy(&result[offset], &content[0], content.size());
 		return result;
 	}
@@ -337,7 +337,7 @@ namespace SnackerEngine
 	}
 
 	SERPResponse::SERPResponse(const SERPRequest& request, ResponseStatusCode responseStatusCode, const Buffer& content)
-		: SERPMessage(SERPHeader{ 0, request.getHeader().source, request.getHeader().messageID, 0, 0b1000000000000000, static_cast<uint16_t>(responseStatusCode)}), content(content.copyBytes()) {}
+		: SERPMessage(SERPHeader{ 0, request.getHeader().source, request.getHeader().messageID, 0, 0b1000000000000000, static_cast<std::uint16_t>(responseStatusCode)}), content(content.copyBytes()) {}
 
 	ResponseStatusCode SERPResponse::getResponseStatusCode() const
 	{

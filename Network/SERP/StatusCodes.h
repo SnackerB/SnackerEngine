@@ -11,7 +11,7 @@
 namespace SnackerEngine
 {
 
-	enum class RequestStatusCode : uint16_t
+	enum class RequestStatusCode : std::uint16_t
 	{
 		GET,
 		PUT,
@@ -21,7 +21,7 @@ namespace SnackerEngine
 		DISCONNECT,
 	};
 
-	enum class ResponseStatusCode : uint16_t
+	enum class ResponseStatusCode : std::uint16_t
 	{
 		OK = 200,
 		BAD_REQUEST = 400,

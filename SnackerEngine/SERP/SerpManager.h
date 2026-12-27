@@ -79,7 +79,7 @@ namespace SnackerEngine
 			double timeSinceLastSend;
 			std::shared_ptr<SERPRequest> request;
 			// We need a map for storing pendingResponses because of possibility of multisend!
-			std::unordered_map<uint16_t, PendingResponse*> pendingResponses;
+			std::unordered_map<std::uint16_t, PendingResponse*> pendingResponses;
 		};
 		/// Class that represents a sent response. Each response that is sent by this SERPManager produces a SentResponse entry in the
 		/// SentResponses map. If the response does not arrive at the destination and the other client resends the same request again,

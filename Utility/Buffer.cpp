@@ -29,7 +29,7 @@ namespace SnackerEngine
 	/// Helper function that creates a json binary from a constant span. This copies the data.
 	static nlohmann::json::binary_t byteVectorToBinaryJson(std::span<const std::byte> bytes) {
 		std::vector<std::uint8_t> binary(bytes.size());
-		// Copy data and transform byte to uint8_t as expected from nlohmann::json::binary.
+		// Copy data and transform byte to std::uint8_t as expected from nlohmann::json::binary.
 		std::transform(bytes.begin(), bytes.end(), binary.begin(), [](std::byte b) { return std::to_integer<std::uint8_t>(b); });
 		return nlohmann::json::binary(std::move(binary));
 	}

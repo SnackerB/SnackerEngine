@@ -14,12 +14,12 @@ namespace SnackerEngine
 	struct SERPHeader
 	{
 		static constexpr std::size_t serializedSize = 2 + 2 + 4 + 4 + 2 + 2; // 16 bytes
-		uint16_t source;		// SERPID of source
-		uint16_t destination;	// SERPID of destination, or number of destination clients if multisend flag is set.
-		uint32_t messageID;		// unique (per sent message of source) message identifier
-		uint32_t contentLength;	// Content length in bytes
-		uint16_t flags;			// Additional boolean information about the message
-		uint16_t statusCode;	// SERP Status Code
+		std::uint16_t source;		// SERPID of source
+		std::uint16_t destination;	// SERPID of destination, or number of destination clients if multisend flag is set.
+		std::uint32_t messageID;		// unique (per sent message of source) message identifier
+		std::uint32_t contentLength;	// Content length in bytes
+		std::uint16_t flags;			// Additional boolean information about the message
+		std::uint16_t statusCode;	// SERP Status Code
 		bool getResponseFlag() const;
 		void setResponseFlag(bool response);
 		bool getLargeMessageFlag() const;
@@ -52,18 +52,18 @@ namespace SnackerEngine
 		virtual Buffer serialize() { return Buffer{}; }
 	protected:
 		SERPHeader header;
-		std::unordered_set<uint16_t> destinations; // set of destination SERPIDs in case of multisend.
+		std::unordered_set<std::uint16_t> destinations; // set of destination SERPIDs in case of multisend.
 		/// Constructors
 		SERPMessage(const SERPHeader& header)
 			: header(header), destinations{} {};
-		SERPMessage(const SERPHeader& header, std::unordered_set<uint16_t> destinations)
+		SERPMessage(const SERPHeader& header, std::unordered_set<std::uint16_t> destinations)
 			: header(header), destinations{ std::move(destinations) } {};
 		/// Helper function that copies the destinations into the buffer. Only works if the buffer has size
-		/// destinations.size() * sizeof(uint16_t)
+		/// destinations.size() * sizeof(std::uint16_t)
 		bool serializeDestinations(BufferView buffer) const;
 		/// Helper function that tries to parse destinations from the given buffer.
 		/// Returns set of destinations in host byte order
-		static std::unordered_set<uint16_t> parseDestinations(ConstantBufferView bufferView, std::uint16_t count);
+		static std::unordered_set<std::uint16_t> parseDestinations(ConstantBufferView bufferView, std::uint16_t count);
 	public:
 		virtual ~SERPMessage() = default;
 		// Copy constructor and assignment operator
@@ -76,7 +76,7 @@ namespace SnackerEngine
 		bool isRequest() const;
 		const SERPHeader& getHeader() const { return header; }
 		SERPHeader& getHeader() { return header; }
-		const std::unordered_set<uint16_t>& getDestinations() const { return destinations; }
+		const std::unordered_set<std::uint16_t>& getDestinations() const { return destinations; }
 		void addDestination(SERPID destination);
 		void removeDestination(SERPID destination);
 		void clearDestinations();
@@ -91,7 +91,7 @@ namespace SnackerEngine
 		void finalize() override;
 		/// Constructors used in parse function
 		SERPRequest(SERPHeader header, const std::string& target, ConstantBufferView content);
-		SERPRequest(SERPHeader header, const std::string& target, ConstantBufferView content, std::unordered_set<uint16_t> destinations);
+		SERPRequest(SERPHeader header, const std::string& target, ConstantBufferView content, std::unordered_set<std::uint16_t> destinations);
 		/// Tries to parse a SERPRequest from a header and a content buffer. Returns nullptr on failure
 		static std::unique_ptr<SERPRequest> parse(const SERPHeader& header, ConstantBufferView buffer);
 		/// Serializes this message into a buffer
@@ -125,7 +125,7 @@ namespace SnackerEngine
 		void finalize() override;
 		/// Constructor used in parse function
 		SERPResponse(SERPHeader header, ConstantBufferView content);
-		SERPResponse(SERPHeader header, ConstantBufferView content, std::unordered_set<uint16_t> destinations);
+		SERPResponse(SERPHeader header, ConstantBufferView content, std::unordered_set<std::uint16_t> destinations);
 		/// Tries to parse a SERPResponse from a header and a content buffer. Returns nullptr on failure
 		static std::unique_ptr<SERPResponse> parse(const SERPHeader& header, ConstantBufferView buffer);
 		/// Serializes this message into a buffer

@@ -583,7 +583,7 @@ namespace SnackerEngine
 		sendMessage(request_new);
 		// Construct pendingResponse object
 		PendingResponse pendingResponse(this, request_new->getHeader().messageID, request_new->getHeader().getDestination());
-		std::unordered_map<uint16_t, PendingResponse*> tempMap;
+		std::unordered_map<std::uint16_t, PendingResponse*> tempMap;
 		tempMap.insert(std::make_pair<>(request_new->getHeader().getDestination(), &pendingResponse));
 		sentRequests.insert(std::make_pair<>(request_new->getHeader().messageID, SentRequest{ repetitions, timeout, timeout, request_new, std::move(tempMap) }));
 		if (logMessages) infoLogger << LOGGER::BEGIN << "Sent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*request_new) << LOGGER::ENDL;
@@ -612,7 +612,7 @@ namespace SnackerEngine
 			// Construct pendingResponse objects
 			std::vector<PendingResponse> pendingResponses;
 			pendingResponses.reserve(std::max<std::size_t>(request_new->getDestinations().size(), 1));
-			std::unordered_map<uint16_t, PendingResponse*> tempMap;
+			std::unordered_map<std::uint16_t, PendingResponse*> tempMap;
 			for (auto destination : request_new->getDestinations()) {
 				pendingResponses.emplace_back(this, request_new->getHeader().messageID, destination);
 				tempMap.insert(std::make_pair<>(destination, &pendingResponses.back()));
