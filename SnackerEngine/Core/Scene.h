@@ -21,7 +21,7 @@ namespace SnackerEngine
 	    // Callback functions implementation
 		//==================================================================================================
 		
-		/// Initializes the scene (eg adds update functions, loads data, ...). This is called by the engine. TODO: Make sure it actually is!
+		/// Initializes the scene (eg adds update functions, loads data, ...). This is called by the engine.
 		virtual void initialize() {};
 		/// Callback function for keyboard input
 		/// key:		The keyboard key that was pressed or released
@@ -49,7 +49,7 @@ namespace SnackerEngine
 		/// Callback function for the input of unicode characters
 		/// codepoint:	The Unicode code point of the character
 		virtual void callbackCharacterInput(const unsigned int& codepoint) {};
-		/// this function get calls regularly by the Engine class.
+		/// this function gets called regularly by the Engine class.
 		/// dt:			The time that passed since the last update, in seconds.
 		virtual void update(const double& dt) {};
 	};

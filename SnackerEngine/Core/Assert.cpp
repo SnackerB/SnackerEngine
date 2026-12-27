@@ -36,7 +36,7 @@ namespace SnackerEngine
 			case 0x8065: /* not core */            errorLogger << "GL_TEXTURE_TOO_LARGE_EXT"; break;
 			case 0x0506: /* not core */            errorLogger << "GL_INVALID_FRAMEBUFFER_OPERATION"; break;
 			default:
-				errorLogger << "unhandled error code!"; break;
+				errorLogger << "unhandled error code " << error; break;
 			}
 			errorLogger << LOGGER::ENDL;
 			return false;

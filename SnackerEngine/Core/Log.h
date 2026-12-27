@@ -32,7 +32,7 @@ namespace SnackerEngine
 	public:
 		template<typename T>
 		Logger& operator<<(const T& val);
-		virtual Logger& operator<<(const LOGGER& token);
+		Logger& operator<<(const LOGGER& token);
 		void logToConsole();
 		// Returns false if the file could not be opened. The file is kept open for logging.
 		bool logToFile(const std::string& filename);

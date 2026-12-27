@@ -40,7 +40,6 @@ namespace SnackerEngine
 		{
 			activeScene->callbackMouseMotion(Vec2d(xpos, ypos));
 		}
-		Vec2i screenDims = Renderer::getScreenDimensions();
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::callbackWindowResize(GLFWwindow* window, int width, int height)
@@ -141,16 +140,17 @@ namespace SnackerEngine
 		return false;
 	}
 	//------------------------------------------------------------------------------------------------------
-	bool Engine::initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName, const std::string& resourceFolderPath)
+	bool Engine::initialize(const EngineSettings& settings)
 	{
 		// Search for resource path
-		if (!determineResourcePath(resourceFolderPath))
+		if (!determineResourcePath(settings.resourceFolderPath))
 			return false;
 		// Initialize Renderer class and create window
-		if (!Renderer::initialize(windowWidth, windowHeight, windowName))
+		if (!Renderer::initialize(settings.windowSize.x, settings.windowSize.y, settings.windowName))
 			return false;
-		// Enable VSync by default
-		setVSync(isEnabledVSync);
+		// Enable vSync and max frames per second
+		setVSync(settings.vSync);
+		setMaxFramesPerSecond(settings.maxFramesPerSecond);
 		// Initialize AssetManager class
 		AssetManager::initialize();
 		/// Initialize GuiManager
@@ -173,28 +173,24 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void Engine::terminate()
 	{
+		// Scenes own textures, shaders etc. and need to be destroyed while OpenGL is still running
+		nextScene = nullptr;
+		activeScene = nullptr;
 		GuiManager::terminate();
 		AssetManager::terminate();
 		Renderer::terminate();
 	}
-	//------------------------------------------------------------------------------------------------------
-	void Engine::setActiveScene(Scene& scene)
+
+	void Engine::mainLoop()
 	{
-		activeScene = &scene;
-		Engine::lastUpdateTime = std::chrono::steady_clock::now();
-	}
-	//------------------------------------------------------------------------------------------------------
-	void Engine::startup()
-	{
-		Engine::lastUpdateTime = std::chrono::steady_clock::now();
-		// Main loop
 		running = true;
 		while (!glfwWindowShouldClose(Renderer::activeWindow) && running)
 		{
+			if (nextScene) startNextScene();
 			// Compute time since last update
 			auto now = std::chrono::steady_clock::now();
 			const double dt = std::chrono::duration<double>(now - Engine::lastUpdateTime).count();
-			Engine::lastUpdateTime = now; // Needs to be before update(), since setActiveScene() also sets this
+			Engine::lastUpdateTime = now;
 			// Update active scene
 			activeScene->update(dt);
 			if (glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
@@ -217,6 +213,19 @@ namespace SnackerEngine
 			// Poll for and process events
 			GLCall(glfwPollEvents());
 		}
+	}
+	
+	void Engine::startNextScene()
+	{
+		activeScene = nullptr; // Destroy old scene
+		activeScene = std::move(nextScene);
+		activeScene->initialize();
+		lastUpdateTime = std::chrono::steady_clock::now(); // Loading time is not part of first dt
+	}
+	
+	void Engine::changeScene(std::unique_ptr<Scene> scene)
+	{
+		nextScene = std::move(scene);
 	}
 
 	void Engine::setVSync(bool enable)
@@ -333,7 +342,7 @@ namespace SnackerEngine
 		return findInResourceFolders(path).has_value();
 	}
 	//------------------------------------------------------------------------------------------------------
-	std::optional<nlohmann::json> Engine::loadJSONRelativeToResourcePath(std::string_view path)
+	std::optional<nlohmann::json> Engine::loadJsonRelativeToResourcePath(std::string_view path)
 	{
 		std::optional<std::string> fullPath = findInResourceFolders(path);
 		if (!fullPath.has_value()) {
@@ -351,7 +360,7 @@ namespace SnackerEngine
 		}
 	}
 	//------------------------------------------------------------------------------------------------------
-	bool Engine::saveJSONRelativeToResourcePath(const nlohmann::json& json, const std::string& path)
+	bool Engine::saveJsonRelativeToResourcePath(const nlohmann::json& json, const std::string& path)
 	{
 		if (resourcePaths.empty()) return false;
 		// Overwrite the file if it exists, otherwise create it in the first resource folder
