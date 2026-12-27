@@ -9,9 +9,11 @@ namespace SnackerEngine
 
 	void GLClearErrors()
 	{
-		while (GLenum error = glGetError() != GL_NO_ERROR)
+		GLenum error = glGetError();
+		while (error != GL_NO_ERROR)
 		{
 			warningLogger << LOGGER::BEGIN << "unresolved ERROR " << error << "!" << LOGGER::ENDL;
+			error = glGetError();
 		}
 	}
 
@@ -32,6 +34,7 @@ namespace SnackerEngine
 			case GL_OUT_OF_MEMORY:                 errorLogger << "GL_OUT_OF_MEMORY"; break;
 			case 0x8031: /* not core */            errorLogger << "GL_TABLE_TOO_LARGE_EXT"; break;
 			case 0x8065: /* not core */            errorLogger << "GL_TEXTURE_TOO_LARGE_EXT"; break;
+			case 0x0506: /* not core */            errorLogger << "GL_INVALID_FRAMEBUFFER_OPERATION"; break;
 			default:
 				errorLogger << "unhandled error code!"; break;
 			}

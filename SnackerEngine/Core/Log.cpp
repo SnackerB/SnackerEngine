@@ -17,7 +17,6 @@ namespace SnackerEngine
 	{
 		HANDLE  hConsole;
 		hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-		FlushConsoleInputBuffer(hConsole);
 		SetConsoleTextAttribute(hConsole, color);
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -38,7 +37,11 @@ namespace SnackerEngine
 			return *this;
 		}
 		case LOGGER::ENDL:
-			return *(static_cast<Logger*>(this)) << '\n';
+		{
+			*this << '\n';
+			if (mode == LOG_MODE::FILE) file.flush();
+			return *this;
+		}
 		default:
 			return *this;
 		}
@@ -46,14 +49,17 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	void Logger::logToConsole()
 	{
+		file.close();
 		mode = LOG_MODE::CONSOLE;
-		filename = "";
 	}
 	//------------------------------------------------------------------------------------------------------
-	void Logger::logToFile(const std::string& filename)
+	bool Logger::logToFile(const std::string& filename)
 	{
+		std::ofstream newFile(filename, std::ios::app); // Open in "append" mode
+		if (!newFile) return false;
+		file = std::move(newFile);
 		mode = LOG_MODE::FILE;
-		this->filename = filename;
+		return true;
 	}
 	//------------------------------------------------------------------------------------------------------
 	void ErrorLogger::startLog()

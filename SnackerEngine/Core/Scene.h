@@ -26,13 +26,13 @@ namespace SnackerEngine
 		/// Callback function for keyboard input
 		/// key:		The keyboard key that was pressed or released
 		/// scancode:	The system-specific scancode of the key
-		/// action:		GLFW_PRESS, GLFW_RELEASE or GLFW_REPEAT
-		/// mods:		Bit field describing which modifier keys were held down, eg. GLFW_MOD_SHIFT or GLFW_MOD_CONTROL
+		/// action:		ACTION_PRESS, ACTION_RELEASE or ACTION_REPEAT
+		/// mods:		Bit field describing which modifier keys were held down, eg. KEY_MOD_SHIFT or KEY_MOD_CONTROL
 		virtual void callbackKeyboard(const int& key, const int& scancode, const int& action, const int& mods) {};
 		/// Callback function for mouse button input
-		/// button:		The mouse button that was pressed or released, eg. GLFW_MOUSE_BUTTON_LEFT
-		/// action:		One of GLFW_PRESS or GLFW_RELEASE
-		/// mods:		Bit field describing which modifier keys were held down, eg. GLFW_MOD_SHIFT or GLFW_MOD_CONTROL
+		/// button:		The mouse button that was pressed or released, eg. MOUSE_BUTTON_LEFT
+		/// action:		One of ACTION_PRESS or ACTION_RELEASE
+		/// mods:		Bit field describing which modifier keys were held down, eg. KEY_MOD_SHIFT or KEY_MOD_CONTROL
 		virtual void callbackMouseButton(const int& button, const int& action, const int& mods) {};
 		/// Callback function for mouse motion
 		/// position:	The new mouse position, relative to the top left corner

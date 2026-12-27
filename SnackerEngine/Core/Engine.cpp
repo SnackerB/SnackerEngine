@@ -5,16 +5,15 @@
 #include "Utility\Timer.h"
 #include "Core/Assert.h"
 #include "Gui/GuiManager.h"
-#include "Utility\Random.h"
 
 #include <filesystem>
+#ifdef _WIN32
+#include <Windows.h>
+#endif
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <cmath>
 #include <thread>
-#ifdef _WIN32
-#include <Windows.h>
-#endif
 
 namespace SnackerEngine
 {
@@ -85,6 +84,15 @@ namespace SnackerEngine
 		{
 			activeScene->callbackWindowResize(windowSize);
 		}
+	}
+
+	std::optional<std::string> Engine::findInResourceFolders(std::string_view path)
+	{
+		for (const std::string& resourcePath : resourcePaths) {
+			std::string fullPath = resourcePath + std::string(path);
+			if (std::filesystem::exists(fullPath)) return fullPath;
+		}
+		return std::nullopt;
 	}
 	//------------------------------------------------------------------------------------------------------
 	/// Helper function that adds a trailing slash to the end of a path
@@ -157,10 +165,6 @@ namespace SnackerEngine
 		GLCall(glfwSetScrollCallback(Renderer::activeWindow, &callbackMouseScroll));
 		GLCall(glfwSetCharCallback(Renderer::activeWindow, &callbackCharacterInput));
 
-		// Initialize random engine
-		auto rd = std::random_device{};
-		Engine::randomEngine = std::default_random_engine{ rd() };
-
 		// Initialize draw timer
 		drawTimer.setMaxBacklog(0.05);
 
@@ -171,7 +175,6 @@ namespace SnackerEngine
 	{
 		GuiManager::terminate();
 		AssetManager::terminate();
-		//NetworkManager::cleanup();
 		Renderer::terminate();
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -319,76 +322,49 @@ namespace SnackerEngine
 	//------------------------------------------------------------------------------------------------------
 	std::optional<Buffer> Engine::loadFileRelativeToResourcePath(std::string_view path)
 	{
-		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path);
-			if (std::filesystem::exists(fullPath)) {
-				return Buffer::loadFromFile(fullPath);
-			}
-		}
+		std::optional<std::string> fullPath = findInResourceFolders(path);
+		if (fullPath.has_value()) return Buffer::loadFromFile(fullPath.value());
 		warningLogger << LOGGER::BEGIN << "Could not find file \"" << path << "\" relative to resource folders." << LOGGER::ENDL;
 		return std::nullopt;
 	}
 	//------------------------------------------------------------------------------------------------------
 	bool Engine::doesFileExistsRelativeToResourcePath(std::string_view path)
 	{
-		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path);
-			if (std::filesystem::exists(fullPath)) {
-				return true;
-			}
-		}
-		return false;
+		return findInResourceFolders(path).has_value();
 	}
 	//------------------------------------------------------------------------------------------------------
 	std::optional<nlohmann::json> Engine::loadJSONRelativeToResourcePath(std::string_view path)
 	{
-		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path);
-			if (std::filesystem::exists(fullPath)) {
-				try
-				{
-					return loadJson(fullPath);
-				}
-				catch (const std::exception& e)
-				{
-					warningLogger << LOGGER::BEGIN << e.what() << LOGGER::ENDL;
-					return std::nullopt;
-				}
-			}
+		std::optional<std::string> fullPath = findInResourceFolders(path);
+		if (!fullPath.has_value()) {
+			warningLogger << LOGGER::BEGIN << "Could not find file \"" << path << "\" relative to resource folders." << LOGGER::ENDL;
+			return std::nullopt;
 		}
-		warningLogger << LOGGER::BEGIN << "Could not find file \"" << path << "\" relative to resource folders." << LOGGER::ENDL;
-		return std::nullopt;
+		try
+		{
+			return loadJson(fullPath.value());
+		}
+		catch (const std::exception& e)
+		{
+			warningLogger << LOGGER::BEGIN << e.what() << LOGGER::ENDL;
+			return std::nullopt;
+		}
 	}
 	//------------------------------------------------------------------------------------------------------
 	bool Engine::saveJSONRelativeToResourcePath(const nlohmann::json& json, const std::string& path)
 	{
-		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + path;
-			if (std::filesystem::exists(fullPath)) {
-				try
-				{
-					saveJson(json, fullPath);
-					return true;
-				}
-				catch (const std::exception&) 
-				{
-					return false;
-				}
-			}
+		if (resourcePaths.empty()) return false;
+		// Overwrite the file if it exists, otherwise create it in the first resource folder
+		std::optional<std::string> fullPath = findInResourceFolders(path);
+		if (!fullPath.has_value()) fullPath = resourcePaths.front() + path;
+		try {
+			saveJson(json, fullPath.value());
+			return true;
 		}
-		if (!resourcePaths.empty()) {
-			std::string fullPath = resourcePaths.front() + path;
-			try
-			{
-				saveJson(json, fullPath);
-				return true;
-			}
-			catch (const std::exception&) 
-			{
-				return false;
-			}
+		catch (const std::exception& e) {
+			warningLogger << LOGGER::BEGIN << e.what() << LOGGER::ENDL;
+			return false;
 		}
-		return false;
 	}
 	//------------------------------------------------------------------------------------------------------
 }

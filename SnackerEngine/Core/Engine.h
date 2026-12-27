@@ -8,6 +8,8 @@
 #include <chrono>
 #include <random>
 #include <vector>
+#include <optional>
+#include <string_view>
 #include "External\nlohmann_json\json.hpp"
 
 //----------------------------------------------------------------------------------------------------------
@@ -27,8 +29,6 @@ namespace SnackerEngine
 		inline static Scene* activeScene = nullptr;
 		/// The last time the active scene was updated
 		inline static std::chrono::steady_clock::time_point lastUpdateTime{};
-		/// Random Engine
-		inline static std::default_random_engine randomEngine{};
 		/// bool that decides if the engine is currently running
 		inline static bool running;
 		/// Whether VSync is turned on
@@ -38,7 +38,7 @@ namespace SnackerEngine
 
 		/// Determines the resource path. Prints info/error about the location of the path
 		static bool determineResourcePath(const std::string& resourceFolderPath = "");
-		/// Callback functiions
+		/// Callback functions
 		static void callbackKeyboard(GLFWwindow* window, int key, int scancode, int action, int mods);
 		static void callbackMouseButton(GLFWwindow* window, int button, int action, int mods);
 		static void callbackMouseMotion(GLFWwindow* window, double xpos, double ypos);
@@ -48,6 +48,9 @@ namespace SnackerEngine
 		static void callbackCharacterInput(GLFWwindow* window, unsigned int codepoint);
 		/// Helper function that sets the window size
 		static void onUpdateWindowSize(Vec2i windowSize);
+		/// Helper function that searches all resource folders for the given file. 
+		/// Returns the full path if the file was found.
+		static std::optional<std::string> findInResourceFolders(std::string_view path);
 	public:
 		/// Initializes the engine and creates a window
 		static bool initialize(const int& windowWidth, const int& windowHeight, const std::string& windowName, const std::string& resourceFolderPath = "");
@@ -76,8 +79,6 @@ namespace SnackerEngine
 		static std::optional<std::string> getClipboardString();
 		/// Sets the given string to be stored in the clipboard
 		static void setClipboardString(const std::string& string);
-		/// Returns a random number generator that can be used for non-critical random numbers!
-		static std::default_random_engine& getRandomEngine() { return randomEngine; }
 		/// Stops the engine, can be called by scenes, eg. when a "Return to Desktop" button is clicked
 		static void stopEngine();
 		/// Adds a new resource folder path. Paths are relative to the executable
@@ -97,7 +98,7 @@ namespace SnackerEngine
 		static std::optional<nlohmann::json> loadJSONRelativeToResourcePath(std::string_view path);
 		/// Saves JSON into a file relative to the resource path. Returns true on success
 		static bool saveJSONRelativeToResourcePath(const nlohmann::json& json, const std::string& path);
-		/// Deleted destructor: this is a static class!
+		/// Deleted constructor: this is a static class!
 		Engine() = delete;
 	};
 	//------------------------------------------------------------------------------------------------------

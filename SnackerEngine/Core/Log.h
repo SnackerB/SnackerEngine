@@ -24,7 +24,7 @@ namespace SnackerEngine
 	{
 	private:
 		LOG_MODE mode = LOG_MODE::CONSOLE;
-		std::string filename = "";
+		std::ofstream file{};
 	protected:
 		virtual void startLog() {};
 		virtual void setConsoleColor() {};
@@ -34,7 +34,8 @@ namespace SnackerEngine
 		Logger& operator<<(const T& val);
 		virtual Logger& operator<<(const LOGGER& token);
 		void logToConsole();
-		void logToFile(const std::string& filename);
+		// Returns false if the file could not be opened. The file is kept open for logging.
+		bool logToFile(const std::string& filename);
 	};
 	//------------------------------------------------------------------------------------------------------
 	/// Logger for printing errors
@@ -83,15 +84,7 @@ namespace SnackerEngine
 		}
 		case SnackerEngine::LOG_MODE::FILE:
 		{
-			try
-			{
-				std::ofstream out(filename, std::ios::app);
-				out << val;
-			}
-			catch (const std::exception&)
-			{
-				std::cout << "Error while trying to write to log file ..." << std::endl;
-			}
+			file << val;
 			return *this;
 		}
 		default:
