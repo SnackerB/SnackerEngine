@@ -11,6 +11,8 @@
 #include <shellscalingapi.h>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+#include <cmath>
+#include <thread>
 
 namespace SnackerEngine
 {
@@ -138,6 +140,8 @@ namespace SnackerEngine
 		// Initialize Renderer class and create window
 		if (!Renderer::initialize(windowWidth, windowHeight, windowName))
 			return false;
+		// Enable VSync by default
+		setVSync(isEnabledVSync);
 		// Search for resource path
 		if (!determineResourcePath(resourceFolderPath))
 			return false;
@@ -159,6 +163,9 @@ namespace SnackerEngine
 		auto rd = std::random_device{};
 		Engine::randomEngine = std::default_random_engine{ rd() };
 
+		// Initialize draw timer
+		drawTimer.setMaxBacklog(0.05);
+
 		return true;
 	}
 	//------------------------------------------------------------------------------------------------------
@@ -173,40 +180,50 @@ namespace SnackerEngine
 	void Engine::setActiveScene(Scene& scene)
 	{
 		activeScene = &scene;
-		lastUpdateTime = std::chrono::high_resolution_clock::now();
+		Engine::lastUpdateTime = std::chrono::steady_clock::now();
 	}
 	//------------------------------------------------------------------------------------------------------
 	void Engine::startup()
 	{
-		// Create timer for capping draw fps TODO: Make this variable
-		Timer drawTimer;
-		lastUpdateTime = std::chrono::high_resolution_clock::now();
+		Engine::lastUpdateTime = std::chrono::steady_clock::now();
 		// Main loop
 		running = true;
 		while (!glfwWindowShouldClose(Renderer::activeWindow) && running)
 		{
 			// Compute time since last update
-			auto now = std::chrono::high_resolution_clock::now();
-			long long microseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(now - lastUpdateTime).count();
-			double dt = (double(microseconds) / 1'000'000'000.0f);
-			
+			auto now = std::chrono::steady_clock::now();
+			const double dt = std::chrono::duration<double>(now - Engine::lastUpdateTime).count();
+			Engine::lastUpdateTime = now; // Needs to be before update(), since setActiveScene() also sets this
 			// Update active scene
 			activeScene->update(dt);
-			
-			// Render scene!
-			auto timerResult = drawTimer.tick(dt);
-			if (timerResult.first) {
-				Renderer::clear();
-				activeScene->draw();
-				Renderer::swapBuffers();
+			if (glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
+				// Window is minimized. We don't need to draw anything, but we should still
+				// wait s.t. we dont spin and use 100% of the GPU
+				glfwWaitEventsTimeout(1.0 / 120.0); // Also processes events
+				continue;
 			}
-
+			if (drawTimer.tick(dt).first) {
+				// If the window is minimized, we don't need to draw anything.
+				if (!glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
+					// Render scene!
+					Renderer::clear();
+					activeScene->draw();
+					Renderer::swapBuffers();
+				}
+			}
+			else {
+				// It is too early for the next frame. We can sleep!
+				std::this_thread::sleep_for(std::chrono::duration<double>(drawTimer.getTimeUntilNextTick()));
+			}
 			// Poll for and process events
 			GLCall(glfwPollEvents());
-
-			// Update the lastUpdateTime
-			lastUpdateTime = now;
 		}
+	}
+
+	void Engine::setVSync(bool enable)
+	{
+		Engine::isEnabledVSync = enable;
+		glfwSwapInterval(enable ? 1 : 0);
 	}
 	
 	Vec2d Engine::getMousePosition()
@@ -214,6 +231,16 @@ namespace SnackerEngine
 		Vec2d position{};
 		glfwGetCursorPos(Renderer::activeWindow, &position.x, &position.y);
 		return position;
+	}
+
+	void Engine::setMaxFramesPerSecond(unsigned int framesPerSecond)
+	{
+		drawTimer.setFramesPerSecond(framesPerSecond);
+	}
+	
+	unsigned int Engine::getMaxFramesPerSecond()
+	{
+		return static_cast<unsigned int>(std::round(drawTimer.getFramesPerSecond()));
 	}
 	//------------------------------------------------------------------------------------------------------
 	Vec2<unsigned int> Engine::getDPI()

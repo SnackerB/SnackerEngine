@@ -3,6 +3,7 @@
 #include <utility>
 #include <string>
 #include <concepts>
+#include <limits>
 
 namespace SnackerEngine
 {
@@ -12,6 +13,8 @@ namespace SnackerEngine
 		double timeStep;
 		/// Time since last update
 		double timeSinceLastUpdate;
+		/// Maximum time that is caught up on after lagging behind
+		double maxBacklog = std::numeric_limits<double>::infinity();
 	public:
 		/// Constructor using time step between updates. timeStep == 0.0 means the update function
 		/// should be called as often as possible.
@@ -28,9 +31,13 @@ namespace SnackerEngine
 		double getFramesPerSecond() const;
 		void setTimeStep(double timeStep);
 		void setFramesPerSecond(unsigned int framesPerSecond);
+		void setMaxBacklog(double maxBacklog);
+		double getMaxBacklog() const { return maxBacklog; }
 		/// Returns true if the update method should be called.
 		/// The second return value is the time with which the update method should be called
 		std::pair<bool, double> tick(double dt);
+		/// Returns the time in seconds until tick() returns true again
+		double getTimeUntilNextTick() const;
 	};
 
 	std::string getCurrentTimeAsString();

@@ -4,6 +4,7 @@
 #include <chrono>
 #include <exception>
 #include <format>
+#include <algorithm>
 
 namespace SnackerEngine
 {
@@ -44,6 +45,12 @@ namespace SnackerEngine
 		this->timeStep = framesPerSecond == 0 ? 0.0 : 1.0 / static_cast<double>(framesPerSecond);
 	}
 
+	void Timer::setMaxBacklog(double maxBacklog)
+	{
+		ASSERT(maxBacklog >= 0);
+		this->maxBacklog = maxBacklog;
+	}
+
 	std::pair<bool, double> Timer::tick(double dt)
 	{
 		if (timeStep == 0.0) {
@@ -52,11 +59,15 @@ namespace SnackerEngine
 		timeSinceLastUpdate += dt;
 		if (timeSinceLastUpdate >= timeStep) {
 			// If we're lagging behind we're running updates as fast as possible until we caught up. 
-			// TODO: Maybe add additional modes, e.g. `timeSinceLastUpdate = fmod(timeSinceLastUpdate, timeStep);`
-			timeSinceLastUpdate -= timeStep;
+			timeSinceLastUpdate = std::min(timeSinceLastUpdate - timeStep, maxBacklog);
 			return { true, timeStep };
 		}
 		return { false, 0.0 };
+	}
+
+	double Timer::getTimeUntilNextTick() const
+	{
+		return std::max(0.0, timeStep - timeSinceLastUpdate);
 	}
 
 	std::string getCurrentTimeAsString()

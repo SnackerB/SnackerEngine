@@ -2,6 +2,7 @@
 
 #include "Core/Scene.h"
 #include "Utility\Buffer.h"
+#include "Utility/Timer.h"
 
 #include <string>
 #include <chrono>
@@ -25,11 +26,15 @@ namespace SnackerEngine
 		/// Currently active scene
 		inline static Scene* activeScene = nullptr;
 		/// The last time the active scene was updated
-		inline static std::chrono::high_resolution_clock::time_point lastUpdateTime{};
+		inline static std::chrono::steady_clock::time_point lastUpdateTime{};
 		/// Random Engine
 		inline static std::default_random_engine randomEngine{};
 		/// bool that decides if the engine is currently running
 		inline static bool running;
+		/// Whether VSync is turned on
+		inline static bool isEnabledVSync{ true };
+		/// Timer for capping draw fps and computing updates.
+		inline static Timer drawTimer{};
 
 		/// Determines the resource path. Prints info/error about the location of the path
 		static bool determineResourcePath(const std::string& resourceFolderPath = "");
@@ -52,6 +57,13 @@ namespace SnackerEngine
 		static void setActiveScene(Scene& scene);
 		/// Starts the main loop
 		static void startup();
+		/// Enables or disables VSync. Only call after initialize().
+		static void setVSync(bool enable);
+		/// Returns whether VSync is enabled
+		static bool getVSync() { return isEnabledVSync; }
+		/// Limits the frame rate, 0 means no limit. Works together with VSync.
+		static void setMaxFramesPerSecond(unsigned int framesPerSecond);
+		static unsigned int getMaxFramesPerSecond();
 		/// Returns the x and y dpi of the monitor the engine is run on
 		static Vec2<unsigned int> getDPI();
 		/// Returns the mouse position
