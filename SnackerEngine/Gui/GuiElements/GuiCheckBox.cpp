@@ -1,6 +1,6 @@
-#include "Gui\GuiElements\GuiCheckBox.h"
-#include "Gui\GuiManager.h"
-#include "Graphics\Renderer.h"
+#include "Gui/GuiElements/GuiCheckBox.h"
+#include "Gui/GuiManager.h"
+#include "Graphics/Renderer.h"
 
 namespace SnackerEngine
 {

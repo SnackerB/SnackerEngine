@@ -4,12 +4,12 @@
 #include "Graphics/TextureDataBuffer.h"
 #include "AssetManager/TextureManager.h"
 #include "AssetManager/FontManager.h"
-#include "core/Assert.h"
+#include "Core/Assert.h"
 
 #include <msdfgen.h>
 #include <msdfgen-ext.h>
-#include "Gui\Text\FontData.h"
-#include "Utility\Json.h"
+#include "Gui/Text/FontData.h"
+#include "Utility/Json.h"
 
 namespace SnackerEngine
 {

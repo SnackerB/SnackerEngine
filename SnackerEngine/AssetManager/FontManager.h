@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Graphics/Texture.h"
-#include "GUI/Text/Font.h"
+#include "Gui/Text/Font.h"
 #include "Gui/Text/Glyph.h"
 
 #include <queue>

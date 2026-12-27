@@ -3,7 +3,7 @@
 #include "Gui/Text/Font.h"
 #include "Math/Vec.h"
 #include "Graphics/Model.h"
-#include "Utility\Alignment.h"
+#include "Utility/Alignment.h"
 
 #include <string>
 #include <vector>

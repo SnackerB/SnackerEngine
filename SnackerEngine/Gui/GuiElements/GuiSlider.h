@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Gui\GuiElements\GuiPanel.h"
-#include "Gui\GuiElements\GuiScaleButton.h"
-#include "Utility\Keys.h"
+#include "Gui/GuiElements/GuiPanel.h"
+#include "Gui/GuiElements/GuiScaleButton.h"
+#include "Utility/Keys.h"
 
 #ifdef min
 #undef min

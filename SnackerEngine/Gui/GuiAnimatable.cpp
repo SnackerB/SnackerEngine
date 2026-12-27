@@ -1,5 +1,5 @@
-#include "Gui\GuiAnimatable.h"
-#include "Gui\GuiElement.h"
+#include "Gui/GuiAnimatable.h"
+#include "Gui/GuiElement.h"
 
 namespace SnackerEngine
 {

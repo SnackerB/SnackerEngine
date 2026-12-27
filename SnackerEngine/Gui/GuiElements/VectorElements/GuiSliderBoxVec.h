@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Gui\Layouts\HorizontalWeightedLayout.h"
-#include "Gui\GuiElements\GuiSliderBox.h"
-#include "Gui\GuiElements\VectorElements\GuiVariableVec.h"
+#include "Gui/Layouts/HorizontalWeightedLayout.h"
+#include "Gui/GuiElements/GuiSliderBox.h"
+#include "Gui/GuiElements/VectorElements/GuiVariableVec.h"
 
 namespace SnackerEngine
 {

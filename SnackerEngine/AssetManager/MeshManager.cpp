@@ -1,6 +1,6 @@
 #include "AssetManager/MeshManager.h"
 #include "Core/Log.h"
-#include "Core\Assert.h"
+#include "Core/Assert.h"
 #include "Graphics/Meshes/Cube.h"
 
 #include <GL/glew.h>

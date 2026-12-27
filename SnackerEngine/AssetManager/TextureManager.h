@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Graphics/Texture.h"
-#include "Graphics/textureDataBuffer.h"
+#include "Graphics/TextureDataBuffer.h"
 
 #include <vector>
 #include <queue>

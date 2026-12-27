@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Gui\GuiElements\GuiImage.h"
+#include "Gui/GuiElements/GuiImage.h"
 
 namespace SnackerEngine
 {

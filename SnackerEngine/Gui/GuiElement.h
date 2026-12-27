@@ -3,9 +3,9 @@
 #include "Utility/Json.h"
 #include "Math/VecJson.h"
 #include "Gui/SizeHints.h"
-#include "Gui\Text\Font.h"
-#include "Gui\GuiID.h"
-#include "Gui\GuiAnimatable.h"
+#include "Gui/Text/Font.h"
+#include "Gui/GuiID.h"
+#include "Gui/GuiAnimatable.h"
 
 #include <string_view>
 #include <vector>

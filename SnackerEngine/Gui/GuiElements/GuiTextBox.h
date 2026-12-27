@@ -4,7 +4,7 @@
 #include "Gui/Text/Text.h"
 #include "Graphics/Material.h"
 #include "Graphics/Color.h"
-#include "Utility\Alignment.h"
+#include "Utility/Alignment.h"
 
 namespace SnackerEngine
 {

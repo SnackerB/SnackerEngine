@@ -1,7 +1,7 @@
-#include "SERP\SerpManager.h"
-#include "Core\Log.h"
-#include "Utility\Formatting.h"
-#include "Utility\Timer.h"
+#include "SERP/SerpManager.h"
+#include "Core/Log.h"
+#include "Utility/Formatting.h"
+#include "Utility/Timer.h"
 
 #include <stdexcept>
 

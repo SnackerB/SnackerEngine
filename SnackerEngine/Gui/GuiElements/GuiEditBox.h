@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Gui\GuiElements\GuiTextBox.h"
-#include "Utility\Timer.h"
-#include "Utility\Handles\EventHandle.h"
+#include "Gui/GuiElements/GuiTextBox.h"
+#include "Utility/Timer.h"
+#include "Utility/Handles/EventHandle.h"
 
 namespace SnackerEngine 
 {

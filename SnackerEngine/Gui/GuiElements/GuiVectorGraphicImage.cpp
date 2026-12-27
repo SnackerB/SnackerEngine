@@ -1,6 +1,6 @@
-#include "Gui\GuiElements\GuiVectorGraphicImage.h"
-#include "Gui\GuiManager.h"
-#include "Graphics\Renderer.h"
+#include "Gui/GuiElements/GuiVectorGraphicImage.h"
+#include "Gui/GuiManager.h"
+#include "Graphics/Renderer.h"
 
 namespace SnackerEngine
 {

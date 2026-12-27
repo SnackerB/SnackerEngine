@@ -1,12 +1,12 @@
 #pragma once
 
 #include "Gui/GuiElements/GuiTextBox.h"
-#include "Utility\Keys.h"
+#include "Utility/Keys.h"
 #include "Utility/Interpolation.h"
 #include "Graphics/Renderer.h"
-#include "Utility\Formatting.h"
-#include "Gui\GuiManager.h"
-#include "Utility\Handles\VariableHandle.h"
+#include "Utility/Formatting.h"
+#include "Gui/GuiManager.h"
+#include "Utility/Handles/VariableHandle.h"
 
 #include <algorithm>
 

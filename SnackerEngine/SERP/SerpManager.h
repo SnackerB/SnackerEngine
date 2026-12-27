@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Network\SERP\SERPEndpoint.h"
+#include "Network/SERP/SERPEndpoint.h"
 
 #include <unordered_map>
 #include <string>

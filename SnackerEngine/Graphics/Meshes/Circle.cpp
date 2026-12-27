@@ -1,7 +1,7 @@
 #include "Circle.h"
 #include "Math/Vec.h"
 #include "AssetManager/MeshManager.h"
-#include "core/Log.h" // DEBUG
+#include "Core/Log.h" // DEBUG
 
 #include <numbers>
 #include <math.h>

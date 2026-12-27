@@ -1,5 +1,5 @@
 #include "Gui/Text/Text.h"
-#include "core/Log.h"
+#include "Core/Log.h"
 #include "AssetManager/MeshManager.h"
 #include "Gui/Text/Unicode.h"
 

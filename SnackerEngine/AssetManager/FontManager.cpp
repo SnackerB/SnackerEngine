@@ -6,8 +6,8 @@
 #include "AssetManager/FontManager.h"
 #include "Core/Engine.h"
 #include "Gui/Text/Unicode.h"
-#include "Core\Assert.h"
-#include "Gui\Text\FontData.h"
+#include "Core/Assert.h"
+#include "Gui/Text/FontData.h"
 
 #include <fstream>
 #include <msdfgen.h>
@@ -17,7 +17,7 @@
 #include <GLFW/glfw3.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
-#include "External\nlohmann_json\json.hpp"
+#include "External/nlohmann_json/json.hpp"
 
 namespace SnackerEngine
 {

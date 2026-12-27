@@ -4,9 +4,9 @@
 #include "Math/Mat.h"
 #include "Graphics/Model.h"
 #include "Graphics/Shader.h"
-#include "Gui\Group.h"
-#include "Gui\GuiID.h"
-#include "Gui\GuiAnimatable.h"
+#include "Gui/Group.h"
+#include "Gui/GuiID.h"
+#include "Gui/GuiAnimatable.h"
 
 #include <queue>
 #include <unordered_set>

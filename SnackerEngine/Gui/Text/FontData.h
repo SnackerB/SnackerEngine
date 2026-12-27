@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Graphics\Texture.h"
-#include "AssetManager\FontManager.h"
+#include "Graphics/Texture.h"
+#include "AssetManager/FontManager.h"
 
 #include <msdf-atlas-gen.h>
 

@@ -1,7 +1,7 @@
-#include "Gui\GuiElements\GuiWindow.h"
-#include "Utility\Keys.h"
-#include "Gui\GuiManager.h"
-#include "Graphics\Renderer.h"
+#include "Gui/GuiElements/GuiWindow.h"
+#include "Utility/Keys.h"
+#include "Gui/GuiManager.h"
+#include "Graphics/Renderer.h"
 
 namespace SnackerEngine
 {

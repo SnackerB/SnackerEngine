@@ -1,5 +1,5 @@
 #include "AssetManager/TextureManager.h"
-#include "Core\Assert.h"
+#include "Core/Assert.h"
 #include "Core/Log.h"
 #include "Core/Engine.h"
 #include "Graphics/FrameBuffer.h"
@@ -7,9 +7,9 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #define STB_IMAGE_IMPLEMENTATION
-#include "External\stb_image\stb_image.h"
+#include "External/stb_image/stb_image.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "External\stb_image\stb_image_write.h"
+#include "External/stb_image/stb_image_write.h"
 
 namespace SnackerEngine
 {

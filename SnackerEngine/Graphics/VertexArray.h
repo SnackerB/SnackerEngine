@@ -1,7 +1,7 @@
 #pragma once
 
-#include "graphics/vertexBufferLayout.h"
-#include "graphics/vertexBuffer.h"
+#include "Graphics/VertexBufferLayout.h"
+#include "Graphics/VertexBuffer.h"
 
 namespace SnackerEngine
 {

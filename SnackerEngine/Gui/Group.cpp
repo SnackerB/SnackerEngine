@@ -1,4 +1,4 @@
-#include "Gui\Group.h"
+#include "Gui/Group.h"
 
 namespace SnackerEngine
 {

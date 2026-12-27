@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Gui\Layouts\HorizontalWeightedLayout.h"
-#include "Gui\GuiElements\GuiTextBox.h"
-#include "Utility\Handles\VariableHandle.h"
-#include "Utility\Formatting.h"
+#include "Gui/Layouts/HorizontalWeightedLayout.h"
+#include "Gui/GuiElements/GuiTextBox.h"
+#include "Utility/Handles/VariableHandle.h"
+#include "Utility/Formatting.h"
 
 namespace SnackerEngine
 {

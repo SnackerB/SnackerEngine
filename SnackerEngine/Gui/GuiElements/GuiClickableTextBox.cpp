@@ -1,6 +1,6 @@
-#include "Gui\GuiElements\GuiClickableTextBox.h"
-#include "Utility\Keys.h"
-#include "Graphics\Renderer.h"
+#include "Gui/GuiElements/GuiClickableTextBox.h"
+#include "Utility/Keys.h"
+#include "Graphics/Renderer.h"
 
 namespace SnackerEngine
 {

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Gui\GuiElements\GuiScaleButton.h"
-#include "Utility\Handles\VariableHandle.h"
+#include "Gui/GuiElements/GuiScaleButton.h"
+#include "Utility/Handles/VariableHandle.h"
 
 namespace SnackerEngine
 {

@@ -1,5 +1,5 @@
 #include "ShaderManager.h"
-#include "Core\Assert.h"
+#include "Core/Assert.h"
 #include "Core/Log.h"
 #include "Core/Engine.h"
 #include "Graphics/Color.h"
