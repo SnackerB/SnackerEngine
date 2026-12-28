@@ -23,19 +23,19 @@ namespace SnackerEngine
 
 	Vec3f Camera::getDirection() const
 	{
-		float cosPitch = cos(pitch);
-		return { -sin(yaw) * cosPitch, sin(pitch), -cosPitch * cos(yaw) };
+		float cosPitch = std::cos(pitch);
+		return { -std::sin(yaw) * cosPitch, std::sin(pitch), -cosPitch * std::cos(yaw) };
 	}
 
 	Vec3f Camera::getUp() const
 	{
-		float sinPitch = sin(pitch);
-		return { sin(yaw) * sinPitch, cos(pitch), cos(yaw) * sinPitch};
+		float sinPitch = std::sin(pitch);
+		return { std::sin(yaw) * sinPitch, std::cos(pitch), std::cos(yaw) * sinPitch};
 	}
 
 	Vec3f Camera::getRight() const
 	{
-		return { cos(yaw), 0.0f, -sin(yaw) };
+		return { std::cos(yaw), 0.0f, -std::sin(yaw) };
 	}
 
 	Mat4f Camera::getViewMatrix() const
