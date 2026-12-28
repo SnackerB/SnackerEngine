@@ -300,7 +300,11 @@ namespace SnackerEngine
 	
 	void SERPManager::disconnect()
 	{
-		if (serverConnectionState == ServerConnectionState::DISCONNECTED) return;
+		if (serverConnectionState == ServerConnectionState::CONNECTED) {
+			// Cancel a connection attempt that is still running
+			endpointSERP.reset();
+			return;
+		}
 		// Stop the network thread. After this, no locks are needed anymore.
 		networkThreadShouldStop.test_and_set();
 		networkThread.join();
@@ -318,11 +322,6 @@ namespace SnackerEngine
 		for (auto& [path, requests] : incomingRequests) requests.clear();
 		serpID = SERPID(0);
 		serpIDResponse = std::nullopt;
-		if (serverConnectionState != ServerConnectionState::CONNECTED) {
-			// Cancel a connection attempt that is still running
-			endpointSERP.reset();
-			return;
-		}
 		serverConnectionState = ServerConnectionState::DISCONNECTED;
 	}
 
