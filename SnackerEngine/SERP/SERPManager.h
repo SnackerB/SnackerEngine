@@ -19,6 +19,8 @@ namespace SnackerEngine
 {
 	/// A SERPManager represents the engine's connection with the network. It is used to communicate with other clients 
 	/// running SnackerEngine over the SERP server
+	/// All public functions must be called from the main thread. The maps containing messages have no mutex, and the 
+	/// network thread is only used internally.
 	class SERPManager
 	{
 	public:
@@ -116,6 +118,8 @@ namespace SnackerEngine
 		/// responses to these requests. The key is the messageID of the requests.
 		std::unordered_map<std::uint32_t, SentRequest> sentRequests;
 		/// Duration (in seconds) for how long received requests are stored in the receivedRequests map.
+		/// Must be longer than the timeout of any request that is sent with repetitions. Otherwise, the entry is gone 
+		/// when the repetition arrives, and the request is handled twice.
 		static constexpr double receivedRequestsTimeout = 10.0;
 		/// Map of all requests that were received in recent past. This map is used to quickly resend responses if they 
 		/// got lost somewhere and the other client is resending the request. The key consists of the source (upper 32 bits) 
@@ -165,7 +169,7 @@ namespace SnackerEngine
 
 		/// Tries to connect to the SERP server. Should be called repeatedly, together with update(), until the result is
 		/// either SUCCESS or ERROR. Returns a pair of a ConnectResult and a potential error as a string.
-		std::pair<SnackerEngine::ConnectResult::Result, std::string> connectToSERPServer();
+		std::pair<ConnectResult::Result, std::string> connectToSERPServer();
 		/// Disconnects from the SERP server (if connected). All pending requests time out. Remaining messages 
 		/// are sent before, which can take up to 200 ms.
 		void disconnect();
@@ -179,11 +183,11 @@ namespace SnackerEngine
 		/// the response or detect a timeout. The timeout (in seconds) counts until the complete response has arrived, so requests with
 		/// large responses need a long timeout. If there is no response, the request is sent again up to the given number of repetitions,
 		/// waiting for the timeout each time. If the request has the multisend flag set, std::nullopt is returned (call sendRequestMulti() 
-		/// instead).
+		/// instead). Without a connection, the result is directly TIMEOUT.
 		std::optional<PendingResponse> sendRequest(std::unique_ptr<SERPRequest>&& request, double timeout = 0.5, unsigned repetitions = 1);
 		std::optional<PendingResponse> sendRequest(const SERPRequest& request, double timeout = 0.5, unsigned repetitions = 1);
 		/// Sends a request to multiple clients and returns a vector of PendingResponse objects that can be used to check the
-		/// responses or detect timeouts.
+		/// responses or detect timeouts. Without any destination, the result is empty. The results are in no particular order.
 		std::vector<PendingResponse> sendRequestMulti(std::unique_ptr<SERPRequest>&& request, double timeout = 0.5, unsigned repetitions = 1);
 		std::vector<PendingResponse> sendRequestMulti(const SERPRequest& request, double timeout = 0.5, unsigned repetitions = 1);
 		/// Registers a path to listen to for incoming requests
@@ -198,7 +202,7 @@ namespace SnackerEngine
 		/// the given path to be registered before. If the given path was not registered, this function will raise an exception.
 		std::deque<std::unique_ptr<SERPRequest>> getIncomingRequests(const std::string& path);
 		/// Sends a SERPResponse. If possible, use the first definition of the function, as the second definition makes an
-		/// additional copy of the response.
+		/// additional copy of the response. Without a connection, nothing is sent.
 		void sendResponse(std::unique_ptr<SERPResponse>&& response);
 		void sendResponse(const SERPResponse& response);
 		/// Getter and setter for logging every incoming and outgoing message

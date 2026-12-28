@@ -44,7 +44,7 @@ namespace SnackerEngine
 
 	void SERPManager::runNetworkThread()
 	{
-		// Create poll file descriptor for listening to received messages
+		// Create poll file descriptor
 		pollfd pollFd{};
 		pollFd.fd = endpointSERP.getTCPEndpoint().getSocket().sock;
 		while (!networkThreadShouldStop.test()) {
@@ -100,6 +100,10 @@ namespace SnackerEngine
 	void SERPManager::sendMessage(SERPMessage& message, bool setMessageID)
 	{
 		Buffer buffer = endpointSERP.finalizeAndSerialize(message, setMessageID);
+		if (buffer.size() > SERPHeader::serializedSize + endpointSERP.getMaxContentLength()) {
+			errorLogger << LOGGER::BEGIN << "message is too large to be sent (" << buffer.size() << " bytes)" << LOGGER::ENDL;
+			return;
+		}
 		std::lock_guard lock(outboxMutex);
 		outbox.push(std::move(buffer));
 	}
@@ -128,7 +132,7 @@ namespace SnackerEngine
 			sendResponse(std::make_unique<SERPResponse>(*request, ResponseStatusCode::BAD_REQUEST, Buffer("destinationID did not match serpID!")));
 		}
 		else {
-			// Sort message in the correct buffer, based on the path
+			// Sort message in the correct queue, based on the path
 			std::vector<std::string> path = SERPRequest::splitTargetPath(request->target);
 			if (path.empty()) {
 				handleIncomingManagerRequest(*request);
@@ -151,7 +155,7 @@ namespace SnackerEngine
 		}
 	}
 
-	bool SnackerEngine::SERPManager::checkIfAlreadyReceived(const SERPRequest& request)
+	bool SERPManager::checkIfAlreadyReceived(const SERPRequest& request)
 	{
 		std::uint64_t receivedRequestKey = getReceivedRequestKey(request.getHeader().source, request.getHeader().messageID);
 		auto it = receivedRequests.find(receivedRequestKey);
@@ -159,6 +163,7 @@ namespace SnackerEngine
 			if (it->second.response) {
 				// Send response again
 				sendMessage(*it->second.response, false);
+				if (logMessages) infoLogger << LOGGER::BEGIN << "Resent the following response at time [" << getCurrentTimeAsString() << "]: " << to_string(*it->second.response) << LOGGER::ENDL;
 			}
 			return true;
 		}
@@ -243,12 +248,12 @@ namespace SnackerEngine
 		disconnect();
 	}
 
-	std::pair<SnackerEngine::ConnectResult::Result, std::string> SERPManager::connectToSERPServer()
+	std::pair<ConnectResult::Result, std::string> SERPManager::connectToSERPServer()
 	{
 		switch (serverConnectionState) {
 		case ServerConnectionState::DISCONNECTED:
 		{
-			SnackerEngine::ConnectResult result = endpointSERP.connectToSERPServer();
+			ConnectResult result = endpointSERP.connectToSERPServer();
 			if (result.result == ConnectResult::Result::PENDING) return { ConnectResult::Result::PENDING, "" };
 			if (result.result == ConnectResult::Result::ERROR) {
 				endpointSERP.reset();
@@ -266,6 +271,7 @@ namespace SnackerEngine
 		{
 			std::string error;
 			if (!serpIDResponse.has_value()) error = "request for SERPID could not be sent.";
+			else if (connectionLost.test()) error = "connection was lost.";
 			else if (serpIDResponse->getStatus() == PendingResponse::Status::PENDING) return { ConnectResult::Result::PENDING, "" };
 			else if (serpIDResponse->getStatus() == PendingResponse::Status::TIMEOUT) error = "timeout while waiting for SERPID.";
 			else if (serpIDResponse->getResponse().getResponseStatusCode() != ResponseStatusCode::OK) error = "server sent invalid message.";
@@ -282,6 +288,10 @@ namespace SnackerEngine
 			}
 			disconnect();
 			return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, " + error };
+		}
+		case ServerConnectionState::CONNECTED:
+		{
+			return { ConnectResult::Result::SUCCESS , "" };
 		}
 		}
 		// This line is unreachable.
@@ -308,6 +318,11 @@ namespace SnackerEngine
 		for (auto& [path, requests] : incomingRequests) requests.clear();
 		serpID = SERPID(0);
 		serpIDResponse = std::nullopt;
+		if (serverConnectionState != ServerConnectionState::CONNECTED) {
+			// Cancel a connection attempt that is still running
+			endpointSERP.reset();
+			return;
+		}
 		serverConnectionState = ServerConnectionState::DISCONNECTED;
 	}
 
@@ -327,7 +342,7 @@ namespace SnackerEngine
 			messages.pop();
 		}
 		// Disconnect if connection was lost
-		if (isConnectionLost) {
+		if (isConnectionLost && serverConnectionState == ServerConnectionState::CONNECTED) {
 			disconnect();
 			return;
 		}
@@ -373,7 +388,7 @@ namespace SnackerEngine
 			return pendingResponses;
 		}
 		if (!request->getHeader().getMultiSendFlag()) {
-			std::optional<SERPManager::PendingResponse> pendingResponse = sendRequest(std::move(request), timeout, repetitions);
+			std::optional<PendingResponse> pendingResponse = sendRequest(std::move(request), timeout, repetitions);
 			if (pendingResponse.has_value()) return { pendingResponse.value()};
 		}
 		else if (!request->getDestinations().empty()) {

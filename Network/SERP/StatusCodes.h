@@ -2,7 +2,7 @@
 
 #include "Utility/Formatting.h"
 
-#include <inttypes.h>
+#include <cstdint>
 
 #ifdef DELETE
 #undef DELETE

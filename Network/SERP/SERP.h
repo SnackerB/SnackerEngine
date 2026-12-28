@@ -4,7 +4,7 @@
 #include "StatusCodes.h"
 #include "SERPID.h"
 
-#include <inttypes.h>
+#include <cstdint>
 #include <string>
 #include <unordered_set>
 
@@ -120,7 +120,6 @@ namespace SnackerEngine
 	private:
 		friend class SERPEndpoint;
 		friend class SERPMessage;
-		friend class SERPManager;
 		// Finalizes the message. Is called by SERP Endpoint when the message is sent
 		void finalize() override;
 		/// Constructor used in parse function
