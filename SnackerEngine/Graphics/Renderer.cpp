@@ -28,11 +28,13 @@ namespace SnackerEngine
 			screenDims.x = windowWidth;
 		if (screenDims.y > windowHeight)
 			screenDims.y = windowHeight;
+		// Required OpenGL version
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 		// Multisampling Antialiasing
 		glfwWindowHint(GLFW_SAMPLES, 4);
 		activeWindow = glfwCreateWindow(screenDims.x, screenDims.y, windowName.c_str(), NULL, NULL);
-		// Enable Multisampling
-		glEnable(GL_MULTISAMPLE); 
 		// Check if window was created successfully
 		if (!activeWindow)
 		{
@@ -42,6 +44,8 @@ namespace SnackerEngine
 		}
 		// Make the window's context current
 		glfwMakeContextCurrent(activeWindow);
+		// The window might be smaller than requested
+		glfwGetWindowSize(activeWindow, &screenDims.x, &screenDims.y);
 
 		// Initialize glew
 		if (glewInit() != GLEW_OK)
@@ -50,16 +54,16 @@ namespace SnackerEngine
 			glfwTerminate();
 			return false;
 		}
+		// Enable Multisampling
+		glEnable(GL_MULTISAMPLE);
 
 		// Print out version
 		infoLogger << LOGGER::BEGIN << "Running on GL version " << glGetString(GL_VERSION) << LOGGER::ENDL;
 
 		// Enable depth testing
 		GLCall(glEnable(GL_DEPTH_TEST));
-
 		// Make cubemaps seemless
 		GLCall(glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS));
-
 		// Enable blending
 		enableBlending();
 

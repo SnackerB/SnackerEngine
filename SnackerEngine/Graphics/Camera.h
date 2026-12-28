@@ -2,140 +2,135 @@
 
 #include "Math/Vec.h"
 #include "Math/Mat.h"
+#include "Math/Utility.h"
 
 namespace SnackerEngine
 {
 	/// Class that represents a point of view in a 3D scene, can be used for easier rendering
 	class Camera
 	{
-	public:
-		/// Camera mode specifies how the viewMatrix is calculated
-		enum class CameraMode {
-			TARGET,		/// Camera looks at a given target
-			DIRECTION,	/// Camera looks in a given direction
-		};
 	protected:
-		/// View Matrix
-		Mat4f viewMatrix;
-		/// Projection matrix
-		Mat4f projectionMatrix;
-		/// View Matrix * Projection Matrix
-		Mat4f viewProjMatrix;
 		/// Position of the camera
-		Vec3f position;
-		/// Direction in which the camera is looking
-		Vec3f direction;
-		/// Vector pointing up from the perspective of the camera
-		Vec3f up;
-		/// Vector pointing right from the perspective of the camera
-		Vec3f target;
-		// Rotation around x-axis in [-pi/2, pi/2]
-		float pitch;
-		// Rotation around y-axis in [0, 2pi]
-		float yaw;
-		// Field of view along y-axis of the camera
-		float fovy;
-		// Aspect ration of the screen
-		float aspect;
-		// Near clipping plane
-		float near;
-		// Far clipping plane
-		float far;
-		/// Mode for computing the view matrix
-		CameraMode cameraMode;
-		/// Helper function that computes target and direction vectors from the pitch and the yaw.
-		void computeDirectionAndTargetFromPitchAndYaw();
-		/// Helper function that computes pitch and yaw from position and direction vectors
-		void computePitchAndYawFromDirectionAndTarget();
+		Vec3f position{};
+		/// Rotation around x-axis in [-pi/2, pi/2]
+		float pitch{ 0.0f };
+		/// Rotation around y-axis in [0, 2pi)
+		float yaw{ degToRad(180.0f) };
+		/// Field of view along y-axis of the camera
+		float fovy{ degToRad(45.0f) };
+		/// Aspect ratio of the screen. This is computed from Renderer in the constructor.
+		float aspect{ 0.0f };
+		/// Near clipping plane
+		float nearPlane{ 0.1f };
+		/// Far clipping plane
+		float farPlane{ 100.0f };
 	public:
 		/// Constructor
 		Camera();
-		/// Destructor
-		~Camera();
-		/// Computes the view matrix
-		void computeView();
-		/// Computes the view matrix and multiplies it with the projection matrix
-		void computeProjection();
-		/// Getters and Setters
-		virtual void setTargetVector(const Vec3f& target); /// Sets mode to TARGET
-		virtual void setPosition(const Vec3f& position);
-		virtual void setDirection(const Vec3f& direction); /// Sets mode to DIRECTION
-		virtual void setPitch(const float& pitch);	/// Sets mode to DIRECTION
-		virtual void setYaw(const float& yaw); /// Sets mode to DIRECTION
-		
-		void setFov(const float& fovy); 
-		void setAspect(const Vec2i& dimensions);
-		void setAspect(const float& aspect);
-		void setNearPlane(const float& near); 
-		void setFarPlane(const float& far);
-
+		/// Virtual destructor
+		virtual ~Camera() = default;
+		/// Getters
+		const Vec3f& getPosition() const { return position; }
+		Vec3f getDirection() const;
+		Vec3f getUp() const;
+		Vec3f getRight() const;
 		Mat4f getViewMatrix() const;
 		Mat4f getProjectionMatrix() const;
 		Mat4f getViewProjectionMatrix() const;
-		Vec3f getPosition() const;
-		float getNearPlane() const;
-		float getFarPlane() const;
-
+		float getPitch() const { return pitch; }
+		float getYaw() const { return yaw; }
+		float getFovy() const { return fovy; }
+		float getAspect() const { return aspect; }
+		float getNearPlane() const { return nearPlane; }
+		float getFarPlane() const { return farPlane; }
+		/// Setters
+		virtual void setPosition(const Vec3f& position) { this->position = position; }
+		void setDirection(const Vec3f& direction);
+		void lookAt(const Vec3f& target) { setDirection(target - position); }
+		void setPitch(float pitch); // Pitch is clamped to [-pi/2, pi/2]
+		void setYaw(float yaw); // Yaw is wrapped to [0, 2pi)
+		void setFovy(float fovy) { this->fovy = fovy; }
+		void setAspect(float aspect) { this->aspect = aspect; }
+		void setNearPlane(float nearPlane) { this->nearPlane = nearPlane; }
+		void setFarPlane(float farPlane) { this->farPlane = farPlane; }
 		/// Callback function for window resize
 		void callbackWindowResize(const Vec2i& screenDims);
 	};
 
+	/// Simple first person camera that can be controlled via mouse and keyboard.
 	class FPSCamera : public Camera
 	{
 	protected:
 		/// global up vector
-		Vec3f globalUp;
-		/// We now need a right vector for camera movement
-		Vec3f right;
+		Vec3f globalUp{ 0.0f, 1.0f, 0.0f };
 		/// How fast the camera moves
-		float speed;
-		/// How fast the camera is looking arounf
-		float angleSpeed;
+		float speed{ 5.0f };
+		/// How fast the camera is looking around
+		float angleSpeed{ 0.0025f };
 		/// How much the speed changes when using the scroll wheel
-		float speedFactor;
+		float speedFactor{ 1.01f };
 		/// Last mouse position
-		Vec2d lastMousePosition;
+		Vec2d lastMousePosition{ 0.0f };
 		/// If moving the mouse (i.e. looking around) is allowed
-		bool isMouseMovement;
+		bool isMouseMovement{ false };
 		/// If moving the camera position via keyboard input is allowed
-		bool isMovement;
+		bool isMovement{ false };
 		/// Internal bools for updating the movement
-		bool movingRight, movingLeft, movingUp, movingDown, movingForward, movingBackward;
-		/// Helper function that computes the vector pointing right from the direction and the global up vector
-		void computeRightFromDirectionAndUp();
+		bool movingRight{ false };
+		bool movingLeft{ false };
+		bool movingUp{ false }; 
+		bool movingDown{ false };
+		bool movingForward{ false };
+		bool movingBackward{ false };
 	public:
-		/// Constructor
-		FPSCamera();
-		/// Destructor
-		~FPSCamera();
+		/// Getters
+		const Vec3f& getGlobalUp() const { return globalUp; }
+		float getSpeed() const { return speed; }
+		float getAngleSpeed() const { return angleSpeed; }
+		float getSpeedFactor() const { return speedFactor; }
+		const Vec2d& getLastMousePosition() const { return lastMousePosition; }
+		bool isEnableMouseMovement() const { return isMouseMovement; }
+		bool isEnableMovement() const { return isMovement; }
 		/// Setters
-		void setSpeed(const float& speed);
-		void setAngleSpeed(const float& angleSpeed);
+		void setSpeed(float speed) { this->speed = speed; }
+		void setAngleSpeed(float angleSpeed) { this->angleSpeed = angleSpeed; }
 		/// Update function after delta mouse movement of (dx, dy)
 		void moveMouse(const Vec2d& delta);
-		/// Update function, should be called as often as possible
-		void update(const double& dt);
+		/// Update function, should be called regularly
+		void update(double dt);
 		/// Enabling and disabling different flags
-		void enableMouseMovement();
-		void disableMouseMovement();
-		void toggleMouseMovement();
-		void enableMovement();
-		void disableMovement();
-		void toggleMovement();
+		void setIsMouseMovement(bool isMouseMovement);
+		void enableMouseMovement() { setIsMouseMovement(true); }
+		void disableMouseMovement() { setIsMouseMovement(false); }
+		void toggleMouseMovement() { setIsMouseMovement(!isMouseMovement); }
+		void setIsMovement(bool isMovement);
+		void enableMovement() { setIsMovement(true); }
+		void disableMovement() { setIsMovement(false); }
+		void toggleMovement() { setIsMovement(!isMovement); }
 		/// Callback function for keyboard input
 		void callbackKeyboard(const int& key, const int& scancode, const int& action, const int& mods);
 		/// Callback function for mouse motion
 		void callbackMouseMotion(const Vec2d& position);
 		/// Callback function for mouse scrolling
 		void callbackMouseScroll(const Vec2d& offset);
-		/// Getters for flags
-		bool isEnableMovement();
-		bool isEnableMouse();
-		/// Getters and Setters we need to overwrite (because we need to update additional right vector)
-		void setTargetVector(const Vec3f& target) override; /// Sets mode to TARGET
-		void setPosition(const Vec3f& position) override;
-		void setDirection(const Vec3f& direction) override; /// Sets mode to DIRECTION
-		void setPitch(const float& pitch) override; /// Sets mode to DIRECTION
-		void setYaw(const float& yaw) override; /// Sets mode to DIRECTION
+	};
+
+	/// Camera that keeps looking at a target, even when the camera or the target moves
+	class TargetCamera : public Camera
+	{
+		/// The point the camera looks at
+		Vec3f target{};
+	public:
+		/// Getters
+		const Vec3f& getTarget() const { return target; }
+		/// Setters
+		void setPosition(const Vec3f& position) override { Camera::setPosition(position); lookAt(target); }
+		void setTarget(const Vec3f& target) { this->target = target; lookAt(target); }
+	private:
+		// Functions that would turn the camera away from the target are private
+		using Camera::setDirection;
+		using Camera::setPitch;
+		using Camera::setYaw;
+		using Camera::lookAt;
 	};
 }
