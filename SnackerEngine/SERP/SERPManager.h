@@ -13,12 +13,13 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
+#include <utility>
 
 namespace SnackerEngine
 {
 	/// A SERPManager represents the engine's connection with the network. It is used to communicate with other clients 
 	/// running SnackerEngine over the SERP server
-	class SERPManager2
+	class SERPManager
 	{
 	public:
 		/// Class that represents a pending response. An object of this class is returned by the SERPManager for every request made.
@@ -34,7 +35,7 @@ namespace SnackerEngine
 				OBTAINED,	/// Response was obtained and can be accessed with getResponse()
 			};
 		private:
-			friend class SERPManager2;
+			friend class SERPManager;
 			/// State of a PendingResponse, which is shared with the SERPManager.
 			struct State
 			{
@@ -67,6 +68,7 @@ namespace SnackerEngine
 			double timeUntilResend;
 			std::unique_ptr<SERPRequest> request;
 			/// We need a map for storing pendingResponse states because of possibility of multisend!
+			/// The keys are the SERPIDs of the response senders.
 			std::unordered_map<std::uint16_t, std::shared_ptr<PendingResponse::State>> pendingResponseStates;
 		};
 		/// Class that represents a received request, and the response with which it is answered. 
@@ -80,8 +82,8 @@ namespace SnackerEngine
 			/// response = nullptr means "received the request, but was not answered yet"
 			std::unique_ptr<SERPResponse> response;
 		};
-		/// Enum for the connection state of the SERPManager.
-		enum class ConnectionState { DISCONNECTED, WAITING_FOR_ID, CONNECTED };
+		/// Enum for the state of the connection to the server.
+		enum class ServerConnectionState { DISCONNECTED, WAITING_FOR_ID, CONNECTED };
 
 		/// Network thread
 		std::thread networkThread;
@@ -104,7 +106,7 @@ namespace SnackerEngine
 		std::mutex outboxMutex;
 
 		/// Current state of the connection
-		ConnectionState connectionState = ConnectionState::DISCONNECTED;
+		ServerConnectionState serverConnectionState = ServerConnectionState::DISCONNECTED;
 		/// The serpID of this SERPManager. If this is set to zero, no serpID has been received yet.
 		SERPID serpID;
 		/// Request for serpID, which is sent after connecting to the SERPServer
@@ -128,6 +130,8 @@ namespace SnackerEngine
 		/// If this is set to true, every incoming and outgoing message is logged
 		bool logMessages = false;
 	
+		/// Helper function that empties the outbox and calls updateSend() on the SERP endpoint. Should only be called by the network thread
+		void handleOutgoingMessages();
 		/// Runs the network thread
 		void runNetworkThread();
 		/// Serializes a message and puts it into the outbox.
@@ -149,36 +153,24 @@ namespace SnackerEngine
 		void updateReceivedRequests(double dt);
 	public:
 		/// Constructor
-		SERPManager2() = default;
+		SERPManager() = default;
 		/// Destructor. Disconnects from the SERP server (if connected), see disconnect().
-		~SERPManager2();
+		~SERPManager();
 		/// Deleted copy constructor and assignment operator
-		SERPManager2(const SERPManager2& other) = delete;
-		SERPManager2& operator=(const SERPManager2& other) = delete;
+		SERPManager(const SERPManager& other) = delete;
+		SERPManager& operator=(const SERPManager& other) = delete;
 		/// Deleted move constructor and assignment operator
-		SERPManager2(SERPManager2&& other) = delete;
-		SERPManager2& operator=(SERPManager2&& other) = delete;
+		SERPManager(SERPManager&& other) = delete;
+		SERPManager& operator=(SERPManager&& other) = delete;
 
-		/// Struct that gets returned when calling connectToSERPServer()
-		struct ConnectResult
-		{
-			enum class Result
-			{
-				SUCCESS,
-				ERROR,
-				PENDING,
-			};
-			Result result;
-			std::string error;
-		};
 		/// Tries to connect to the SERP server. Should be called repeatedly, together with update(), until the result is
-		/// either SUCCESS or ERROR.
-		ConnectResult connectToSERPServer();
+		/// either SUCCESS or ERROR. Returns a pair of a ConnectResult and a potential error as a string.
+		std::pair<SnackerEngine::ConnectResult::Result, std::string> connectToSERPServer();
 		/// Disconnects from the SERP server (if connected). All pending requests time out. Remaining messages 
 		/// are sent before, which can take up to 200 ms.
 		void disconnect();
 		/// Returns true if the SERPManager is connected to the SERP server and has received its serpID
-		bool isConnectedToSERPServer() const { return connectionState == ConnectionState::CONNECTED; }
+		bool isConnectedToSERPServer() const { return serverConnectionState == ServerConnectionState::CONNECTED; }
 		/// Returns the serpID of this SERPManager, or zero if it is not connected
 		SERPID getSerpID() const { return serpID; }
 		/// Updates the SERPManager and handles incoming messages. This must be called from the main thread, once per frame.
@@ -186,7 +178,8 @@ namespace SnackerEngine
 		/// Sends a request to the client with the given serpID and returns a PendingResponse object that can be used to check
 		/// the response or detect a timeout. The timeout (in seconds) counts until the complete response has arrived, so requests with
 		/// large responses need a long timeout. If there is no response, the request is sent again up to the given number of repetitions,
-		/// waiting for the timeout each time.
+		/// waiting for the timeout each time. If the request has the multisend flag set, std::nullopt is returned (call sendRequestMulti() 
+		/// instead).
 		std::optional<PendingResponse> sendRequest(std::unique_ptr<SERPRequest>&& request, double timeout = 0.5, unsigned repetitions = 1);
 		std::optional<PendingResponse> sendRequest(const SERPRequest& request, double timeout = 0.5, unsigned repetitions = 1);
 		/// Sends a request to multiple clients and returns a vector of PendingResponse objects that can be used to check the

@@ -222,9 +222,6 @@
     <ClCompile Include="Gui\GuiElements\GuiVectorGraphicImage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="SERP\SERPManagerNew.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Core\Engine.h">
@@ -437,7 +434,7 @@
     <ClInclude Include="Core\Assert.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="SERP\SerpManager.h">
+    <ClInclude Include="SERP\SERPManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Gui\GuiAnimatable.h">
@@ -465,9 +462,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Gui\GuiElements\GuiVectorGraphicImage.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="SERP\SERPManagerNew.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,568 +1,430 @@
-#include "SERP/SerpManager.h"
+#include "SERPManager.h"
 #include "Core/Log.h"
-#include "Utility/Formatting.h"
 #include "Utility/Timer.h"
 
+#include <chrono>
+#ifdef _LINUX
+#include <poll.h>
+#endif // _LINUX
 #include <stdexcept>
 
 namespace SnackerEngine
 {
-	
-	void SERPManager::PendingResponse::onMove(PendingResponse* other)
+	/// Helper function that computes the key into the receivedRequests map.
+	static std::uint64_t getReceivedRequestKey(std::uint16_t source, std::uint32_t messageID)
 	{
-		if (serpManager) {
-			auto it = serpManager->sentRequests.find(expectedMesageID);
-			if (it != serpManager->sentRequests.end()) {
-				auto it2 = it->second.pendingResponses.find(expectedSerpID);
-				if (it2 != it->second.pendingResponses.end()) {
-					if (it2->second == other) it2->second = this;
-					else if (it2->second == nullptr) errorLogger << LOGGER::BEGIN << "sent request with messageID " << expectedMesageID << " and expected expectedSerpID " << expectedSerpID << " has at least one nullptr PendingResponse object." << LOGGER::ENDL;
-					else errorLogger << LOGGER::BEGIN << "sent request with messageID " << expectedMesageID << " and expected expectedSerpID " << expectedSerpID << " has multiple PendingResponse objects." << LOGGER::ENDL;
-				}
-			}
-			else {
-				errorLogger << LOGGER::BEGIN << "Could not find sentRequest object with messageID " << expectedMesageID << LOGGER::ENDL;
-			}
-		}
+		return (std::uint64_t(source) << 32) | messageID;
 	}
 
-	void SERPManager::PendingResponse::deregister()
+	/// Helper function that waits until one of the requested events occurs or the timeout (in ms) is over.
+	static int pollSocket(pollfd& pollFd, int timeoutMs)
 	{
-		if (!serpManager) return;
-		// Delete this Pending response from the sentRequests!
-		// Look for sentRequest with the messageID
-		auto it = serpManager->sentRequests.find(expectedMesageID);
-		if (it == serpManager->sentRequests.end()) {
-			errorLogger << LOGGER::BEGIN << "Could not find sentRequest object with messageID " << expectedMesageID << LOGGER::ENDL;
-			return;
-		}
-		auto it2 = it->second.pendingResponses.find(expectedSerpID);
-		if (it2 == it->second.pendingResponses.end()) return;
-		if (it2->second != this) {
-			errorLogger << LOGGER::BEGIN << "sent request with messageID " << expectedMesageID << " and expected expectedSerpID "
-				<< expectedSerpID << " has multiple PendingResponse objects." << LOGGER::ENDL;
-			return;
-		}
-		// Set the pendingResponse pointer in the sentRequest to nullptr.
-		it2->second = nullptr;
-	}
-	
-	SERPManager::PendingResponse::PendingResponse(PendingResponse&& other) noexcept
-		: serpManager{ other.serpManager }, status{ other.status }, response{ std::move(other.response) },
-		expectedMesageID{ other.expectedMesageID }, expectedSerpID(other.expectedSerpID)
-	{
-		onMove(&other);
-		other.serpManager = nullptr;
-	}
-	
-	SERPManager::PendingResponse& SERPManager::PendingResponse::operator=(PendingResponse&& other) noexcept
-	{
-		if (this == &other) return *this;
-		deregister();
-		this->serpManager = other.serpManager;
-		this->status = other.status;
-		this->response = std::move(other.response);
-		this->expectedMesageID = other.expectedMesageID;
-		this->expectedSerpID = other.expectedSerpID;
-		onMove(&other);
-		other.serpManager = nullptr;
-		return *this;
-	}
-	
-	SERPManager::PendingResponse::~PendingResponse()
-	{
-		deregister();
+#ifdef _WINDOWS
+		return WSAPoll(&pollFd, 1, timeoutMs);
+#endif // _WINDOWS
+#ifdef _LINUX
+		return poll(&pollFd, 1, timeoutMs);
+#endif // _LINUX
 	}
 
-	double SERPManager::PendingResponse::getTimeLeftUntilTimeout() const
+	void SERPManager::handleOutgoingMessages()
 	{
-		if (!serpManager) return 0.0;
-		// Look for sentRequest with the messageID
-		auto it = serpManager->sentRequests.find(expectedMesageID);
-		if (it != serpManager->sentRequests.end()) {
-			return it->second.repetitions * it->second.timeBetweenResend + it->second.timeSinceLastSend;
-		}
-		else {
-			errorLogger << LOGGER::BEGIN << "Could not find sentRequest object with messageID " << expectedMesageID << LOGGER::ENDL;
-			return 0.0;
-		}
-	}
-
-	bool SERPManager::checkIfAlreadyRespondedAndResend(const SERPRequest& request)
-	{
-		std::shared_ptr<SERPResponse> responseToResend = nullptr;
+		std::queue<Buffer> messages;
 		{
-			// Acquire lock
-			std::lock_guard lock(sentResponsesMutex);
-			// Look for sentResponse with the messageID
-			auto it = sentResponses.find(request.getHeader().messageID);
-			if (it != sentResponses.end()) {
-				for (auto& response : it->second) {
-					if (response.response->getHeader().destination == request.getHeader().source) {
-						responseToResend = response.response;
-						break;
-					}
-				}
-			}
+			std::lock_guard lock(outboxMutex);
+			std::swap(messages, outbox);
 		}
-		if (!responseToResend) return false;
-		// Resend the response. Bypass sendResponse, since the response is already in the map!
-		sendMessage(responseToResend);
-		return true;
+		while (!messages.empty()) {
+			endpointSERP.sendSerializedMessage(std::move(messages.front()));
+			messages.pop();
+		}
+		// Continue with messages that could only be sent partly before
+		endpointSERP.updateSend();
 	}
 
-	void SERPManager::insertIntoSentResponsesMap(std::shared_ptr<SERPResponse> response)
+	void SERPManager::runNetworkThread()
 	{
-		// Acquire lock
-		std::lock_guard lock(sentResponsesMutex);
-		// Insert response into Map
-		auto it = sentResponses.find(response->getHeader().messageID);
-		if (it == sentResponses.end()) {
-			auto result = sentResponses.insert(std::make_pair<>(response->getHeader().messageID, std::vector<SentResponse>()));
-			if (result.second) it = result.first;
-			else return;
+		// Create poll file descriptor for listening to received messages
+		pollfd pollFd{};
+		pollFd.fd = endpointSERP.getTCPEndpoint().getSocket().sock;
+		while (!networkThreadShouldStop.test()) {
+			// Wait until data has arrived, unsent data can be sent, or the timeout is over
+			pollFd.events = endpointSERP.hasUnsentMessages() ? (POLLIN | POLLOUT) : POLLIN;
+			int result = pollSocket(pollFd, pollFdTimeoutMs);
+			// Check for data first (There can be data left even when server closed connection)
+			if (result > 0 && (pollFd.revents & POLLIN)) {
+				std::optional<std::vector<std::unique_ptr<SERPMessage>>> messages = endpointSERP.receiveMessages();
+				if (!messages.has_value()) {
+					connectionLost.test_and_set();
+					return;
+				}
+				if (!messages->empty()) {
+					std::lock_guard lock(inboxMutex);
+					for (auto& message : *messages) inbox.push(std::move(message));
+				}
+			}
+			else if (result < 0 || (pollFd.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+				// There was an error, or the server has closed the connection
+				connectionLost.test_and_set();
+				return;
+			}
+			// Handle outgoing messages
+			handleOutgoingMessages();
 		}
-		for (const auto& tempResponse : it->second) {
-			if (tempResponse.response->getHeader().destination == response->getHeader().destination) return;
+		// disconnect() was called: Send the remaining messages, then wait until the server has closed the connection.
+		// This takes at most 200 ms. Messages that still arrive are discarded.
+		handleOutgoingMessages();
+		bool sendingFinished = false;
+		auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(200);
+		while (std::chrono::steady_clock::now() < end) {
+			if (!sendingFinished && !endpointSERP.hasUnsentMessages()) {
+				// Tell the server that nothing more will be sent
+#ifdef _WINDOWS
+				shutdown(pollFd.fd, SD_SEND);
+#endif // _WINDOWS
+#ifdef _LINUX
+				shutdown(pollFd.fd, SHUT_WR);
+#endif // _LINUX
+				sendingFinished = true;
+			}
+			pollFd.events = sendingFinished ? POLLIN : (POLLIN | POLLOUT);
+			int result = pollSocket(pollFd, pollFdTimeoutMs);
+			if (result > 0 && (pollFd.revents & POLLIN)) {
+				if (!endpointSERP.receiveMessages().has_value()) return;
+			}
+			else if (result < 0 || (pollFd.revents & (POLLERR | POLLHUP | POLLNVAL))) return;
+			endpointSERP.updateSend();
 		}
-		it->second.emplace_back(SentResponse{ sentResponsesTimeout, response });
 	}
 
-	void SERPManager::updateSentRequests(double dt)
+	void SERPManager::sendMessage(SERPMessage& message, bool setMessageID)
 	{
-		// We start by looking if any responses were received and updating the sentRequest and PendingResponse objects accordingly
-		// Acquire lock
-		incomingResponsesMutex.lock();
-		if (!incomingResponses.empty()) {
-			// Move the queue to a temporary queue and reset the original queu
-			std::queue<std::unique_ptr<SERPResponse>> tempQueue = std::move(incomingResponses);
-			incomingResponses = std::queue<std::unique_ptr<SERPResponse>>();
-			incomingResponsesMutex.unlock();
-			// We have unlocked the mutex again, we can now process the incoming responses one by one
-			while (!tempQueue.empty()) {
-				if (logMessages)
-					infoLogger << LOGGER::BEGIN << "Received the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(static_cast<const SERPResponse&>(*tempQueue.front())) << LOGGER::ENDL;
-				auto it = sentRequests.find(tempQueue.front()->getHeader().messageID);
-				if (it != sentRequests.end()) {
-					// "it" is the sentRequest object corresponding to the obtained response.
-					SERPID sourceOfResponse = tempQueue.front()->getHeader().getSource();
-					auto it2 = it->second.pendingResponses.find(sourceOfResponse);
-					if (it2 != it->second.pendingResponses.end()) {
-						// Remove the source of the response as a destionation for possible resends (when request is multisend)
-						it->second.request->removeDestination(sourceOfResponse);
-						if (it2->second) {
-							it2->second->response = std::move(tempQueue.front());
-							it2->second->serpManager = nullptr;
-							it2->second->status = PendingResponse::Status::OBTAINED;
-						}
-						it->second.pendingResponses.erase(it2);
-						if (it->second.pendingResponses.empty()) sentRequests.erase(it);
-					}
-					else {
-						warningLogger << "Received response with messageID " << tempQueue.front()->getHeader().messageID << " from client " << tempQueue.front()->getHeader().source << ", valid messageID but invalid serpID." << LOGGER::ENDL;
-					}
-				}
-				else {
-					warningLogger << "Received response with messageID " << tempQueue.front()->getHeader().messageID << " from client " << tempQueue.front()->getHeader().source << " without request or after timeout!" << LOGGER::ENDL;
-				}
-				tempQueue.pop();
-			}
-		}
-		else {
-			incomingResponsesMutex.unlock();
-		}
-		// Next, we go through all remaining sentRequests and update the timer (and, if necessary, resend messages).
-		{
-			auto it = sentRequests.begin();
-			while (it != sentRequests.end()) {
-				// Advance the time
-				it->second.timeSinceLastSend -= dt;
-				if (it->second.timeSinceLastSend <= 0.0) {
-					if (it->second.repetitions > 0) {
-						// Resend message
-						it->second.repetitions--;
-						it->second.timeSinceLastSend += it->second.timeBetweenResend;
-						sendMessage(it->second.request, false);
-						if (logMessages) infoLogger << LOGGER::BEGIN << "Resent the following message at time [" << getCurrentTimeAsString() << "], " << it->second.repetitions << " repititions remaining: " << to_string(*it->second.request) << LOGGER::ENDL;
-					}
-					else {
-						// Timeout
-						auto it2 = it->second.pendingResponses.begin();
-						while (it2 != it->second.pendingResponses.end()) {
-							if (it2->second) {
-								it2->second->status = PendingResponse::Status::TIMEOUT;
-								it2->second->serpManager = nullptr;
-								it2 = it->second.pendingResponses.erase(it2);
-								continue;
-							}
-							it2++;
-						}
-						it = sentRequests.erase(it);
-						continue;
-					}
-				}
-				if (it->second.pendingResponses.empty()) {
-					it = sentRequests.erase(it);
-					continue;
-				}
-				it++;
-			}
-		}
+		Buffer buffer = endpointSERP.finalizeAndSerialize(message, setMessageID);
+		std::lock_guard lock(outboxMutex);
+		outbox.push(std::move(buffer));
 	}
 
-	void SERPManager::updateSentResponses(double dt)
-	{
-		// Acquire lock
-		std::lock_guard lock(sentResponsesMutex);
-		// Update all sentRequests
-		auto it = sentResponses.begin();
-		while (it != sentResponses.end()) {
-			auto it2 = it->second.begin();
-			while (it2 != it->second.end()) {
-				it2->timeout -= dt;
-				if (it2->timeout <= 0.0) {
-					it2 = it->second.erase(it2);
-				}
-				else it2++;
-			}
-			if (it->second.empty()) {
-				it = sentResponses.erase(it);
-			}
-			else it++;
-		}
-	}
-
-	void SERPManager::handleReceivedMessage(std::unique_ptr<SERPMessage>&& message)
+	void SERPManager::handleIncomingMessage(std::unique_ptr<SERPMessage>&& message)
 	{
 		if (message->getHeader().getMultiSendFlag()) {
 			warningLogger << LOGGER::BEGIN << "Received message with multiple destinations!" << LOGGER::ENDL;
 		}
 		else {
 			if (message->isRequest()) {
-				handleIncomingRequest(std::move(message));
+				handleIncomingRequest(std::unique_ptr<SERPRequest>(static_cast<SERPRequest*>(message.release())));
 			}
 			else {
-				handleIncomingResponse(std::move(message));
+				handleIncomingResponse(std::unique_ptr<SERPResponse>(static_cast<SERPResponse*>(message.release())));
 			}
 		}
 	}
 
-	void SERPManager::handleIncomingRequest(std::unique_ptr<SERPMessage>&& request)
+	void SERPManager::handleIncomingRequest(std::unique_ptr<SERPRequest>&& request)
 	{
-		const SERPRequest& requestRef = static_cast<const SERPRequest&>(*request);
-		if (checkIfAlreadyRespondedAndResend(requestRef)) return;
-		if (logMessages) infoLogger << LOGGER::BEGIN << "Received the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(requestRef) << LOGGER::ENDL;
+		if (logMessages) infoLogger << LOGGER::BEGIN << "Received the following request at time [" << getCurrentTimeAsString() << "]: " << to_string(*request) << LOGGER::ENDL;
+		if (checkIfAlreadyReceived(*request)) return;
 		if (request->getHeader().destination != serpID) {
 			warningLogger << LOGGER::BEGIN << "received incoming request with wrong destinationID!" << LOGGER::ENDL;
-			sendResponse(std::move(std::make_unique<SnackerEngine::SERPResponse>(requestRef, ResponseStatusCode::BAD_REQUEST, std::move(Buffer("destinationID did not match serpID!")))));
+			sendResponse(std::make_unique<SERPResponse>(*request, ResponseStatusCode::BAD_REQUEST, Buffer("destinationID did not match serpID!")));
 		}
 		else {
 			// Sort message in the correct buffer, based on the path
-			std::vector<std::string> path = SERPRequest::splitTargetPath(requestRef.target);
+			std::vector<std::string> path = SERPRequest::splitTargetPath(request->target);
 			if (path.empty()) {
-				handleIncomingManagerRequest(std::move(request));
+				handleIncomingManagerRequest(*request);
 			}
 			else {
+				// Sort into correct queue
 				std::deque<std::unique_ptr<SERPRequest>>* bestResult = nullptr;
 				std::string currentPath = "";
-				{
-					std::lock_guard lock(incomingRequestsMutex);
-					for (unsigned i = 0; i < path.size(); ++i) {
-						currentPath.append("/");
-						currentPath.append(path[i]);
-						auto it = incomingRequests.find(currentPath);
-						if (it != incomingRequests.end()) {
-							bestResult = &it->second;
-						}
-					}
-					if (bestResult) {
-						// Check if this request is already in the queue, in which case this is a resend and we dont need to push it to the queue again
-						bool requestAlreadyInQueue = false;
-						for (const auto& requestInQueue : *bestResult) {
-							if (requestInQueue->getHeader().source == request->getHeader().source && requestInQueue->getHeader().messageID == request->getHeader().messageID) {
-								requestAlreadyInQueue = true;
-								break;
-							}
-						}
-						if (!requestAlreadyInQueue) bestResult->push_back(std::move(std::unique_ptr<SERPRequest>(static_cast<SERPRequest*>(request.release()))));
+				for (unsigned i = 0; i < path.size(); ++i) {
+					currentPath.append("/");
+					currentPath.append(path[i]);
+					auto it = incomingRequests.find(currentPath);
+					if (it != incomingRequests.end()) {
+						bestResult = &it->second;
 					}
 				}
-				if (!bestResult) {
-					handleIncomingManagerRequest(std::move(request));
-				}
+				if (bestResult) bestResult->push_back(std::move(request));
+				else handleIncomingManagerRequest(*request);
 			}
 		}
 	}
 
-	void SERPManager::handleIncomingManagerRequest(std::unique_ptr<SERPMessage>&& request)
+	bool SnackerEngine::SERPManager::checkIfAlreadyReceived(const SERPRequest& request)
 	{
-		const SERPRequest& requestRef = static_cast<const SERPRequest&>(*request);
-		if (requestRef.getRequestStatusCode() == RequestStatusCode::GET && requestRef.target == "/ping") {
-			sendResponse(std::move(std::make_unique<SERPResponse>(requestRef, ResponseStatusCode::OK)));
+		std::uint64_t receivedRequestKey = getReceivedRequestKey(request.getHeader().source, request.getHeader().messageID);
+		auto it = receivedRequests.find(receivedRequestKey);
+		if (it != receivedRequests.end()) {
+			if (it->second.response) {
+				// Send response again
+				sendMessage(*it->second.response, false);
+			}
+			return true;
 		}
 		else {
-			warningLogger << "received request with unknown path \"" << requestRef.target << "\"" << LOGGER::ENDL;
-			sendResponse(std::move(std::make_unique<SERPResponse>(requestRef, ResponseStatusCode::NOT_FOUND, std::move(Buffer("path" + requestRef.target + " was not found!")))));
+			// Insert new ReceivedRequest instance
+			receivedRequests.insert(std::make_pair<>(receivedRequestKey, ReceivedRequest{ receivedRequestsTimeout, nullptr }));
+			return false;
 		}
 	}
 
-	void SERPManager::handleIncomingResponse(std::unique_ptr<SERPMessage>&& response)
+	void SERPManager::handleIncomingManagerRequest(const SERPRequest& request)
 	{
-		// Acquire lock
-		std::lock_guard lock(incomingResponsesMutex);
-		// Push back response into incomingResponses
-		incomingResponses.push(std::move(std::unique_ptr<SERPResponse>(static_cast<SERPResponse*>(response.release()))));
-	}
-
-	void SERPManager::sendMessage(std::shared_ptr<SERPMessage> message, bool setMessageID)
-	{
-		Buffer buffer = endpointSERP.finalizeAndSerialize(*message, setMessageID);
-		{
-			std::lock_guard lock(messagesToBeSentMutex);
-			messagesToBeSent.push(std::move(buffer));
-			areMessagesToBeSent = true;
+		if (request.getRequestStatusCode() == RequestStatusCode::GET && request.target == "/ping") {
+			sendResponse(std::make_unique<SERPResponse>(request, ResponseStatusCode::OK));
 		}
-		// Wake up sender thread
-		senderThreadConditionVariable.notify_one();
+		else {
+			warningLogger << LOGGER::BEGIN << "received request with unknown path \"" << request.target << "\"" << LOGGER::ENDL;
+			sendResponse(std::make_unique<SERPResponse>(request, ResponseStatusCode::NOT_FOUND, Buffer("path " + request.target + " was not found!")));
+		}
 	}
 
-	void SERPManager::runSenderThread()
+	void SERPManager::handleIncomingResponse(std::unique_ptr<SERPResponse>&& response)
 	{
-		if (senderThreadIsRunning.test_and_set()) return;
-		while (connected.test()) {
-			std::unique_lock<std::mutex> lock(messagesToBeSentMutex);
-			// Wait on the condition variable, and make sure this is safe against spurious wakeups and race conditions with update().
-			senderThreadConditionVariable.wait(lock, [this] { return !connected.test() || !messagesToBeSent.empty(); });
-			// Check if we are still connected
-			if (!connected.test()) break;
-			// We have the lock and can process the first element in the messagesToBeSent queue.
-			std::optional<Buffer> buffer = std::nullopt;
-			if (!messagesToBeSent.empty()) {
-				buffer = std::move(messagesToBeSent.front());
-				messagesToBeSent.pop();
+		if (logMessages) infoLogger << LOGGER::BEGIN << "Received the following response at time [" << getCurrentTimeAsString() << "]: " << to_string(*response) << LOGGER::ENDL;
+		auto it = sentRequests.find(response->getHeader().messageID);
+		if (it != sentRequests.end()) {
+			auto itSource = it->second.pendingResponseStates.find(response->getHeader().source);
+			if (itSource != it->second.pendingResponseStates.end()) {
+				// This client has answered. Do not send the request to it again
+				it->second.request->removeDestination(response->getHeader().source);
+				itSource->second->response = std::move(response);
+				itSource->second->status = PendingResponse::Status::OBTAINED;
+				it->second.pendingResponseStates.erase(itSource);
+				if (it->second.pendingResponseStates.empty()) sentRequests.erase(it);
 			}
 			else {
-				areMessagesToBeSent = false;
+				warningLogger << LOGGER::BEGIN << "received response with messageID " << response->getHeader().messageID << " from client with SERPID \"" << response->getHeader().source << "\", although the request was not sent to this client (probable cause: late or repeated response)." << LOGGER::ENDL;
 			}
-			// Before we send, unlock the queue again, st. other threads don't have to wait
-			lock.unlock();
-			// Now we can send the message
-			if (buffer.has_value()) endpointSERP.sendSerializedMessage(std::move(buffer.value()));
-			// Check if there are now more messages we can send
-			while (true) {
-				buffer = std::nullopt;
-				{
-					std::lock_guard lockGuard(messagesToBeSentMutex);
-					if (!messagesToBeSent.empty()) {
-						buffer = std::move(messagesToBeSent.front());
-						messagesToBeSent.pop();
-					}
-					else {
-						areMessagesToBeSent = false;
-					}
-				}
-				// If we are disconnected, stop the thread
-				if (!connected.test()) break;
-				// If the queue was empty, leave the loop
-				if (!buffer.has_value()) break;
-				// Else just keep sending messages
-				endpointSERP.sendSerializedMessage(std::move(buffer.value()));
-			}
-			while (endpointSERP.hasUnsentMessages()) endpointSERP.updateSend();
 		}
-		senderThreadIsRunning.clear();
+		else {
+			warningLogger << LOGGER::BEGIN << "received response with unknown messageID " << response->getHeader().messageID << ", i.e. without matching sent request (probable cause: late or repeated response)." << LOGGER::ENDL;
+		}
 	}
 
-	void SERPManager::runReceiverThread()
+	void SERPManager::updateSentRequests(double dt)
 	{
-		if (receiverThreadIsRunning.test_and_set()) return;
-		// Create poll file descriptor for listening to received messages
-		pollfd incomingMesageFD(endpointSERP.getTCPEndpoint().getSocket().sock, POLLRDNORM, NULL);
-		while (connected.test()) {
-			// Listen for message
-			int result = WSAPoll(&incomingMesageFD, 1, pollFdTimeout);
-			if (result == SOCKET_ERROR) {
-				// Disconnect and end thread
-				signalDisconnect();
-				break;
-			}
-			else if (incomingMesageFD.revents & POLLNVAL) {
-				// Disconnect and end thread
-				signalDisconnect();
-				break;
-			}
-			else if (incomingMesageFD.revents & POLLERR) {
-				// Disconnect and end thread
-				signalDisconnect();
-				break;
-			}
-			else if (incomingMesageFD.revents & POLLHUP) {
-				// Disconnect and end thread
-				signalDisconnect();
-				break;
-			}
-			else if (incomingMesageFD.revents & POLLRDNORM) {
-				// We received a message!
-				std::optional<std::vector<std::unique_ptr<SnackerEngine::SERPMessage>>> result = std::move(endpointSERP.receiveMessages());
-				if (!result.has_value()) signalDisconnect();
+		auto it = sentRequests.begin();
+		while (it != sentRequests.end()) {
+			// Advance time
+			it->second.timeUntilResend -= dt;
+			if (it->second.timeUntilResend <= 0.0) {
+				if (it->second.repetitionsLeft > 0) {
+					// Resend the request
+					it->second.repetitionsLeft -= 1;
+					it->second.timeUntilResend = it->second.timeBetweenResend; // Note: We use "=" to account for laggy frames.
+					sendMessage(*it->second.request, false);
+					if (logMessages) infoLogger << LOGGER::BEGIN << "Resent the following message at time [" << getCurrentTimeAsString() << "], " << it->second.repetitionsLeft << " repetitions remaining: " << to_string(*it->second.request) << LOGGER::ENDL;
+				}
 				else {
-					for (unsigned int i = 0; i < result.value().size(); ++i) {
-						handleReceivedMessage(std::move(result.value()[i]));
-					}
+					// Request has timed out. Set states to timeout and delete.
+					for (auto& it2 : it->second.pendingResponseStates) it2.second->status = PendingResponse::Status::TIMEOUT;
+					it = sentRequests.erase(it);
+					continue;
 				}
 			}
+			it++;
 		}
-		receiverThreadIsRunning.clear();
 	}
 
-	void SERPManager::signalDisconnect()
+	void SERPManager::updateReceivedRequests(double dt)
 	{
-		connected.clear();
-		senderThreadConditionVariable.notify_one();
-	}
-
-	void SERPManager::resolveDisconnect()
-	{
-		// Resolve every observer that is still waiting, so callers stop polling PENDING forever.
-		for (auto& [messageID, sentRequest] : sentRequests) {
-			for (auto& [destination, pendingResponse] : sentRequest.pendingResponses) {
-				if (!pendingResponse) continue;
-				pendingResponse->status = PendingResponse::Status::TIMEOUT;
-				pendingResponse->serpManager = nullptr;
-			}
+		auto it = receivedRequests.begin();
+		while (it != receivedRequests.end()) {
+			it->second.timeUntilRemoval -= dt;
+			if (it->second.timeUntilRemoval <= 0.0) it = receivedRequests.erase(it);
+			else it++;
 		}
-		sentRequests.clear();
-		{
-			std::lock_guard lock(sentResponsesMutex);
-			sentResponses.clear();
-		}
-		{
-			std::lock_guard lock(incomingResponsesMutex);
-			incomingResponses = std::queue<std::unique_ptr<SERPResponse>>();
-		}
-		clearIncomingRequestPaths();
-		serpIDResponse = std::nullopt;
-		serpID = SERPID(unsigned int(0));
-		disconnectNeedsResolving = false;
-	}
-
-	SERPManager::SERPManager()
-		: endpointSERP{}, connected{}, senderThreadIsRunning{}, receiverThreadIsRunning{}, serpID{unsigned int(0)}, 
-		incomingRequests{}, incomingRequestsMutex{}, incomingResponses{}, incomingResponsesMutex{}, sentRequests {}, 
-		sentResponses{}, sentResponsesMutex{}, messagesToBeSent{}, messagesToBeSentMutex{}, sentResponsesTimeout{ 10.0 }, 
-		senderThread{}, receiverThread{}, pollFdTimeout{ 500 }, serpIDResponse{ std::nullopt }, logMessages{ false }
-	{
 	}
 
 	SERPManager::~SERPManager()
 	{
-		if (connected.test()) {
-			warningLogger << LOGGER::BEGIN << "Please call disconnect() before calling the constructor of SERPManager()." << LOGGER::ENDL;
-			disconnect();
-		}
-		// Wait for threads to finish
-		if (senderThread.joinable()) 
-			senderThread.join();
-		if (receiverThread.joinable())
-			receiverThread.join();
+		disconnect();
 	}
 
-	SERPManager::ConnectResult SERPManager::connectToSERPServer()
+	std::pair<SnackerEngine::ConnectResult::Result, std::string> SERPManager::connectToSERPServer()
 	{
-		if (!connected.test()) {
-			if (senderThreadIsRunning.test() || receiverThreadIsRunning.test()) {
-				return { ConnectResult::Result::PENDING, "" };
-			}
-			if (senderThread.joinable()) senderThread.join();
-			if (receiverThread.joinable()) receiverThread.join();
-			auto result = endpointSERP.connectToSERPServer();
-			if (result.result == SnackerEngine::ConnectResult::Result::SUCCESS) {
-				connected.test_and_set();
-				// Start sender and receiver thread!
-				senderThread = std::thread(&SERPManager::runSenderThread, this);
-				receiverThread = std::thread(&SERPManager::runReceiverThread, this);
-				// Send SERPIDRequest
-				serpIDResponse = std::move(sendRequest(std::move(std::make_unique<SERPRequest>(unsigned int(0), RequestStatusCode::GET, "/serpID"))));
-				return { ConnectResult::Result::PENDING, "" };
-			}
-			else if (result.result == SnackerEngine::ConnectResult::Result::ERROR) {
+		switch (serverConnectionState) {
+		case ServerConnectionState::DISCONNECTED:
+		{
+			SnackerEngine::ConnectResult result = endpointSERP.connectToSERPServer();
+			if (result.result == ConnectResult::Result::PENDING) return { ConnectResult::Result::PENDING, "" };
+			if (result.result == ConnectResult::Result::ERROR) {
 				endpointSERP.reset();
 				return { ConnectResult::Result::ERROR, "Connecting to SERP server failed with error code " + to_string(result.error) };
 			}
-			else return { ConnectResult::Result::PENDING, "" };
+			// Connected: Start the network thread and ask for the SERPID
+			networkThreadShouldStop.clear();
+			connectionLost.clear();
+			networkThread = std::thread(&SERPManager::runNetworkThread, this);
+			serverConnectionState = ServerConnectionState::WAITING_FOR_ID;
+			serpIDResponse = sendRequest(std::make_unique<SERPRequest>(SERPID::SERVER_ID, RequestStatusCode::GET, "/serpID"));
+			return { ConnectResult::Result::PENDING, "" };
 		}
-		else if (serpIDResponse) {
-			switch (serpIDResponse->getStatus())
-			{
-			case PendingResponse::Status::OBTAINED:
-			{
-				if (serpIDResponse->getResponse().getResponseStatusCode() == ResponseStatusCode::OK) {
-					auto result = from_string<SERPID>(serpIDResponse->getResponse().content.to_string());
-					if (result.has_value()) {
-						serpID = result.value();
-						return { ConnectResult::Result::SUCCESS, "" };
-					}
-					else {
-						endpointSERP.reset();
-						return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, Server sent invalid SERPID \"" + serpIDResponse->getResponse().content.to_string() + "\"" };
-					}
+		case ServerConnectionState::WAITING_FOR_ID:
+		{
+			std::string error;
+			if (!serpIDResponse.has_value()) error = "request for SERPID could not be sent.";
+			else if (serpIDResponse->getStatus() == PendingResponse::Status::PENDING) return { ConnectResult::Result::PENDING, "" };
+			else if (serpIDResponse->getStatus() == PendingResponse::Status::TIMEOUT) error = "timeout while waiting for SERPID.";
+			else if (serpIDResponse->getResponse().getResponseStatusCode() != ResponseStatusCode::OK) error = "server sent invalid message.";
+			else {
+				std::string content = serpIDResponse->getResponse().content.to_string();
+				auto result = from_string<SERPID>(content);
+				if (result.has_value()) {
+					serpID = result.value();
+					serpIDResponse = std::nullopt;
+					serverConnectionState = ServerConnectionState::CONNECTED;
+					return { ConnectResult::Result::SUCCESS, "" };
 				}
-				else {
-					endpointSERP.reset();
-					return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, Server sent invalid message." };
-				}
+				error = "server sent invalid SERPID \"" + content + "\".";
 			}
-			case PendingResponse::Status::PENDING:
-			{
-				return { ConnectResult::Result::PENDING, "" };
-			}
-			case PendingResponse::Status::TIMEOUT:
-			{
-				endpointSERP.reset();
-				return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, timeout while waiting for SERPID." };
-			}
-			default:
-			{
-				return { ConnectResult::Result::ERROR, "" };
-			}
-			}
+			disconnect();
+			return { ConnectResult::Result::ERROR, "Connecting to SERP server failed, " + error };
 		}
+		}
+		// This line is unreachable.
 		return { ConnectResult::Result::ERROR, "" };
 	}
+	
+	void SERPManager::disconnect()
+	{
+		if (serverConnectionState == ServerConnectionState::DISCONNECTED) return;
+		// Stop the network thread. After this, no locks are needed anymore.
+		networkThreadShouldStop.test_and_set();
+		networkThread.join();
+		endpointSERP.reset();
+		// Clear inbox and outbox
+		inbox = {};
+		outbox = {};
+		// All pending requests time out
+		for (auto& [messageID, sentRequest] : sentRequests) {
+			for (auto& [source, state] : sentRequest.pendingResponseStates) state->status = PendingResponse::Status::TIMEOUT;
+		}
+		sentRequests.clear();
+		receivedRequests.clear();
+		// Discard old requests, but keep the registered paths
+		for (auto& [path, requests] : incomingRequests) requests.clear();
+		serpID = SERPID(0);
+		serpIDResponse = std::nullopt;
+		serverConnectionState = ServerConnectionState::DISCONNECTED;
+	}
 
+	void SERPManager::update(double dt)
+	{
+		// Check this before emptying the inbox, so that no message is lost that arrived right 
+		// before the connection was lost
+		bool isConnectionLost = connectionLost.test();
+		// Process inbox
+		std::queue<std::unique_ptr<SERPMessage>> messages;
+		{
+			std::lock_guard lock(inboxMutex);
+			std::swap(messages, inbox);
+		}
+		while (!messages.empty()) {
+			handleIncomingMessage(std::move(messages.front()));
+			messages.pop();
+		}
+		// Disconnect if connection was lost
+		if (isConnectionLost) {
+			disconnect();
+			return;
+		}
+		// Update timers
+		updateSentRequests(dt);
+		updateReceivedRequests(dt);
+	}
+
+	std::optional<SERPManager::PendingResponse> SERPManager::sendRequest(std::unique_ptr<SERPRequest>&& request, double timeout, unsigned repetitions)
+	{
+		// If we are not connected, return an immediate timeout
+		if (serverConnectionState == ServerConnectionState::DISCONNECTED) return PendingResponse(std::make_shared<PendingResponse::State>(PendingResponse::Status::TIMEOUT, nullptr));
+		// Check if the message has the multisend flag set (not allowed in sendRequest)
+		if (request->getHeader().getMultiSendFlag()) {
+			errorLogger << LOGGER::BEGIN << "Tried to send a request to multiple clients via sendRequest(). Use sendRequestMulti() instead." << LOGGER::ENDL;
+			return std::nullopt;
+		}
+		request->getHeader().source = serpID;
+		sendMessage(*request, true);
+		// Construct pendingResponse object
+		auto pendingResponseState = std::make_shared<PendingResponse::State>(PendingResponse::Status::PENDING, nullptr);
+		PendingResponse pendingResponse(pendingResponseState);
+		std::unordered_map<std::uint16_t, std::shared_ptr<PendingResponse::State>> tempMap;
+		tempMap.insert(std::make_pair<>(request->getHeader().getDestination(), pendingResponseState));
+		if (logMessages) infoLogger << LOGGER::BEGIN << "Sent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*request) << LOGGER::ENDL;
+		std::uint32_t messageID = request->getHeader().messageID;
+		sentRequests.insert(std::make_pair<>(messageID, SentRequest{ repetitions, timeout, timeout, std::move(request), std::move(tempMap) }));
+		return pendingResponse;
+	}
+
+	std::optional<SERPManager::PendingResponse> SERPManager::sendRequest(const SERPRequest& request, double timeout, unsigned repetitions)
+	{
+		return sendRequest(std::make_unique<SERPRequest>(request), timeout, repetitions);
+	}
+	
+	std::vector<SERPManager::PendingResponse> SERPManager::sendRequestMulti(std::unique_ptr<SERPRequest>&& request, double timeout, unsigned repetitions)
+	{
+		// If we are not connected, return an immediate timeout
+		if (serverConnectionState == ServerConnectionState::DISCONNECTED) {
+			std::size_t count = request->getHeader().getMultiSendFlag() ? request->getDestinations().size() : 1;
+			std::vector<PendingResponse> pendingResponses;
+			for (std::size_t i = 0; i < count; ++i) pendingResponses.push_back(PendingResponse(std::make_shared<PendingResponse::State>(PendingResponse::Status::TIMEOUT, nullptr)));
+			return pendingResponses;
+		}
+		if (!request->getHeader().getMultiSendFlag()) {
+			std::optional<SERPManager::PendingResponse> pendingResponse = sendRequest(std::move(request), timeout, repetitions);
+			if (pendingResponse.has_value()) return { pendingResponse.value()};
+		}
+		else if (!request->getDestinations().empty()) {
+			request->getHeader().source = serpID;
+			sendMessage(*request, true);
+			// Construct pendingResponse objects
+			std::vector<PendingResponse> pendingResponses;
+			std::unordered_map<std::uint16_t, std::shared_ptr<PendingResponse::State>> tempMap;
+			for (std::uint16_t destination : request->getDestinations()) {
+				auto pendingResponseState = std::make_shared<PendingResponse::State>(PendingResponse::Status::PENDING, nullptr);
+				pendingResponses.push_back(PendingResponse(pendingResponseState));
+				tempMap.insert(std::make_pair<>(destination, pendingResponseState));
+			}
+			if (logMessages) infoLogger << LOGGER::BEGIN << "Sent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*request) << LOGGER::ENDL;
+			std::uint32_t messageID = request->getHeader().messageID;
+			sentRequests.insert(std::make_pair<>(messageID, SentRequest{ repetitions, timeout, timeout, std::move(request), std::move(tempMap) }));
+			return pendingResponses;
+		}
+		// Something went wrong, return an empty vector
+		return {};
+	}
+	
+	std::vector<SERPManager::PendingResponse> SERPManager::sendRequestMulti(const SERPRequest& request, double timeout, unsigned repetitions)
+	{
+		return sendRequestMulti(std::make_unique<SERPRequest>(request), timeout, repetitions);
+	}
+	
 	void SERPManager::registerPathForIncomingRequests(const std::string& path)
 	{
-		std::lock_guard lock(incomingRequestsMutex);
-		if (incomingRequests.find(path) == incomingRequests.end())
-			incomingRequests.insert(std::make_pair<>(path, std::deque<std::unique_ptr<SERPRequest>>()));
+		incomingRequests.try_emplace(path);
 	}
-
-	void SERPManager::removePathForIncomingRequests(const std::string& path)
+	
+	void SERPManager::removePathForIncomingRequests(const std::string & path)
 	{
-		std::lock_guard lock(incomingRequestsMutex);
-		auto it = incomingRequests.find(path);
-		if (it != incomingRequests.end()) {
-			incomingRequests.erase(it);
-		}
+		incomingRequests.erase(path);
 	}
-
+	
 	void SERPManager::clearIncomingRequestPaths()
 	{
-		std::lock_guard lock(incomingRequestsMutex);
 		incomingRequests.clear();
 	}
-
-	bool SERPManager::areIncomingRequests(const std::string& path)
+	
+	bool SERPManager::areIncomingRequests(const std::string & path) const
 	{
-		std::lock_guard lock(incomingRequestsMutex);
 		auto it = incomingRequests.find(path);
 		if (it == incomingRequests.end()) return false;
 		return !it->second.empty();
 	}
-
+	
 	std::deque<std::unique_ptr<SERPRequest>> SERPManager::getIncomingRequests(const std::string& path)
 	{
-		std::lock_guard lock(incomingRequestsMutex);
 		auto it = incomingRequests.find(path);
 		if (it == incomingRequests.end()) {
 			throw std::out_of_range("\"" + path + "\" was not a registered path!");
@@ -571,100 +433,27 @@ namespace SnackerEngine
 		it->second = std::deque<std::unique_ptr<SERPRequest>>();
 		return result;
 	}
-
-	std::optional<SERPManager::PendingResponse> SERPManager::sendRequest(std::unique_ptr<SERPRequest>&& request, double timeout, unsigned repetitions)
-	{
-		if (request->getHeader().getMultiSendFlag()) {
-			errorLogger << LOGGER::BEGIN << "Tried to send a request to multiple clients via sendRequest(). Use sendRequestMulti() instead." << LOGGER::ENDL;
-			return std::nullopt;
-		}
-		std::shared_ptr<SERPRequest> request_new = std::move(request);
-		request_new->getHeader().source = serpID;
-		sendMessage(request_new);
-		// Construct pendingResponse object
-		PendingResponse pendingResponse(this, request_new->getHeader().messageID, request_new->getHeader().getDestination());
-		std::unordered_map<std::uint16_t, PendingResponse*> tempMap;
-		tempMap.insert(std::make_pair<>(request_new->getHeader().getDestination(), &pendingResponse));
-		sentRequests.insert(std::make_pair<>(request_new->getHeader().messageID, SentRequest{ repetitions, timeout, timeout, request_new, std::move(tempMap) }));
-		if (logMessages) infoLogger << LOGGER::BEGIN << "Sent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*request_new) << LOGGER::ENDL;
-		return pendingResponse;
-	}
-
-	std::optional<SERPManager::PendingResponse> SERPManager::sendRequest(SERPRequest& request, double timeout, unsigned repetitions)
-	{
-		return std::move(sendRequest(std::move(std::make_unique<SERPRequest>(request)), timeout, repetitions));
-	}
-
-	std::vector<SERPManager::PendingResponse> SERPManager::sendRequestMulti(std::unique_ptr<SERPRequest>&& request, double timeout, unsigned repetitions)
-	{
-		if (!request->getHeader().getMultiSendFlag()) {
-			std::optional<SERPManager::PendingResponse> pendingResponse = sendRequest(std::move(request), timeout, repetitions);
-			if (pendingResponse.has_value()) {
-				std::vector<PendingResponse> result;
-				result.push_back(std::move(pendingResponse.value()));
-				return result;
-			}
-		}
-		else {
-			std::shared_ptr<SERPRequest> request_new = std::move(request);
-			request_new->getHeader().source = serpID;
-			sendMessage(request_new);
-			// Construct pendingResponse objects
-			std::vector<PendingResponse> pendingResponses;
-			pendingResponses.reserve(std::max<std::size_t>(request_new->getDestinations().size(), 1));
-			std::unordered_map<std::uint16_t, PendingResponse*> tempMap;
-			for (auto destination : request_new->getDestinations()) {
-				pendingResponses.emplace_back(this, request_new->getHeader().messageID, destination);
-				tempMap.insert(std::make_pair<>(destination, &pendingResponses.back()));
-			}
-			sentRequests.insert(std::make_pair<>(request_new->getHeader().messageID, SentRequest{ repetitions, timeout, timeout, request_new, std::move(tempMap) }));	
-			if (logMessages) infoLogger << LOGGER::BEGIN << "Multisent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*request_new) << LOGGER::ENDL;
-			return pendingResponses;
-		}
-		return std::vector<PendingResponse>();
-	}
-
-	std::vector<SERPManager::PendingResponse> SERPManager::sendRequestMulti(SERPRequest& request, double timeout, unsigned repetitions)
-	{
-		return std::move(sendRequestMulti(std::move(std::make_unique<SERPRequest>(request)), timeout, repetitions));
-	}
-
+	
 	void SERPManager::sendResponse(std::unique_ptr<SERPResponse>&& response)
 	{
-		std::shared_ptr<SERPResponse> response_new = std::move(response);
-		response_new->getHeader().source = serpID;
-		sendMessage(response_new);
-		if (logMessages) infoLogger << LOGGER::BEGIN << "Sent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*response_new) << LOGGER::ENDL;
-		insertIntoSentResponsesMap(response_new);
-	}
-
-	void SERPManager::sendResponse(SERPResponse& response)
-	{
-		sendResponse(std::move(std::make_unique<SERPResponse>(response)));
-	}
-
-	void SERPManager::update(double dt)
-	{
-		if (!connected.test()) {
-			if (disconnectNeedsResolving) resolveDisconnect();
-			return;
+		// Don't send the response if we are not connected
+		if (serverConnectionState == ServerConnectionState::DISCONNECTED) return;
+		response->getHeader().source = serpID;
+		sendMessage(*response, false);
+		if (logMessages) infoLogger << LOGGER::BEGIN << "Sent the following message at time [" << getCurrentTimeAsString() << "]: " << to_string(*response) << LOGGER::ENDL;
+		std::uint64_t key = getReceivedRequestKey(response->getHeader().destination, response->getHeader().messageID);
+		auto it = receivedRequests.find(key);
+		if (it == receivedRequests.end()) warningLogger << LOGGER::BEGIN << "Sent a response to an unknown request." << LOGGER::ENDL;
+		else if (it->second.response != nullptr) warningLogger << LOGGER::BEGIN << "Sent a response to a request that was already answered." << LOGGER::ENDL;
+		else {
+			it->second.response = std::move(response);
+			// Restart the timer
+			it->second.timeUntilRemoval = receivedRequestsTimeout;
 		}
-		disconnectNeedsResolving = true;
-		// Update all sentRequest objects
-		updateSentRequests(dt);
-		// Update all sentResponse objects
-		updateSentResponses(dt);
-		// If there are unsent messages, wake up sender thread (should happen automatically when a message is put
-		// into the messagesToBeSent queue, but problems can occur sometimes, eg. on thread startup)
-		if (areMessagesToBeSent) senderThreadConditionVariable.notify_one();
 	}
-
-	void SERPManager::disconnect()
+	
+	void SERPManager::sendResponse(const SERPResponse & response)
 	{
-		signalDisconnect();
-		if (senderThread.joinable())   senderThread.join();
-		if (receiverThread.joinable()) receiverThread.join();
-		resolveDisconnect();		
+		sendResponse(std::make_unique<SERPResponse>(response));
 	}
-
 }
