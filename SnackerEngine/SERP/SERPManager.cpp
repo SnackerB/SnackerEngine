@@ -300,7 +300,7 @@ namespace SnackerEngine
 	
 	void SERPManager::disconnect()
 	{
-		if (serverConnectionState == ServerConnectionState::CONNECTED) {
+		if (serverConnectionState == ServerConnectionState::DISCONNECTED) {
 			// Cancel a connection attempt that is still running
 			endpointSERP.reset();
 			return;
