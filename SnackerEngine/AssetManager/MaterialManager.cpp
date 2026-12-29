@@ -1,4 +1,5 @@
 #include "AssetManager/MaterialManager.h"
+#include "Core/Log.h"
 #include "Graphics/Texture.h"
 
 namespace SnackerEngine

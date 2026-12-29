@@ -1,5 +1,5 @@
+#include "Graphics/Shader.h"
 #include "AssetManager.h"
-#include "ShaderManager.h"
 #include "TextureManager.h"
 #include "MeshManager.h"
 #include "ModelManager.h"
@@ -11,7 +11,7 @@ namespace SnackerEngine
 
 	void AssetManager::initialize()
 	{
-		ShaderManager::initialize(10); // TODO: Variable starting size
+		Shader::initialize();
 		TextureManager::initialize(10); // TODO: Variable starting size
 		MeshManager::initialize(10);  // TODO: Variable starting size 
 		ModelManager::initialize(10); // TODO: Variable starting size
@@ -26,7 +26,7 @@ namespace SnackerEngine
 		ModelManager::terminate();
 		MeshManager::terminate();
 		TextureManager::terminate();
-		ShaderManager::terminate();
+		Shader::terminate();
 	}
 
 }

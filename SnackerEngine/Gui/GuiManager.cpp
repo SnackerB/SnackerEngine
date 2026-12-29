@@ -1,4 +1,5 @@
 #include "Gui/GuiManager.h"
+#include "Core/Log.h"
 #include "Graphics/Renderer.h"
 #include "Graphics/Window.h"
 #include "Graphics/Meshes/Square.h"

@@ -1,5 +1,6 @@
 #include "GuiScaleButton.h"
 #include "Utility/Keys.h"
+#include "Core/Log.h"
 #include "Gui/GuiManager.h"
 
 namespace SnackerEngine

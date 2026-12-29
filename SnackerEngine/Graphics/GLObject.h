@@ -18,6 +18,8 @@ namespace SnackerEngine
 			VERTEX_ARRAY,
 			FRAME_BUFFER,
 			RENDER_BUFFER,
+			PROGRAM,
+			TEXTURE,
 		};
 	private:
 		Type type{ Type::BUFFER };

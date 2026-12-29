@@ -168,7 +168,6 @@
     <ClCompile Include="AssetManager\MaterialManager.cpp" />
     <ClCompile Include="AssetManager\MeshManager.cpp" />
     <ClCompile Include="AssetManager\ModelManager.cpp" />
-    <ClCompile Include="AssetManager\ShaderManager.cpp" />
     <ClCompile Include="AssetManager\TextureManager.cpp" />
     <ClCompile Include="Core\Engine.cpp" />
     <ClCompile Include="Core\Log.cpp" />
@@ -241,7 +240,6 @@
     <ClInclude Include="AssetManager\MaterialManager.h" />
     <ClInclude Include="AssetManager\MeshManager.h" />
     <ClInclude Include="AssetManager\ModelManager.h" />
-    <ClInclude Include="AssetManager\ShaderManager.h" />
     <ClInclude Include="AssetManager\TextureManager.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />

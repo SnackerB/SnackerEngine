@@ -3,6 +3,7 @@
 #include "Gui/Text/TextMaterial.h"
 #include "Math/Utility.h"
 #include "Core/Engine.h"
+#include "Core/Log.h"
 #include "Gui/GuiManager.h"
 #include "Graphics/Renderer.h"
 

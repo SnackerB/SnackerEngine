@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Gui/GuiElement.h"
+#include "Core/Log.h"
 #include "Math/Mat.h"
 #include "Graphics/Model.h"
 #include "Graphics/Shader.h"

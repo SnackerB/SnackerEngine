@@ -6,45 +6,36 @@
 
 namespace SnackerEngine
 {
-	/// Forward declaration of TextureDataBuffer
+
+	/// Forward declaration of TextureData: the data shared by all copies of a texture
+	struct TextureData;
+
+	/// Forward declaration of TextureDataBuffer. TODO
 	class TextureDataBuffer;
 
 	class Texture {
 	public:
-
-		/// The type of the texture. Can be TEXTURE2D or CUBEMAP
-		enum class TextureType {
-			TEXTURE2D,
-			CUBEMAP,
-		};
-
-		/// The type of the data stored in the texture
-		enum class TextureDataType {
-			UNSIGNED_BYTE,
-			FLOAT,
-		};
-
-		/// The format of the data stored in the texture (how many entries per pixel)
-		enum class TextureDataFormat {
-			RGB,
-			RGBA,
-			RG,
-			R,
-		};
-
-		/// The precision of the data stored in the texture
-		enum class TextureDataPrecision {
-			PRECISION_NOT_SPECIFIED,
-			PRECISION_16,
-			PRECISION_32,
-		};
-
+		/// Implemented texture types
+		enum class TextureType { TEXTURE2D, CUBEMAP };
+		/// Implemented texture formats. Each format defines which channels are present and
+		/// how many bits are used per channel (8: whole numbers from 0 to 255, 32F: floats (hdr))
+		enum class TextureFormat { R8, RG8, RGB8, RGBA8, R32F, RG32F, RGB32F, RGBA32F };
 	private:
-		using TextureID = unsigned int;
-		friend class TextureManager;
-		friend class FrameBuffer;
-		TextureID textureID;
-		Texture(TextureID textureID);	
+		friend class AssetManager;
+		/// Is nullptr if the texture could not be loaded. In this case, the default texture is used
+		std::shared_ptr<TextureData> data{ nullptr };
+		/// path to the default texture (relative to resource directory)
+		static constexpr std::string_view defaultPath{ "textures/special/missing.png" };
+		/// The default TextureData that is used instead of invalid textures.
+		inline static std::shared_ptr<TextureData> defaultData{ nullptr };
+		/// Map storing loaded textures to avoid loading a texture again that is already in use.
+		inline static std::unordered_map<std::string, std::weak_ptr<TextureData>> loadedData;
+		/// Returns the ID of the texture on the GPU
+		unsigned int getTextureID() const;
+		/// Loads the default texture. Is called in AssetManager::initialize().
+		static void initialize();
+		/// Terminates texture handling. Is called in AssetManager::terminate().
+		static void terminate();
 	public:
 		//// Default constructor
 		Texture();
