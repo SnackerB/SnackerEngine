@@ -50,7 +50,7 @@ namespace SnackerEngine
 			// We need to do a const cast to get rid of const modifier for OpenGL. 
 			// However, the data is NOT modified!
 			setDataAndFinalize(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size()) * sizeof(T));
-		};
+		}
 
 		/// Changes a part of the data on the GPU. Can only be done when the VertexBuffer object is already valid.
 		template<typename T>
@@ -58,14 +58,14 @@ namespace SnackerEngine
 			// We need to do a const cast to get rid of const modifier for OpenGL. 
 			// However, the data is NOT modified!
 			changeSubData(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size() * sizeof(T)), offset);
-		};
+		}
 
 		/// Checks if this VertexBuffer object is valid and corresponds to data on the GPU
-		bool isValid() const { return glObject.isValid(); };
+		bool isValid() const { return glObject.isValid(); }
 		/// returns the used storage type
-		VertexBufferStorageType getStorageType() const { return storageType; };
+		VertexBufferStorageType getStorageType() const { return storageType; }
 		/// Returns the size of the stored data in bytes
-		unsigned int getSizeInBytes() const { return sizeInBytes; };
+		unsigned int getSizeInBytes() const { return sizeInBytes; }
 	};
 
 }

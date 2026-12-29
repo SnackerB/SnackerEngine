@@ -31,8 +31,8 @@ namespace SnackerEngine
 		/// Specifies a layout and binds a buffer, finalizing this VertexArray object
 		void bindBuffer(const VertexBuffer& buffer, VertexBufferLayout layout);
 		/// Getters
-		bool isValid() const { return glObject.isValid(); };
-		const VertexBufferLayout& getLayout() const { return layout; };
+		bool isValid() const { return glObject.isValid(); }
+		const VertexBufferLayout& getLayout() const { return layout; }
 	};
 
 }

@@ -32,7 +32,7 @@ namespace SnackerEngine
 		/// Deleted constructor: this is a purely static class!
 		Window() = delete;
 		/// Getters
-		static Vec2i getSize() { return size; };
+		static Vec2i getSize() { return size; }
 		static Vec2i getPosition();
 		static Vec2d getMousePosition();
 		static bool shouldClose();

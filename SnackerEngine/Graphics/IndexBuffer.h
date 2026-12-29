@@ -22,9 +22,9 @@ namespace SnackerEngine {
 		/// Sets the indices of this buffer
 		void setIndices(const std::vector<unsigned int>& indices);
 		/// Checks if this IndexBuffer object is valid and corresponds to data on the GPU
-		bool isValid() const { return glObject.isValid(); };
+		bool isValid() const { return glObject.isValid(); }
 		/// Returns the number of indices stored in this IndexBuffer object
-		unsigned int getCount() const { return indexCount; };
+		unsigned int getCount() const { return indexCount; }
 	};
 
 }
