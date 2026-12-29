@@ -129,7 +129,7 @@ namespace SnackerEngine
 		for (const auto& mesh : model.getMeshes()) {
 			mesh.getVertexArray().bind();
 			const IndexBuffer& ib = mesh.getIndexBuffer();
-			// Note: ib.bind() looks unnecessary, but it's needed: creating a new mesh changes the index buffer 
+			// Note: ib.bind() looks unnecessary, but it's needed: creating a new mesh changes the IndexBuffer 
 			// of the vertex array that is bound at that moment
 			ib.bind();
 			// TODO: maybe add other draw modes than Triangles!

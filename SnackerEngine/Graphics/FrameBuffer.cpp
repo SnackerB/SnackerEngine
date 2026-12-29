@@ -15,7 +15,7 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		if (glObjectFrameBuffer.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Can't change framebuffer options when already initialized." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Can't change FrameBuffer options when already initialized." << LOGGER::ENDL;
 			return;
 		}
 #endif // NDEBUG
@@ -27,7 +27,7 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		if (glObjectFrameBuffer.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Can't change framebuffer options when already initialized." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Can't change FrameBuffer options when already initialized." << LOGGER::ENDL;
 			return;
 		}
 #endif // NDEBUG
@@ -39,7 +39,7 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		if (glObjectFrameBuffer.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Can't change framebuffer options when already initialized." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Can't change FrameBuffer options when already initialized." << LOGGER::ENDL;
 			return;
 		}
 #endif // NDEBUG
@@ -52,21 +52,21 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		if (glObjectFrameBuffer.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Can't finalize framebuffer when already initialized." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Can't finalize FrameBuffer when already initialized." << LOGGER::ENDL;
 			return;
 		}
 #endif // NDEBUG
 		if (!texture.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Textures have to be initialized before using with a framebuffer." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Textures have to be initialized before using with a FrameBuffer." << LOGGER::ENDL;
 			return;
 		}
 		if (TextureManager::getTextureData(texture).textureType == Texture::TextureType::CUBEMAP) {
 			// TODO: Support cubemaps. Each side has to be attached and drawn separately
-			warningLogger << LOGGER::BEGIN << "Framebuffers don't support cubemaps yet." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "FrameBuffers don't support cubemaps yet." << LOGGER::ENDL;
 			return;
 		}
-		// First, generate the frame buffer
+		// First, generate the FrameBuffer
 		unsigned int id = 0;
 		glGenFramebuffers(1, &id);
 		glObjectFrameBuffer = GLObject(GLObject::Type::FRAME_BUFFER, id);
@@ -99,7 +99,7 @@ namespace SnackerEngine
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, TextureManager::getTextureData(texture).GPU_ID, 0);
 		// Check status
 		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-			warningLogger << LOGGER::BEGIN << "Framebuffer is not complete." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "FrameBuffer is not complete." << LOGGER::ENDL;
 			// Delete the glObjects again, so that this FrameBuffer doesn't count as initialized
 			glObjectFrameBuffer = GLObject();
 			glObjectRenderBuffer = GLObject();
@@ -115,7 +115,7 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		if (!glObjectFrameBuffer.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Can't use framebuffer when not initialized." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Can't use FrameBuffer when not initialized." << LOGGER::ENDL;
 			return;
 		}
 #endif // NDEBUG
@@ -136,7 +136,7 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		if (!glObjectFrameBuffer.isValid())
 		{
-			warningLogger << LOGGER::BEGIN << "Tried to bind texture to uninitialized framebuffer." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to bind texture to uninitialized FrameBuffer." << LOGGER::ENDL;
 			return;
 		}
 #endif // NDEBUG
@@ -145,7 +145,7 @@ namespace SnackerEngine
 
 	void FrameBuffer::replaceTexture(const Texture& texture)
 	{
-		// Delete the old frame buffer and render buffer
+		// Delete the old FrameBuffer and render buffer
 		glObjectFrameBuffer = GLObject();
 		glObjectRenderBuffer = GLObject();
 		// And generate new ones

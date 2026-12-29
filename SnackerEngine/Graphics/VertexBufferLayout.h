@@ -12,7 +12,7 @@ namespace SnackerEngine
 			UNSIGNED_INT,
 			UNSIGNED_BYTE
 		};
-		/// The type of this vertexBufferElement
+		/// The type of this VertexBufferElement
 		Type type{ Type::FLOAT };
 		/// The number of elements of the above type
 		unsigned int count{ 0 };

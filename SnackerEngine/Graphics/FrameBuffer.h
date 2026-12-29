@@ -7,12 +7,12 @@
 namespace SnackerEngine
 {
 
-	/// Frame buffers can be used as render targets, in which case everything is rendered to a texture.
+	/// FrameBuffers can be used as render targets, in which case everything is rendered to a texture.
 	/// This texture can later be read from.
 	class FrameBuffer
 	{
 	private:
-		/// The frame buffer itself. Only refers to the texture and the render buffer
+		/// The FrameBuffer itself. Only refers to the texture and the render buffer
 		GLObject glObjectFrameBuffer{ GLObject::Type::FRAME_BUFFER, 0 };
 		/// Memory for depth and stencil values. Only exists if one of the two tests is turned on
 		GLObject glObjectRenderBuffer{ GLObject::Type::RENDER_BUFFER, 0 };
@@ -34,12 +34,12 @@ namespace SnackerEngine
 		void finalize();
 
 		//==================================================================================================
-		/// The following functions should only be used after finalizing the framebuffer.
+		/// The following functions should only be used after finalizing the FrameBuffer.
 		//==================================================================================================
 		
-		/// Binds the frameBuffer as active render target
+		/// Binds the FrameBuffer as active render target
 		void bindAsTarget();
-		/// Unbinds all frameBuffers, rendering is done to the default frameBuffer
+		/// Unbinds all FrameBuffers, rendering is done to the default FrameBuffer
 		static void unbindAllTargets();
 		/// Binds the FrameBuffer texture to the given slot
 		void bindTexture(const unsigned int& slot = 0);

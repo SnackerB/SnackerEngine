@@ -28,13 +28,13 @@ namespace SnackerEngine
 		if (vb.isValid() && va.isValid() && ib.isValid()) valid = true;
 		else {
 			if (!vb.isValid()) {
-				warningLogger << LOGGER::BEGIN << "Trid to finalize mesh with invalid vertexBuffer!" << LOGGER::ENDL;
+				warningLogger << LOGGER::BEGIN << "Trid to finalize mesh with invalid VertexBuffer!" << LOGGER::ENDL;
 			}
 			if (!va.isValid()) {
 				warningLogger << LOGGER::BEGIN << "Trid to finalize mesh with invalid vertexArray!" << LOGGER::ENDL;
 			}
 			if (!ib.isValid()) {
-				warningLogger << LOGGER::BEGIN << "Trid to finalize mesh with invalid indexBuffer!" << LOGGER::ENDL;
+				warningLogger << LOGGER::BEGIN << "Trid to finalize mesh with invalid IndexBuffer!" << LOGGER::ENDL;
 			}
 		}
 	}

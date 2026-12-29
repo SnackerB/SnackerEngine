@@ -8,7 +8,7 @@ namespace SnackerEngine
 	void VertexBuffer::setDataAndFinalize(const void* data, unsigned int size)
 	{
 		if (glObject.isValid()) {
-			warningLogger << LOGGER::BEGIN << "Tried to set data of an already valid vertexBuffer." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to set data of an already valid VertexBuffer." << LOGGER::ENDL;
 			return;
 		}
 		// Generate one buffer and set the ID.
@@ -61,7 +61,7 @@ namespace SnackerEngine
 			glBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
 		}
 		else {
-			warningLogger << LOGGER::BEGIN << "Tried to change data of vertex buffer which has no data on the GPU." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to change data of VertexBuffer which has no data on the GPU." << LOGGER::ENDL;
 		}
 #ifdef _DEBUG
 		unbind();
@@ -74,7 +74,7 @@ namespace SnackerEngine
 			glBindBuffer(GL_ARRAY_BUFFER, glObject.getID());
 		}
 		else {
-			warningLogger << LOGGER::BEGIN << "Tried to bind vertex buffer which has no data on the GPU!" << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to bind VertexBuffer which has no data on the GPU!" << LOGGER::ENDL;
 		}
 	}
 
@@ -87,7 +87,7 @@ namespace SnackerEngine
 	void VertexBuffer::setStorageType(VertexBufferStorageType storageType)
 	{
 		if (glObject.isValid()) {
-			warningLogger << LOGGER::BEGIN << "Tried to change storage type of vertex buffer which already has data on GPU!" << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to change storage type of VertexBuffer which already has data on GPU!" << LOGGER::ENDL;
 		}
 		else {
 			this->storageType = storageType;

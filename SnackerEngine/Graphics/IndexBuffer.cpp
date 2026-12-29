@@ -12,7 +12,7 @@ namespace SnackerEngine
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, glObject.getID());
 		}
 		else {
-			warningLogger << LOGGER::BEGIN << "Tried to bind uninitialized indexBuffer." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to bind uninitialized IndexBuffer." << LOGGER::ENDL;
 		}
 	}
 
@@ -24,7 +24,7 @@ namespace SnackerEngine
 	void IndexBuffer::setIndices(const std::vector<unsigned int>& indices)
 	{
 		if (glObject.isValid()) {
-			warningLogger << LOGGER::BEGIN << "Tried to set indices of an already valid indexBuffer." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to set indices of an already valid IndexBuffer." << LOGGER::ENDL;
 			return;
 		}
 		static_assert(sizeof(unsigned int) == sizeof(GLuint));
@@ -32,7 +32,7 @@ namespace SnackerEngine
 		glGenBuffers(1, &id);
 		glObject = GLObject(GLObject::Type::BUFFER, id);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, glObject.getID());
-		// GL_ELEMENT_ARRAY_BUFFER for indices. STATIC_DRAW: see vertexBuffer header!
+		// GL_ELEMENT_ARRAY_BUFFER for indices. STATIC_DRAW: see VertexBuffer header!
 		// TODO: maybe add more allowed modes (like DYNAMIC_DRAW)
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 		indexCount = static_cast<unsigned int>(indices.size());
