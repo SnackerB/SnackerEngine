@@ -14,7 +14,7 @@ namespace SnackerEngine {
 	public:
 		/// Standard constructor
 		IndexBuffer() = default;
-		IndexBuffer(const std::vector<unsigned int>& indices) { setIndices(indices); }
+		explicit IndexBuffer(const std::vector<unsigned int>& indices) { setIndices(indices); }
 		/// Binds this IndexBuffer object
 		void bind() const;
 		/// Unbinds all IndexBuffer objects

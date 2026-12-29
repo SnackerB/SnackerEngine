@@ -1,4 +1,4 @@
-#include "Engine.h"
+#include "Core/Engine.h"
 #include "AssetManager/AssetManager.h"
 #include "Graphics/Renderer.h"
 #include "Core/Log.h"
@@ -50,11 +50,8 @@ namespace SnackerEngine
 	void Engine::callbackWindowPosition(GLFWwindow* window, int posX, int posY)
 	{
 		// If the window is minimized, do nothing (would otherwise report (-32000, -32000) as window position)
-		if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) return;
-		if (activeScene)
-		{
-			activeScene->callbackWindowPosition(Vec2i(posX, posY));
-		}
+		if (Window::isMinimized()) return;
+		if (activeScene) activeScene->callbackWindowPosition(Vec2i(posX, posY));
 	}
 
 	void Engine::callbackMouseScroll(GLFWwindow* window, double xoffset, double yoffset)
@@ -135,7 +132,7 @@ namespace SnackerEngine
 		if (!determineResourcePath(settings.resourceFolderPath))
 			return false;
 		// Initialize Window and Renderer class, which also setup GLFW and glew
-		if (!Window::initialize(Vec2i(settings.windowSize.x, settings.windowSize.y), settings.windowName))
+		if (!Window::initialize(settings.windowSize, settings.windowName))
 			return false;
 		if (!Renderer::initialize(settings.vSync)) {
 			Window::terminate();

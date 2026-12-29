@@ -39,7 +39,7 @@ namespace SnackerEngine
 		template<typename T>
 		void push(unsigned int count);
 
-		const inline std::vector<VertexBufferElement>& getElements() const { return elements; }
-		const inline unsigned int getStride() const { return stride; }
+		const std::vector<VertexBufferElement>& getElements() const { return elements; }
+		unsigned int getStride() const { return stride; }
 	};
 }

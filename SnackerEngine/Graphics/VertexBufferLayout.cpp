@@ -1,5 +1,5 @@
 #include "Graphics/VertexBufferLayout.h"
-#include "Math/Mat.h"
+#include "Math/Vec.h"
 #include "Core/Assert.h"
 
 namespace SnackerEngine
@@ -60,8 +60,8 @@ namespace SnackerEngine
 		stride += count * 3 * VertexBufferElement::getSizeOfType(VertexBufferElement::Type::UNSIGNED_INT);
 	}
 
-	template<>
 	// unsigned chars are bytes!
+	template<>
 	void VertexBufferLayout::push<unsigned char>(unsigned int count)
 	{
 		elements.push_back({ VertexBufferElement::Type::UNSIGNED_BYTE, count, true });

@@ -1,4 +1,4 @@
-#include "Renderer.h"
+#include "Graphics/Renderer.h"
 #include "Core/Log.h"
 #include "Core/Assert.h"
 #include "Graphics/Window.h"
@@ -56,7 +56,8 @@ namespace SnackerEngine
 	void Renderer::clear()
 	{
 		glClearColor(static_cast<GLclampf>(clearColor.r), static_cast<GLclampf>(clearColor.g), static_cast<GLclampf>(clearColor.b), 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //  | GL_STENCIL_BUFFER_BIT); // TODO: Stencil buffer
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		// TODO: When adding support for the stencil buffer, add GL_STENCIL_BUFFER_BIT to glClear
 	}
 
 	void Renderer::setClearColor(const Color3f& clearColor)
@@ -87,7 +88,11 @@ namespace SnackerEngine
 	void Renderer::enableBlending()
 	{
 		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // TODO: Make this variable!
+		// TODO: Make the blend function / blend mode variable!
+		glBlendFuncSeparate(
+			GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, // color
+			GL_ONE, GL_ONE_MINUS_SRC_ALPHA        // alpha
+		);
 	}
 
 	void Renderer::disableBlending()
@@ -132,7 +137,7 @@ namespace SnackerEngine
 			// Note: ib.bind() looks unnecessary, but it's needed: creating a new mesh changes the IndexBuffer 
 			// of the vertex array that is bound at that moment
 			ib.bind();
-			// TODO: maybe add other draw modes than Triangles!
+			// TODO: Add other draw modes than Triangles. E.g. lines would be useful for drawing collision boxes.
 			glDrawElements(GL_TRIANGLES, ib.getCount(), GL_UNSIGNED_INT, 0);
 		}
 	}

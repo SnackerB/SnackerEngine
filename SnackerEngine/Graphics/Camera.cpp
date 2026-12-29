@@ -73,9 +73,9 @@ namespace SnackerEngine
 		if (this->yaw < 0.0f) this->yaw += twoPi;
 	}
 
-	void Camera::callbackWindowResize(const Vec2i& dimensions)
+	void Camera::callbackWindowResize(const Vec2i& windowSize)
 	{
-		setAspect(computeAspect(dimensions));
+		setAspect(computeAspect(windowSize));
 	}
 
 	void FPSCamera::moveMouse(const Vec2d& delta)

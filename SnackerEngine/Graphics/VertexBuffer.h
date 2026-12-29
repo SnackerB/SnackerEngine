@@ -33,7 +33,7 @@ namespace SnackerEngine
 		void changeSubData(const void* data, unsigned int size, unsigned int offset);
 	public:
 		/// Constructor with a given storage type
-		explicit VertexBuffer(const VertexBufferStorageType storageType)
+		explicit VertexBuffer(VertexBufferStorageType storageType)
 			: storageType{ storageType } {}
 		/// Constructor using the default storage type: STATIC
 		VertexBuffer() = default;
@@ -47,22 +47,18 @@ namespace SnackerEngine
 		/// Generates the buffer, Sets the data, and moves it to the GPU, finalizing this VertexBuffer object.
 		template<typename T>
 		void setDataAndFinalize(const std::vector<T>& data) {
-			// We need to do a const cast to get rid of const modifier for OpenGL. 
-			// However, the data is NOT modified!
-			setDataAndFinalize(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size()) * sizeof(T));
+			setDataAndFinalize(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size() * sizeof(T)));
 		}
 
 		/// Changes a part of the data on the GPU. Can only be done when the VertexBuffer object is already valid.
 		template<typename T>
 		void changeSubData(const std::vector<T>& data, unsigned int offset) {
-			// We need to do a const cast to get rid of const modifier for OpenGL. 
-			// However, the data is NOT modified!
 			changeSubData(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size() * sizeof(T)), offset);
 		}
 
 		/// Checks if this VertexBuffer object is valid and corresponds to data on the GPU
 		bool isValid() const { return glObject.isValid(); }
-		/// returns the used storage type
+		/// Returns the used storage type
 		VertexBufferStorageType getStorageType() const { return storageType; }
 		/// Returns the size of the stored data in bytes
 		unsigned int getSizeInBytes() const { return sizeInBytes; }

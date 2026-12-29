@@ -741,7 +741,7 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "tried to copy 2D texture into texture that was too small" << LOGGER::ENDL;
 			return;
 		}
-		FrameBuffer framebuffer(sourceSize, false, false);
+		FrameBuffer framebuffer(false, false);
 		framebuffer.attachTexture(source);
 		framebuffer.finalize();
 		framebuffer.bindAsTarget();

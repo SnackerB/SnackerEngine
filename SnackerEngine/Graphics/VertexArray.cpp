@@ -1,9 +1,7 @@
 #include "Graphics/VertexArray.h"
-#include "Core/Assert.h"
 #include "Core/Log.h"
 
 #include <GL/glew.h>
-#include <GLFW/glfw3.h>
 
 namespace SnackerEngine
 {
@@ -56,14 +54,18 @@ namespace SnackerEngine
 				element.normalized, layout.getStride(), reinterpret_cast<const void*>(static_cast<std::size_t>(offset)));
 			offset += element.count * VertexBufferElement::getSizeOfType(element.type);
 		}
-#ifdef _DEBUG
+#ifndef NDEBUG
 		unbind();
 		VertexBuffer::unbind();
-#endif // _DEBUG
+#endif // NDEBUG
 	}
 
-	void VertexArray::bindBuffer(const VertexBuffer& buffer, VertexBufferLayout layout)
+	void VertexArray::bindBuffer(const VertexBuffer& buffer, const VertexBufferLayout& layout)
 	{
+		if (glObject.isValid()) {
+			warningLogger << LOGGER::BEGIN << "Tried to bind buffer to an already initialized VertexArray." << LOGGER::ENDL;
+			return;
+		}
 		this->layout = layout;
 		bindBuffer(buffer);
 	}

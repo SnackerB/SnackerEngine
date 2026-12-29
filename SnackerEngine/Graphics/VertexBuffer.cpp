@@ -12,7 +12,7 @@ namespace SnackerEngine
 			return;
 		}
 		// Generate one buffer and set the ID.
-		unsigned int id;
+		unsigned int id = 0;
 		glGenBuffers(1, &id);
 		glObject = GLObject(GLObject::Type::BUFFER, id);
 		// Bind the buffer. GL_ARRAY_BUFFER is used for vertex data!
@@ -30,7 +30,6 @@ namespace SnackerEngine
 		// The nature of access must be:
 		// DRAW : The data store contents are modified by the application, 
 		// and used as the source for GL drawing and image specification commands.
-		// TODO: add more options (not just static and dynamic draw!)
 		if (storageType == VertexBufferStorageType::STATIC)
 		{
 			glBufferData(GL_ARRAY_BUFFER, size, data, GL_STATIC_DRAW);
@@ -45,9 +44,9 @@ namespace SnackerEngine
 			return;
 		}
 		sizeInBytes = size;
-#ifdef _DEBUG
+#ifndef NDEBUG
 		unbind();
-#endif // _DEBUG
+#endif // NDEBUG
 	}
 
 	void VertexBuffer::changeSubData(const void* data, unsigned int size, unsigned int offset)
@@ -63,9 +62,9 @@ namespace SnackerEngine
 		else {
 			warningLogger << LOGGER::BEGIN << "Tried to change data of VertexBuffer which has no data on the GPU." << LOGGER::ENDL;
 		}
-#ifdef _DEBUG
+#ifndef NDEBUG
 		unbind();
-#endif // _DEBUG
+#endif // NDEBUG
 	}
 
 	void VertexBuffer::bind() const

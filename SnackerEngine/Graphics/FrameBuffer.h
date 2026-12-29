@@ -21,10 +21,8 @@ namespace SnackerEngine
 		bool doDepthTesting{ true };
 		bool doStencilTesting{ false };
 	public:
-		/// Default Constructor
-		FrameBuffer() = default;
-		/// Constructor specifying if depth and stencil testing are done
-		explicit FrameBuffer(const bool& doDepthTesting = true, const bool& doStencilTesting = false)
+		/// Constructor. Optionally specifies if depth and stencil testing are done
+		explicit FrameBuffer(bool doDepthTesting = true, bool doStencilTesting = false)
 			: doDepthTesting(doDepthTesting), doStencilTesting(doStencilTesting) {}
 		/// Setters. Should only be used before calling finalize().
 		void setDoDepthTesting(bool doDepthTesting);
@@ -38,11 +36,11 @@ namespace SnackerEngine
 		//==================================================================================================
 		
 		/// Binds the FrameBuffer as active render target
-		void bindAsTarget();
+		void bindAsTarget() const;
 		/// Unbinds all FrameBuffers, rendering is done to the default FrameBuffer
 		static void unbindAllTargets();
 		/// Binds the FrameBuffer texture to the given slot
-		void bindTexture(const unsigned int& slot = 0);
+		void bindTexture(unsigned int slot = 0) const;
 		/// Returns the FrameBuffer texture
 		const Texture& getTexture() const { return texture; }
 		/// Replaces the texture, for example with one of a different size

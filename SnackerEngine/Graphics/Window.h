@@ -3,7 +3,7 @@
 #include "Math/Vec.h"
 #include <string>
 
-/// Forward declaration of GLFWindow struct
+/// Forward declaration of GLFWwindow struct
 struct GLFWwindow;
 
 namespace SnackerEngine

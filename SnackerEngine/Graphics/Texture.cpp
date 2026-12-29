@@ -39,9 +39,9 @@ namespace SnackerEngine
 		TextureManager::increaseReferenceCount(*this);
 	}
 
-	void Texture::bind(const unsigned int& slot)
+	void Texture::bind(unsigned int slot) const
 	{
-		TextureManager::bind(*this);
+		TextureManager::bind(*this, slot);
 	}
 
 	void Texture::unbind()

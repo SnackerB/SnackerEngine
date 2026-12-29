@@ -1,12 +1,10 @@
 #include "Graphics/FrameBuffer.h"
 #include "Core/Log.h"
-#include "Core/Assert.h"
 #include "AssetManager/TextureManager.h"
 #include "Graphics/Renderer.h"
 #include "Graphics/Window.h"
 
 #include <GL/glew.h>
-#include <GLFW/glfw3.h>
 
 namespace SnackerEngine
 {
@@ -70,9 +68,9 @@ namespace SnackerEngine
 		unsigned int id = 0;
 		glGenFramebuffers(1, &id);
 		glObjectFrameBuffer = GLObject(GLObject::Type::FRAME_BUFFER, id);
-		// bind it
+		// Bind it
 		glBindFramebuffer(GL_FRAMEBUFFER, glObjectFrameBuffer.getID());
-		//Create RenderBuffer Object for Depth and/or Stencil Testing
+		// Create the render buffer for depth and/or stencil testing
 		if (doDepthTesting || doStencilTesting)
 		{
 			id = 0;
@@ -105,12 +103,12 @@ namespace SnackerEngine
 			glObjectRenderBuffer = GLObject();
 		}
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-#ifdef _DEBUG
+#ifndef NDEBUG
 		glBindRenderbuffer(GL_RENDERBUFFER, 0);
-#endif // _DEBUG
+#endif // NDEBUG
 	}
 
-	void FrameBuffer::bindAsTarget()
+	void FrameBuffer::bindAsTarget() const
 	{
 #ifndef NDEBUG
 		if (!glObjectFrameBuffer.isValid())
@@ -120,18 +118,16 @@ namespace SnackerEngine
 		}
 #endif // NDEBUG
 		glBindFramebuffer(GL_FRAMEBUFFER, glObjectFrameBuffer.getID());
-		glBindRenderbuffer(GL_RENDERBUFFER, glObjectRenderBuffer.getID());
 		Renderer::changeViewPort(dimensions);
 	}
 
 	void FrameBuffer::unbindAllTargets()
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-		glBindRenderbuffer(GL_RENDERBUFFER, 0);
 		Renderer::changeViewPort(Window::getSize());
 	}
 
-	void FrameBuffer::bindTexture(const unsigned int& slot)
+	void FrameBuffer::bindTexture(unsigned int slot) const
 	{
 #ifndef NDEBUG
 		if (!glObjectFrameBuffer.isValid())

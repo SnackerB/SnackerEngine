@@ -22,7 +22,7 @@ namespace SnackerEngine
 		/// Copy constructor and assignment operator
 		Mesh& operator=(const Mesh& other) noexcept;
 		explicit Mesh(const Mesh& other) noexcept;
-		/// Returns the true if this Mesh object is valid and corresponds to data stored on the GPU
+		/// Returns true if this Mesh object is valid and corresponds to data stored on the GPU
 		bool isValid() const;
 		/// Returns the VertexBuffer object of this mesh
 		VertexBuffer& getVertexBuffer() const;

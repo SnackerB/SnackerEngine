@@ -20,8 +20,8 @@ namespace SnackerEngine
 			RENDER_BUFFER,
 		};
 	private:
-		Type type = Type::BUFFER;
-		unsigned int id = 0;
+		Type type{ Type::BUFFER };
+		unsigned int id{ 0 };
 		/// Deletes the object, if there is one
 		void deleteObject();
 	public:

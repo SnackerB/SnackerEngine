@@ -17,7 +17,7 @@ namespace SnackerEngine
 		/// Default constructor. A buffer and layout should be bound to finalize the VertexArray object before using it
 		VertexArray() = default;
 		/// Constructor using a layout. A buffer should be bound to finalize the VertexArray object before using it
-		VertexArray(const VertexBufferLayout& layout)
+		explicit VertexArray(const VertexBufferLayout& layout)
 			: layout{ layout } {}
 		/// Constructor using a layout and a buffer. Will directly be valid and usable!
 		VertexArray(const VertexBufferLayout& layout, const VertexBuffer& vb)
@@ -29,7 +29,7 @@ namespace SnackerEngine
 		/// Binds a buffer to this VertexArray object and finalizes it. A layout should already be specified
 		void bindBuffer(const VertexBuffer& buffer);
 		/// Specifies a layout and binds a buffer, finalizing this VertexArray object
-		void bindBuffer(const VertexBuffer& buffer, VertexBufferLayout layout);
+		void bindBuffer(const VertexBuffer& buffer, const VertexBufferLayout& layout);
 		/// Getters
 		bool isValid() const { return glObject.isValid(); }
 		const VertexBufferLayout& getLayout() const { return layout; }

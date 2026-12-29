@@ -18,6 +18,15 @@ namespace SnackerEngine
 		return true;
 	}
 
+	/// Helper function that clips the given size to the native screen dimensions.
+	static void clipToScreenDims(Vec2i& size) {
+		Vec2i screenDims = Window::getNativeScreenDimensions();
+		if (size.x > screenDims.x)
+			size.x = screenDims.x;
+		if (size.y > screenDims.y)
+			size.y = screenDims.y;
+	}
+
 	bool Window::initialize(Vec2i size, const std::string& name)
 	{
 		// Print errors reported by GLFW
@@ -44,13 +53,10 @@ namespace SnackerEngine
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
 #endif // NDEBUG
 		// Clip window to native screen dimensions if it is too large
-		Vec2i screenDims = getNativeScreenDimensions();
 		Window::size = size;
-		if (Window::size.x > screenDims.x)
-			Window::size.x = screenDims.x;
-		if (Window::size.y > screenDims.y)
-			Window::size.y = screenDims.y;
-		activeWindow = glfwCreateWindow(Window::size.x, Window::size.y, name.c_str(), NULL, NULL);
+		clipToScreenDims(Window::size);
+		// Create window!
+		activeWindow = glfwCreateWindow(Window::size.x, Window::size.y, name.c_str(), nullptr, nullptr);
 		// Check if window was created successfully
 		if (!activeWindow)
 		{
@@ -73,7 +79,6 @@ namespace SnackerEngine
 
 	Vec2i Window::getPosition()
 	{
-		if (!activeWindow) return Vec2i();
 		Vec2i result{};
 		glfwGetWindowPos(activeWindow, &result.x, &result.y);
 		return result;
@@ -99,12 +104,9 @@ namespace SnackerEngine
 	void Window::setSize(Vec2i size)
 	{
 		// Clip window to native screen dimensions if it is too large
-		Vec2i nativeScreenDims = getNativeScreenDimensions();
-		if (nativeScreenDims.x < size.x)
-			size.x = nativeScreenDims.x;
-		if (nativeScreenDims.y < size.y)
-			size.y = nativeScreenDims.y;
+		clipToScreenDims(size);
 		glfwSetWindowSize(activeWindow, size.x, size.y);
+		// Note: We don't set Window::size variable, since this resize will trigger the resize callback anyways.
 	}
 
 	/// Helper function for setPosition() that determines if the given window is visible on any monitor

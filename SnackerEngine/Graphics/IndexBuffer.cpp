@@ -33,11 +33,10 @@ namespace SnackerEngine
 		glObject = GLObject(GLObject::Type::BUFFER, id);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, glObject.getID());
 		// GL_ELEMENT_ARRAY_BUFFER for indices. STATIC_DRAW: see VertexBuffer header!
-		// TODO: maybe add more allowed modes (like DYNAMIC_DRAW)
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 		indexCount = static_cast<unsigned int>(indices.size());
-#ifdef _DEBUG
+#ifndef NDEBUG
 		unbind();
-#endif // _DEBUG
+#endif // NDEBUG
 	}
 }

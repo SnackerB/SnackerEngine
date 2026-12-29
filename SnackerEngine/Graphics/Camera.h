@@ -54,7 +54,7 @@ namespace SnackerEngine
 		void setNearPlane(float nearPlane) { this->nearPlane = nearPlane; }
 		void setFarPlane(float farPlane) { this->farPlane = farPlane; }
 		/// Callback function for window resize
-		void callbackWindowResize(const Vec2i& screenDims);
+		void callbackWindowResize(const Vec2i& windowSize);
 	};
 
 	/// Simple first person camera that can be controlled via mouse and keyboard.

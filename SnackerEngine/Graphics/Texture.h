@@ -52,7 +52,7 @@ namespace SnackerEngine
 		Texture& operator=(const Texture& other) noexcept;
 		Texture(const Texture& other) noexcept;
 		/// Binds this texture to the given slot
-		void bind(const unsigned int& slot = 0);
+		void bind(unsigned int slot = 0) const;
 		/// Unbinds all textures
 		static void unbind();
 		/// Returns the size of this texture
