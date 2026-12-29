@@ -19,7 +19,7 @@ namespace SnackerEngine
 	TextureManager::TextureData::~TextureData()
 	{
 		if (valid) {
-			GLCall(glDeleteTextures(1, &GPU_ID));
+			glDeleteTextures(1, &GPU_ID);
 		}
 	}
 
@@ -36,7 +36,7 @@ namespace SnackerEngine
 	TextureManager::TextureData& TextureManager::TextureData::operator=(TextureData&& other) noexcept
 	{
 		if (valid) {
-			GLCall(glDeleteTextures(1, &GPU_ID));
+			glDeleteTextures(1, &GPU_ID);
 		}
 		GPU_ID = other.GPU_ID;
 		referenceCount = other.referenceCount;
@@ -57,13 +57,13 @@ namespace SnackerEngine
 	void TextureManager::TextureData::bind(const unsigned int& slot) const
 	{
 		if (valid) {
-			GLCall(glActiveTexture(GL_TEXTURE0 + slot));
+			glActiveTexture(GL_TEXTURE0 + slot);
 			switch (textureType)
 			{
 			case SnackerEngine::Texture::TextureType::TEXTURE2D:
-				GLCall(glBindTexture(GL_TEXTURE_2D, GPU_ID)); break;
+				glBindTexture(GL_TEXTURE_2D, GPU_ID); break;
 			case SnackerEngine::Texture::TextureType::CUBEMAP:
-				GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, GPU_ID));  break;
+				glBindTexture(GL_TEXTURE_CUBE_MAP, GPU_ID);  break;
 			default:
 				break;
 			}
@@ -273,23 +273,23 @@ namespace SnackerEngine
 	bool setUpTextureData(SnackerEngine::TextureManager::TextureData& textureData, int nrComponents, int width, int height, void* data, const std::string& fullPath)
 	{
 		textureData.determineTextureDataFormat(nrComponents);
-		GLCall(glGenTextures(1, &textureData.GPU_ID));
-		GLCall(glBindTexture(GL_TEXTURE_2D, textureData.GPU_ID));
+		glGenTextures(1, &textureData.GPU_ID);
+		glBindTexture(GL_TEXTURE_2D, textureData.GPU_ID);
 		GLenum internalFormat = getInternalFormatGL(textureData.textureDataPrecision, textureData.textureDataFormat, textureData.textureDataType);
-		GLCall(glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), data));
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), data);
 		if (textureData.textureDataType == Texture::TextureDataType::FLOAT) {
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		}
 		else {
 			// Only generate mipmap for non hdr textures (TODO: Why?)
-			GLCall(glGenerateMipmap(GL_TEXTURE_2D));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
+			glGenerateMipmap(GL_TEXTURE_2D);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		}
 		// Set remaining parameters
 		textureData.size = Vec2i(width, height);
@@ -345,29 +345,29 @@ namespace SnackerEngine
 
 	static void createTexture2D(TextureManager::TextureData& textureData, const bool& mip)
 	{
-		GLCall(glGenTextures(1, &textureData.GPU_ID));
-		GLCall(glBindTexture(GL_TEXTURE_2D, textureData.GPU_ID));
+		glGenTextures(1, &textureData.GPU_ID);
+		glBindTexture(GL_TEXTURE_2D, textureData.GPU_ID);
 		GLenum internalFormat = getInternalFormatGL(textureData.textureDataPrecision, textureData.textureDataFormat, textureData.textureDataType);
-		GLCall(glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, textureData.size.x, textureData.size.y, 0, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), NULL));
-		GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
-		GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, textureData.size.x, textureData.size.y, 0, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		if (mip)
 		{
-			GLCall(glGenerateMipmap(GL_TEXTURE_2D));
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR));
+			glGenerateMipmap(GL_TEXTURE_2D);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		}
 		else
 		{
-			GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		}
-		GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		textureData.valid = true;
 	}
 
 	static void createTextureCubemap(TextureManager::TextureData& textureData, const bool& mip)
 	{
-		GLCall(glGenTextures(1, &textureData.GPU_ID));
-		GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, textureData.GPU_ID));
+		glGenTextures(1, &textureData.GPU_ID);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, textureData.GPU_ID);
 		GLenum internalFormatGL = getInternalFormatGL(textureData.textureDataPrecision, textureData.textureDataFormat, textureData.textureDataType);
 		GLenum formatGL = getFormatGL(textureData.textureDataFormat);
 		GLenum typeGL = getTypeGL(textureData.textureDataType);
@@ -375,19 +375,19 @@ namespace SnackerEngine
 		{
 			glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, internalFormatGL, textureData.size.x, textureData.size.y, 0, formatGL, typeGL, nullptr);
 		}
-		GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
-		GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
-		GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE));
+		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 		if (mip)
 		{
-			GLCall(glGenerateMipmap(GL_TEXTURE_CUBE_MAP));
-			GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR));
+			glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
+			glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		}
 		else
 		{
-			GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
+			glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		}
-		GLCall(glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
+		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		textureData.valid = true;
 	}
 	//======================================================================================================
@@ -438,9 +438,9 @@ namespace SnackerEngine
 	{
 		const TextureData& textureData = textureDataArray[texture.textureID];
 		textureData.bind();
-		GLCall(glTextureSubImage2D(textureData.GPU_ID, 0, 0, 0, textureData.size.x, textureData.size.y, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), data));
+		glTextureSubImage2D(textureData.GPU_ID, 0, 0, 0, textureData.size.x, textureData.size.y, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), data);
 		if (mip) {
-			GLCall(glGenerateMipmap(GL_TEXTURE_2D));
+			glGenerateMipmap(GL_TEXTURE_2D);
 		}
 	}
 
@@ -448,9 +448,9 @@ namespace SnackerEngine
 	{
 		const TextureData& textureData = textureDataArray[texture.textureID];
 		textureData.bind();
-		GLCall(glTextureSubImage2D(textureData.GPU_ID, 0, offset.x, offset.y, size.x, size.y, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), data));
+		glTextureSubImage2D(textureData.GPU_ID, 0, offset.x, offset.y, size.x, size.y, getFormatGL(textureData.textureDataFormat), getTypeGL(textureData.textureDataType), data);
 		if (mip) {
-			GLCall(glGenerateMipmap(GL_TEXTURE_2D));
+			glGenerateMipmap(GL_TEXTURE_2D);
 		}
 	}
 
@@ -458,7 +458,7 @@ namespace SnackerEngine
 	{
 		TextureData& textureData = textureDataArray[texture.textureID];
 		if (textureData.valid) {
-			GLCall(glDeleteTextures(1, &textureData.GPU_ID));
+			glDeleteTextures(1, &textureData.GPU_ID);
 		}
 		textureData.size = size;
 		if (textureData.textureType == Texture::TextureType::CUBEMAP) {
@@ -543,8 +543,8 @@ namespace SnackerEngine
 
 	void TextureManager::unbindAll()
 	{
-		GLCall(glBindTexture(GL_TEXTURE_2D, 0));
-		GLCall(glBindTexture(GL_TEXTURE_CUBE_MAP, 0));
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
 	}
 
 	void TextureManager::terminate()
@@ -600,7 +600,7 @@ namespace SnackerEngine
 	{
 		TextureDataBuffer buffer(texture);
 		texture.bind();
-		GLCall(glGetTexImage(GL_TEXTURE_2D, mipLevel, getFormatGL(buffer.textureDataFormat), getTypeGL(buffer.textureDataType), (void*)buffer.getDataPtr()));
+		glGetTexImage(GL_TEXTURE_2D, mipLevel, getFormatGL(buffer.textureDataFormat), getTypeGL(buffer.textureDataType), (void*)buffer.getDataPtr());
 		return buffer;
 	}
 
@@ -746,7 +746,7 @@ namespace SnackerEngine
 		framebuffer.finalize();
 		framebuffer.bindAsTarget();
 		target.bind();
-		GLCall(glCopyTexSubImage2D(GL_TEXTURE_2D, 0, offset.x, offset.y, 0, 0, sourceSize.x, sourceSize.y));
+		glCopyTexSubImage2D(GL_TEXTURE_2D, 0, offset.x, offset.y, 0, 0, sourceSize.x, sourceSize.y);
 		framebuffer.unbindAllTargets();
 	}
 
