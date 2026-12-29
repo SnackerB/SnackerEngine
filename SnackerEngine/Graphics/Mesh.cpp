@@ -3,6 +3,17 @@
 
 namespace SnackerEngine
 {
+
+	const VertexArray& Mesh::getVertexArray() const
+	{
+		return MeshManager::getMeshData(*this).va;
+	}
+
+	const IndexBuffer& Mesh::getIndexBuffer() const
+	{
+		return MeshManager::getMeshData(*this).ib;
+	}
+
 	Mesh::Mesh(MeshID meshID)
 		: meshID(meshID) 
 	{
@@ -31,16 +42,6 @@ namespace SnackerEngine
 		return MeshManager::getMeshData(*this).valid;
 	}
 
-	const VertexArray& Mesh::getVertexArray() const
-	{
-		return MeshManager::getMeshData(*this).va;
-	}
-
-	const IndexBuffer& Mesh::getIndexBuffer() const
-	{
-		return MeshManager::getMeshData(*this).ib;
-	}
-
 	VertexBuffer& Mesh::getVertexBuffer() const
 	{
 		return MeshManager::getMeshData(*this).vb;
@@ -50,4 +51,5 @@ namespace SnackerEngine
 	{
 		MeshManager::decreaseReferenceCount(*this);
 	}
+
 }

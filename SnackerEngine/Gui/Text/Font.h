@@ -30,7 +30,7 @@ namespace SnackerEngine
 		/// Binds this font. Should be called before rendering text
 		void bind(const unsigned int& slot = 0) const;
 		/// Unbinds all fonts
-		static void unBind();
+		static void unbind();
 		/// Returns the glyph with the given codepoint
 		Glyph getGlyph(const Unicode& codepoint);
 		/// returns the vertical distance between two lines

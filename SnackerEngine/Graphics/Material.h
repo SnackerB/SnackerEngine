@@ -24,7 +24,7 @@ namespace SnackerEngine
 		/// Binds this material. Should be called before doing other operations, eg. binding the material
 		void bind() const;
 		/// Unbinds all materials
-		void unBind() const;
+		void unbind() const;
 		/// Returns a const reference to the shader of this material
 		const Shader& getShader();
 		/// Destructor

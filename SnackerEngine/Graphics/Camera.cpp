@@ -1,7 +1,6 @@
 #include "Graphics/Camera.h"
 #include "Math/Utility.h"
-#include "Graphics/Renderer.h"
-#include "Core/Engine.h"
+#include "Graphics/Window.h"
 
 #include <GLFW/glfw3.h>
 #include <algorithm>
@@ -18,7 +17,7 @@ namespace SnackerEngine
 
 	Camera::Camera()
 	{
-		aspect = computeAspect(Renderer::getScreenDimensions());
+		aspect = computeAspect(Window::getSize());
 	}
 
 	Vec3f Camera::getDirection() const
@@ -91,11 +90,11 @@ namespace SnackerEngine
 		Vec3f direction = getDirection();
 		Vec3f right = getRight();
 		if (movingForward) velocity += direction;
-		else if (movingBackward) velocity -= direction;
+		if (movingBackward) velocity -= direction;
 		if (movingLeft) velocity -= right;
-		else if (movingRight) velocity += right;
+		if (movingRight) velocity += right;
 		if (movingUp) velocity += globalUp;
-		else if (movingDown) velocity -= globalUp;
+		if (movingDown) velocity -= globalUp;
 		velocity.normalize();
 		velocity *= speed;
 		position += velocity * static_cast<float>(dt);
@@ -106,12 +105,12 @@ namespace SnackerEngine
 		if (isMouseMovement == this->isMouseMovement) return;
 		if (isMouseMovement) {
 			// Enable mouse movement
-			Renderer::hideCursor();
-			lastMousePosition = Engine::getMousePosition();
+			Window::hideCursor();
+			lastMousePosition = Window::getMousePosition();
 		}
 		else {
 			// Disable mouse movement
-			Renderer::unhideCursor();
+			Window::showCursor();
 		}
 		this->isMouseMovement = isMouseMovement;
 	}
@@ -138,12 +137,12 @@ namespace SnackerEngine
 		{
 			switch (key)
 			{
-			case GLFW_KEY_W: movingForward = true; movingBackward = false; break;
-			case GLFW_KEY_S: movingBackward = true; movingForward = false; break;
-			case GLFW_KEY_A: movingLeft = true; movingRight = false; break;
-			case GLFW_KEY_D: movingRight = true; movingLeft = false; break;
-			case GLFW_KEY_E: movingUp = true; movingDown = false; break;
-			case GLFW_KEY_Q: movingDown = true;  movingUp = false; break;
+			case GLFW_KEY_W: movingForward = true; break;
+			case GLFW_KEY_S: movingBackward = true; break;
+			case GLFW_KEY_A: movingLeft = true; break;
+			case GLFW_KEY_D: movingRight = true; break;
+			case GLFW_KEY_E: movingUp = true; break;
+			case GLFW_KEY_Q: movingDown = true; break;
 			default: break;
 			}
 		}

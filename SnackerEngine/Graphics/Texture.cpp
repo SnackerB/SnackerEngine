@@ -44,7 +44,7 @@ namespace SnackerEngine
 		TextureManager::bind(*this);
 	}
 
-	void Texture::unBind()
+	void Texture::unbind()
 	{
 		TextureManager::unbindAll();
 	}

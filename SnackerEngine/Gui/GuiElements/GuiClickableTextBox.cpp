@@ -1,6 +1,6 @@
 #include "Gui/GuiElements/GuiClickableTextBox.h"
 #include "Utility/Keys.h"
-#include "Graphics/Renderer.h"
+#include "Graphics/Window.h"
 
 namespace SnackerEngine
 {
@@ -73,11 +73,11 @@ namespace SnackerEngine
 
 	void GuiClickableTextBox::callbackMouseEnter(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::HAND);
+		Window::setCursorShape(Window::CursorShape::HAND);
 	}
 
 	void GuiClickableTextBox::callbackMouseLeave(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+		Window::setCursorShape(Window::CursorShape::DEFAULT);
 	}
 }

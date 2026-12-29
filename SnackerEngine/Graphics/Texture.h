@@ -54,7 +54,7 @@ namespace SnackerEngine
 		/// Binds this texture to the given slot
 		void bind(const unsigned int& slot = 0);
 		/// Unbinds all textures
-		static void unBind();
+		static void unbind();
 		/// Returns the size of this texture
 		Vec2i getSize() const;
 		/// Checks wether this texture is validand corresponds to actual data on the GPU

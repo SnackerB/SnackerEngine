@@ -7,86 +7,59 @@
 
 namespace SnackerEngine
 {
-	VertexArray::VertexArray()
-		: valid(false), GPU_ID(0), layout{} {}
-
-	VertexArray::VertexArray(const VertexBufferLayout& layout)
-		: valid(false), GPU_ID(0), layout(layout) {}
-
-	VertexArray::VertexArray(const VertexBufferLayout& layout, const VertexBuffer& vb)
-		: valid(false), GPU_ID(0), layout(layout)
-	{
-		bindBuffer(vb);
-	}
-
-	VertexArray::VertexArray(VertexArray&& va) noexcept
-		: valid(va.valid), GPU_ID(va.GPU_ID), layout(va.layout)
-	{
-		// Reset the other va
-		va.valid = false;
-		va.GPU_ID = 0;
-		va.layout = {};
-	}
-
-	VertexArray& VertexArray::operator=(VertexArray&& va) noexcept
-	{
-		this->~VertexArray();
-		valid = va.valid;
-		GPU_ID = va.GPU_ID;
-		layout = va.layout;
-		// Reset the other va
-		va.valid = false;
-		va.GPU_ID = 0;
-		va.layout = {};
-		// Return reference to self
-		return *this;
-	}
-
-	VertexArray::~VertexArray()
-	{
-		if (valid) {
-			GLCall(glDeleteVertexArrays(1, &GPU_ID));
-		}
-	}
-
+	
 	void VertexArray::bind() const
 	{
-		if (valid) {
-			GLCall(glBindVertexArray(GPU_ID));
+		if (glObject.isValid()) {
+			glBindVertexArray(glObject.getID());
 		}
 		else {
-			warningLogger << LOGGER::BEGIN << "Tried to bind Vertex Array that was invalid!" << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Tried to bind invalid VertexArray." << LOGGER::ENDL;
 		}
 	}
 
 	void VertexArray::unbind()
 	{
-		GLCall(glBindVertexArray(0));
+		glBindVertexArray(0);
 	}
 
 	void VertexArray::bindBuffer(const VertexBuffer& buffer)
 	{
-		if (valid) {
-			warningLogger << LOGGER::BEGIN << "Tried to bind buffer to a vertexArray that was already initialized!" << LOGGER::ENDL;
+		if (glObject.isValid()) {
+			warningLogger << LOGGER::BEGIN << "Tried to bind buffer to an already initialized VertexArray." << LOGGER::ENDL;
 			return;
 		}
 		// Generate new vertexArray
-		GLCall(glGenVertexArrays(1, &GPU_ID));
-		// Bind it
-		GLCall(glBindVertexArray(GPU_ID));
+		unsigned int id = 0;
+		glGenVertexArrays(1, &id);
+		glObject = GLObject(GLObject::Type::VERTEX_ARRAY, id);
+		// Bind it and the buffer
+		glBindVertexArray(glObject.getID());
+		buffer.bind();
 		// go through layout and call VertexAttribPointer with the correct parameters
-		const auto& elements = layout.GetElements();
+		const auto& elements = layout.getElements();
 		unsigned int offset = 0;
 		for (unsigned int i = 0; i < elements.size(); i++)
 		{
 			const auto& element = elements[i];
-			GLCall(glEnableVertexAttribArray(i));
-			GLCall(glVertexAttribPointer(i, element.count, element.type,
-				element.normalized, layout.GetStride(), reinterpret_cast<const void*>(static_cast<std::size_t>(offset))));
-			offset += element.count * VertexBufferElement::GetSizeOfType(element.type);
+			glEnableVertexAttribArray(i);
+			unsigned int elementType = GL_FLOAT;
+			switch (element.type)
+			{
+			case VertexBufferElement::Type::FLOAT: elementType = GL_FLOAT; break;
+			case VertexBufferElement::Type::UNSIGNED_INT: elementType = GL_UNSIGNED_INT; break;
+			case VertexBufferElement::Type::UNSIGNED_BYTE: elementType = GL_UNSIGNED_BYTE; break;
+			default:
+				elementType = GL_FLOAT; break;
+			}
+			glVertexAttribPointer(i, element.count, elementType,
+				element.normalized, layout.getStride(), reinterpret_cast<const void*>(static_cast<std::size_t>(offset)));
+			offset += element.count * VertexBufferElement::getSizeOfType(element.type);
 		}
-		GLCall(glEnableVertexAttribArray(0));
-		valid = true;
+#ifdef _DEBUG
+		unbind();
+		VertexBuffer::unbind();
+#endif // _DEBUG
 	}
 
 	void VertexArray::bindBuffer(const VertexBuffer& buffer, VertexBufferLayout layout)

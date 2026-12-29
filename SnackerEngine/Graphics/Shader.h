@@ -29,7 +29,7 @@ namespace SnackerEngine
 		/// Binds this shader. Should be called before doing other operations, eg. setting uniforms
 		void bind() const;
 		/// Unbinds all shaders
-		static void unBind();
+		static void unbind();
 		/// Setting uniforms
 		template<typename T>
 		void setUniform(const std::string& name, const T& data) const;

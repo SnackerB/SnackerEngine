@@ -86,7 +86,7 @@ namespace SnackerEngine
 		FontManager::bind(*this);
 	}
 
-	void Font::unBind()
+	void Font::unbind()
 	{
 		FontManager::unbindAll();
 	}

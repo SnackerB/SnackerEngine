@@ -196,6 +196,7 @@
     <ClCompile Include="Graphics\VertexArray.cpp" />
     <ClCompile Include="Graphics\VertexBuffer.cpp" />
     <ClCompile Include="Graphics\VertexBufferLayout.cpp" />
+    <ClCompile Include="Graphics\Window.cpp" />
     <ClCompile Include="Gui\Group.cpp" />
     <ClCompile Include="Gui\GuiAnimatable.cpp" />
     <ClCompile Include="Gui\GuiElement.cpp" />
@@ -268,10 +269,10 @@
     <ClInclude Include="Graphics\Shader.h" />
     <ClInclude Include="Graphics\Texture.h" />
     <ClInclude Include="Graphics\TextureDataBuffer.h" />
-    <ClInclude Include="Graphics\TextureEnums.h" />
     <ClInclude Include="Graphics\VertexArray.h" />
     <ClInclude Include="Graphics\VertexBuffer.h" />
     <ClInclude Include="Graphics\VertexBufferLayout.h" />
+    <ClInclude Include="Graphics\Window.h" />
     <ClInclude Include="Gui\Group.h" />
     <ClInclude Include="Gui\GuiAnimatable.h" />
     <ClInclude Include="Gui\GuiElement.h" />

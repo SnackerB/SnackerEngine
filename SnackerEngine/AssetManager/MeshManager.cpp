@@ -146,7 +146,7 @@ namespace SnackerEngine
 	void MeshManager::unbindAll()
 	{
 		VertexArray::unbind();
-		IndexBuffer::unBind();
+		IndexBuffer::unbind();
 	}
 
 	void MeshManager::terminate()

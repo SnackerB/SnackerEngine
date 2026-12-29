@@ -118,8 +118,8 @@ namespace SnackerEngine
 
 	void MaterialManager::unbindAll()
 	{
-		Shader::unBind();
-		Texture::unBind();
+		Shader::unbind();
+		Texture::unbind();
 	}
 
 	void MaterialManager::terminate()

@@ -3,6 +3,7 @@
 #include "Math/Utility.h"
 #include "Gui/GuiManager.h"
 #include "Graphics/Renderer.h"
+#include "Graphics/Window.h"
 #include "Utility/Keys.h"
 
 namespace SnackerEngine
@@ -589,12 +590,12 @@ namespace SnackerEngine
 
 	void GuiEditBox::callbackMouseEnter(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::IBEAM);
+		Window::setCursorShape(Window::CursorShape::IBEAM);
 	}
 
 	void GuiEditBox::callbackMouseLeave(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+		Window::setCursorShape(Window::CursorShape::DEFAULT);
 	}
 
 	void GuiEditBox::update(const double& dt)

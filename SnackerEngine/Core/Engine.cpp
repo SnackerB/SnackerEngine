@@ -4,12 +4,12 @@
 #include "Core/Log.h"
 #include "Utility/Timer.h"
 #include "Gui/GuiManager.h"
+#include "Graphics/Window.h"
 
 #include <filesystem>
 #ifdef _WIN32
 #include <Windows.h>
 #endif
-#include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <cmath>
 #include <thread>
@@ -42,9 +42,9 @@ namespace SnackerEngine
 
 	void Engine::callbackWindowResize(GLFWwindow* window, int width, int height)
 	{
-		// If the window is minimized, do nothing (would otherwise report (0, 0) as window size)
-		if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) return;
-		onUpdateWindowSize(Vec2i(width, height));
+		if (!Window::onUpdateWindowSize(window, width, height)) return;
+		Renderer::changeViewPort(Window::getSize());
+		if (activeScene) activeScene->callbackWindowResize(Window::getSize());
 	}
 
 	void Engine::callbackWindowPosition(GLFWwindow* window, int posX, int posY)
@@ -70,16 +70,6 @@ namespace SnackerEngine
 		if (activeScene)
 		{
 			activeScene->callbackCharacterInput(codepoint);
-		}
-	}
-
-	void Engine::onUpdateWindowSize(Vec2i windowSize)
-	{
-		Renderer::screenDims = windowSize;
-		Renderer::changeViewPort(Renderer::screenDims);
-		if (activeScene)
-		{
-			activeScene->callbackWindowResize(windowSize);
 		}
 	}
 
@@ -144,11 +134,14 @@ namespace SnackerEngine
 		// Search for resource path
 		if (!determineResourcePath(settings.resourceFolderPath))
 			return false;
-		// Initialize Renderer class and create window
-		if (!Renderer::initialize(settings.windowSize.x, settings.windowSize.y, settings.windowName))
+		// Initialize Window and Renderer class, which also setup GLFW and glew
+		if (!Window::initialize(Vec2i(settings.windowSize.x, settings.windowSize.y), settings.windowName))
 			return false;
-		// Enable vSync and max frames per second
-		setVSync(settings.vSync);
+		if (!Renderer::initialize(settings.vSync)) {
+			Window::terminate();
+			return false;
+		}
+		// Set max frames per second
 		setMaxFramesPerSecond(settings.maxFramesPerSecond);
 		// Initialize AssetManager class
 		AssetManager::initialize();
@@ -156,13 +149,13 @@ namespace SnackerEngine
 		GuiManager::initialize();
 
 		// Register GLFW callbacks
-		glfwSetKeyCallback(Renderer::activeWindow, &callbackKeyboard);
-		glfwSetMouseButtonCallback(Renderer::activeWindow, &callbackMouseButton);
-		glfwSetCursorPosCallback(Renderer::activeWindow, &callbackMouseMotion);
-		glfwSetWindowSizeCallback(Renderer::activeWindow, &callbackWindowResize);
-		glfwSetWindowPosCallback(Renderer::activeWindow, &callbackWindowPosition);
-		glfwSetScrollCallback(Renderer::activeWindow, &callbackMouseScroll);
-		glfwSetCharCallback(Renderer::activeWindow, &callbackCharacterInput);
+		glfwSetKeyCallback(Window::activeWindow, &callbackKeyboard);
+		glfwSetMouseButtonCallback(Window::activeWindow, &callbackMouseButton);
+		glfwSetCursorPosCallback(Window::activeWindow, &callbackMouseMotion);
+		glfwSetWindowSizeCallback(Window::activeWindow, &callbackWindowResize);
+		glfwSetWindowPosCallback(Window::activeWindow, &callbackWindowPosition);
+		glfwSetScrollCallback(Window::activeWindow, &callbackMouseScroll);
+		glfwSetCharCallback(Window::activeWindow, &callbackCharacterInput);
 
 		// Initialize draw timer
 		drawTimer.setMaxBacklog(0.05);
@@ -178,12 +171,13 @@ namespace SnackerEngine
 		activeScene = nullptr;
 		GuiManager::terminate();
 		AssetManager::terminate();
-		Renderer::terminate();
+		// Note: Renderer doesn't need to be terminated.
+		Window::terminate();
 	}
 
 	void Engine::mainLoop()
 	{
-		while (!glfwWindowShouldClose(Renderer::activeWindow) && running)
+		while (!Window::shouldClose() && running)
 		{
 			if (nextScene) startNextScene();
 			// Compute time since last update
@@ -192,7 +186,7 @@ namespace SnackerEngine
 			lastUpdateTime = now;
 			// Update active scene
 			activeScene->update(dt);
-			if (glfwGetWindowAttrib(Renderer::activeWindow, GLFW_ICONIFIED)) {
+			if (Window::isMinimized()) {
 				// Window is minimized. We don't need to draw anything, but we should still
 				// wait s.t. we dont spin and use 100% of the CPU
 				glfwWaitEventsTimeout(1.0 / 120.0); // Also processes events
@@ -226,12 +220,6 @@ namespace SnackerEngine
 	{
 		nextScene = std::move(scene);
 	}
-
-	void Engine::setVSync(bool enable)
-	{
-		isEnabledVSync = enable;
-		glfwSwapInterval(enable ? 1 : 0);
-	}
 	
 	void Engine::setMaxFramesPerSecond(unsigned int framesPerSecond)
 	{
@@ -242,61 +230,17 @@ namespace SnackerEngine
 	{
 		return static_cast<unsigned int>(std::round(drawTimer.getFramesPerSecond()));
 	}
-
-	Vec2<unsigned int> Engine::getDPI()
-	{
-		float scaleX = 1.0f, scaleY = 1.0f;
-		glfwGetWindowContentScale(Renderer::activeWindow, &scaleX, &scaleY);
-		return Vec2<unsigned int>(static_cast<unsigned int>(scaleX * 96.0f), static_cast<unsigned int>(scaleY * 96.0f));
-	}
-
-	Vec2d Engine::getMousePosition()
-	{
-		Vec2d position{};
-		glfwGetCursorPos(Renderer::activeWindow, &position.x, &position.y);
-		return position;
-	}
-
-	void Engine::setWindowSize(Vec2i windowSize)
-	{
-		// Clip window to native screen dimensions if it is too large
-		Vec2i nativeScreenDims = Renderer::getNativeScreenDimensions();
-		if (nativeScreenDims.x < windowSize.x)
-			windowSize.x = nativeScreenDims.x;
-		if (nativeScreenDims.y < windowSize.y)
-			windowSize.y = nativeScreenDims.y;
-		glfwSetWindowSize(Renderer::activeWindow, windowSize.x, windowSize.y);
-	}
-
-	/// Helper function for setWindowPosition that determines if the given window is visible on any monitor
-	static bool isOnAnyMonitor(Vec2i position, Vec2i size)
-	{
-		int monitorCount = 0;
-		GLFWmonitor** monitors = glfwGetMonitors(&monitorCount);
-		for (int i = 0; i < monitorCount; ++i) {
-			int x, y, width, height;
-			glfwGetMonitorWorkarea(monitors[i], &x, &y, &width, &height);
-			if (position.x < x + width && position.x + size.x > x && position.y >= y && position.y < y + height) return true;
-		}
-		return false;
-	}
 	
-	void Engine::setWindowPosition(Vec2i windowPosition)
-	{
-		if (!isOnAnyMonitor(windowPosition, Renderer::screenDims)) return;
-		glfwSetWindowPos(Renderer::activeWindow, windowPosition.x, windowPosition.y);
-	}
-
 	std::optional<std::string> Engine::getClipboardString()
 	{
-		const char* text = glfwGetClipboardString(Renderer::activeWindow);
+		const char* text = glfwGetClipboardString(Window::activeWindow);
 		if (text) return std::string(text);
 		return std::nullopt;
 	}
 
 	void Engine::setClipboardString(const std::string& string)
 	{
-		glfwSetClipboardString(Renderer::activeWindow, string.c_str());
+		glfwSetClipboardString(Window::activeWindow, string.c_str());
 	}
 
 	void Engine::stopEngine()

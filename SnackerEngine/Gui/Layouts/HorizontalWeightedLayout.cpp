@@ -1,5 +1,5 @@
 #include "Gui/Layouts/HorizontalWeightedLayout.h"
-#include "Graphics/Renderer.h"
+#include "Graphics/Window.h"
 #include "Utility/Keys.h"
 
 namespace SnackerEngine
@@ -181,7 +181,7 @@ namespace SnackerEngine
 				signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_BUTTON_ON_ELEMENT);
 				signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_ENTER);
 				signOffEvent(SnackerEngine::GuiElement::CallbackType::MOUSE_LEAVE);
-				Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+				Window::setCursorShape(Window::CursorShape::DEFAULT);
 			}
 		}
 	}
@@ -445,11 +445,11 @@ namespace SnackerEngine
 
 	void GuiHorizontalWeightedLayout::callbackMouseEnter(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::HRESIZE);
+		Window::setCursorShape(Window::CursorShape::HRESIZE);
 	}
 
 	void GuiHorizontalWeightedLayout::callbackMouseLeave(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+		Window::setCursorShape(Window::CursorShape::DEFAULT);
 	}
 }

@@ -18,7 +18,7 @@ namespace SnackerEngine
 		float yaw{ degToRad(180.0f) };
 		/// Field of view along y-axis of the camera
 		float fovy{ degToRad(45.0f) };
-		/// Aspect ratio of the screen. This is computed from Renderer in the constructor.
+		/// Aspect ratio of the screen. This is computed from Window in the constructor.
 		float aspect{ 0.0f };
 		/// Near clipping plane
 		float nearPlane{ 0.1f };

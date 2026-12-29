@@ -2,33 +2,26 @@
 
 #include "Graphics/VertexBufferLayout.h"
 #include "Graphics/VertexBuffer.h"
+#include "Graphics/GLObject.h"
 
 namespace SnackerEngine
 {
+
+	/// A VertexArray contains information on how the vertices are stored in a VertexBuffer, e.g. the dimension
+	/// of the vertex vectors.
 	class VertexArray {
-		/// This is set to true if this VertexArray object is valid and corresponds to data on the GPU
-		bool valid;
-		/// GPU ID of this VertexArray object
-		unsigned int GPU_ID;
+		GLObject glObject{ GLObject::Type::VERTEX_ARRAY, 0 };
 		/// The layout of this VertexArray object
-		VertexBufferLayout layout;
+		VertexBufferLayout layout{};
 	public:
 		/// Default constructor. A buffer and layout should be bound to finalize the VertexArray object before using it
-		VertexArray();
-		/// Contructor using a layout. A buffer should be bound to finalize the VertexArray object before using it
-		VertexArray(const VertexBufferLayout& layout);
+		VertexArray() = default;
+		/// Constructor using a layout. A buffer should be bound to finalize the VertexArray object before using it
+		VertexArray(const VertexBufferLayout& layout)
+			: layout{ layout } {}
 		/// Constructor using a layout and a buffer. Will directly be valid and usable!
-		VertexArray(const VertexBufferLayout& layout, const VertexBuffer& vb);
-		/// Move constructor
-		VertexArray(VertexArray&& va) noexcept;
-		/// Deleted copy constructor
-		VertexArray(VertexArray& va) = delete;
-		/// Move assignment operator
-		VertexArray& operator=(VertexArray&& va) noexcept;
-		/// Deleted copy assignment operator
-		VertexArray& operator=(VertexArray& va) = delete; 
-		/// Destructor
-		~VertexArray();
+		VertexArray(const VertexBufferLayout& layout, const VertexBuffer& vb)
+			: layout{ layout } { bindBuffer(vb); }
 		/// Binds this VertexArray object
 		void bind() const;
 		/// Unbinds all VertexArray objects
@@ -37,8 +30,9 @@ namespace SnackerEngine
 		void bindBuffer(const VertexBuffer& buffer);
 		/// Specifies a layout and binds a buffer, finalizing this VertexArray object
 		void bindBuffer(const VertexBuffer& buffer, VertexBufferLayout layout);
-
-		bool isValid() { return valid; };
-		const VertexBufferLayout& getLayout() { return layout; };
+		/// Getters
+		bool isValid() const { return glObject.isValid(); };
+		const VertexBufferLayout& getLayout() const { return layout; };
 	};
+
 }

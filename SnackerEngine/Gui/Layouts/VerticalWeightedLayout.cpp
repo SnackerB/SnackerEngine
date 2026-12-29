@@ -1,5 +1,5 @@
 #include "Gui/Layouts/VerticalWeightedLayout.h"
-#include "Graphics/Renderer.h"
+#include "Graphics/Window.h"
 #include "Utility/Keys.h"
 
 namespace SnackerEngine
@@ -160,7 +160,7 @@ namespace SnackerEngine
 	void GuiVerticalWeightedLayout::setAllowMoveBorders(bool allowMoveBorders)
 	{
 		if (isResizing) stopResizing();
-		if (!allowMoveBorders) Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+		if (!allowMoveBorders) Window::setCursorShape(Window::CursorShape::DEFAULT);
 		this->allowMoveBorders = allowMoveBorders;
 	}
 
@@ -423,11 +423,11 @@ namespace SnackerEngine
 
 	void GuiVerticalWeightedLayout::callbackMouseEnter(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::VRESIZE);
+		Window::setCursorShape(Window::CursorShape::VRESIZE);
 	}
 
 	void GuiVerticalWeightedLayout::callbackMouseLeave(const Vec2d& position)
 	{
-		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+		Window::setCursorShape(Window::CursorShape::DEFAULT);
 	}
 }

@@ -13,7 +13,7 @@
 #include <concepts>
 #include "External/nlohmann_json/json.hpp"
 
-/// Forward declaration of GLFWindow struct
+/// Forward declaration of GLFWwindow struct
 struct GLFWwindow;
 
 namespace SnackerEngine
@@ -47,11 +47,8 @@ namespace SnackerEngine
 		inline static std::chrono::steady_clock::time_point lastUpdateTime{};
 		/// bool that decides if the engine is currently running
 		inline static bool running = false;
-		/// Whether vSync is turned on
-		inline static bool isEnabledVSync = true;
 		/// Timer for capping draw fps.
 		inline static Timer drawTimer{};
-
 		/// Determines the resource path. Prints info/error about the location of the path
 		static bool determineResourcePath(const std::string& resourceFolderPath = "");
 		/// Callback functions
@@ -62,13 +59,10 @@ namespace SnackerEngine
 		static void callbackWindowPosition(GLFWwindow* window, int posX, int posY);
 		static void callbackMouseScroll(GLFWwindow* window, double xoffset, double yoffset);
 		static void callbackCharacterInput(GLFWwindow* window, unsigned int codepoint);
-		/// Helper function that sets the window size
-		static void onUpdateWindowSize(Vec2i windowSize);
 		/// Helper function that searches all resource folders for the given file. 
 		/// Returns the full path if the file was found.
 		static std::optional<std::string> findInResourceFolders(std::string_view path);
-
-		/// Initializes the engine and creates a window
+		/// Initializes the engine
 		static bool initialize(const EngineSettings& settings);
 		/// Destroys all scenes and terminates the engine
 		static void terminate();
@@ -77,27 +71,17 @@ namespace SnackerEngine
 		/// Destroys the active scene and starts the next scene
 		static void startNextScene();
 	public:
+		/// Deleted constructor: this is a purely static class!
+		Engine() = delete;
 		/// Starts the engine with a scene of the given type and runs it until the window is closed or stopEngine() is
 		/// called. The scene is constructed with the given arguments. Returns 0, or -1 if the engine could not be started.
 		template<std::derived_from<Scene> FirstScene, typename... Args>
 		static int run(const EngineSettings& settings, Args&&... args);
 		/// Replaces the active scene. This can be called at any time, the change happens before the next update.
 		static void changeScene(std::unique_ptr<Scene> scene);
-		/// Enables or disables vSync. Only call while Engine is running.
-		static void setVSync(bool enable);
-		/// Returns whether vSync is enabled
-		static bool getVSync() { return isEnabledVSync; }
 		/// Limits the frame rate, 0 means no limit. Works together with vSync.
 		static void setMaxFramesPerSecond(unsigned int framesPerSecond);
 		static unsigned int getMaxFramesPerSecond();
-		/// Returns the x and y dpi of the monitor the engine is run on
-		static Vec2<unsigned int> getDPI();
-		/// Returns the mouse position
-		static Vec2d getMousePosition();
-		/// Sets the window size
-		static void setWindowSize(Vec2i windowSize);
-		/// Sets the window position
-		static void setWindowPosition(Vec2i windowPosition);
 		/// Returns the current string stored in the clipboard
 		static std::optional<std::string> getClipboardString();
 		/// Sets the given string to be stored in the clipboard
@@ -120,8 +104,6 @@ namespace SnackerEngine
 		static std::optional<nlohmann::json> loadJsonRelativeToResourcePath(std::string_view path);
 		/// Saves json into a file relative to the resource path. Returns true on success
 		static bool saveJsonRelativeToResourcePath(const nlohmann::json& json, const std::string& path);
-		/// Deleted constructor: this is a static class!
-		Engine() = delete;
 	};
 
 	template<std::derived_from<Scene> FirstScene, typename ...Args>

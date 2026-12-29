@@ -37,7 +37,7 @@ namespace SnackerEngine
 		MaterialManager::bind(*this);
 	}
 
-	void Material::unBind() const
+	void Material::unbind() const
 	{
 		MaterialManager::unbindAll();
 	}

@@ -63,7 +63,7 @@ namespace SnackerEngine
 		ShaderManager::bind(*this);
 	}
 
-	void Shader::unBind()
+	void Shader::unbind()
 	{
 		ShaderManager::unbindAll();
 	}

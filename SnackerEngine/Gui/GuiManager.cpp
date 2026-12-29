@@ -1,8 +1,8 @@
 #include "Gui/GuiManager.h"
 #include "Graphics/Renderer.h"
+#include "Graphics/Window.h"
 #include "Graphics/Meshes/Square.h"
 #include "Graphics/Meshes/Triangle.h"
-#include "Core/Engine.h"
 
 #include "GuiElements/GuiPanel.h"
 #include "GuiElements/GuiTextBox.h"
@@ -436,7 +436,7 @@ namespace SnackerEngine
 
 	void GuiManager::computeViewAndProjection()
 	{
-		screenDims = Renderer::getScreenDimensions();
+		screenDims = Window::getSize();
 		viewMatrix = Mat4f::Identity();
 		projectionMatrix = Mat4f::TranslateAndScale({ -1.0f, 1.0f, 0.0f }, { 2.0f / static_cast<float>(screenDims.x), 2.0f / static_cast<float>(screenDims.y), 0.0f });
 		// TODO: For now this is only for GUI on screen. Later adapt this so that gui can be displayed anywhere!
@@ -781,7 +781,7 @@ namespace SnackerEngine
 		/// Default shader for displaying vector graphics is the msdf shader
 		GuiVectorGraphicImage::defaultVectorGraphicImageShader = Shader("shaders/gui/msdfShader.shader");
 		/// Compute default parameters based on GuiScale
-		double guiScale = Engine::getDPI().y / 250.0;
+		double guiScale = Window::getDPI().y / 250.0;
 		recomputeDefaultGuiElementValues(guiScale);
 	}
 
@@ -830,13 +830,13 @@ namespace SnackerEngine
 		// Compute view and projection matrix
 		computeViewAndProjection();
 		// Initialize parent GuiElement
-		ownedGuiElements[parentElement] = std::make_unique<GuiElement>(Vec2i(0, 0), Renderer::getScreenDimensions(), GuiElement::ResizeMode::RESIZE_RANGE);
+		ownedGuiElements[parentElement] = std::make_unique<GuiElement>(Vec2i(0, 0), Window::getSize(), GuiElement::ResizeMode::RESIZE_RANGE);
 		ownedGuiElements[parentElement]->guiID = 0;
 		ownedGuiElements[parentElement]->parentID = -1;
 		ownedGuiElements[parentElement]->guiManager = this;
 		registeredGuiElements[parentElement] = ownedGuiElements[parentElement].get();
 		// Computes screen dims
-		screenDims = Renderer::getScreenDimensions();
+		screenDims = Window::getSize();
 	}
 
 	GuiManager::~GuiManager()
@@ -930,7 +930,7 @@ namespace SnackerEngine
 			}
 		}
 		namedElements.clear();
-		Renderer::setCursorShape(Renderer::CursorShape::DEFAULT);
+		Window::setCursorShape(Window::CursorShape::DEFAULT);
 	}
 
 	void GuiManager::setUniformViewAndProjectionMatrices(const Shader& shader) const

@@ -86,8 +86,11 @@ namespace SnackerEngine
 
 	bool isOfType(const nlohmann::json& json, JsonTag<Color3f> tag);
 	bool isOfType(const nlohmann::json& json, JsonTag<Color4f> tag);
+	/// Note: Whole numbers in JSON mean 0 to 255, decimal numbers 0 to 1. 
+	/// Accordingly, `[1, 1, 1]` is almost black, but `[1.0, 1.0, 1.0]` is white.
 	Color3f parseJson(const nlohmann::json& json, JsonTag<Color3f> tag);
 	Color4f parseJson(const nlohmann::json& json, JsonTag<Color4f> tag);
 	/// Specializations of interpolate (defined in Color.cpp)
 	template<> Color3f interpolate(const Color3f& a, const Color3f& b, double percentage);
+	template<> Color4f interpolate(const Color4f& a, const Color4f& b, double percentage);
 }
