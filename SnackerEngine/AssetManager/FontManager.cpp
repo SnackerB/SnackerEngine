@@ -148,7 +148,7 @@ namespace SnackerEngine
         fontDataArray[fontID].dynamicAtlas.add(fontDataArray[fontID].glyphs.data(), static_cast<int>(fontDataArray[fontID].glyphs.size()));
 
         msdfgen::BitmapConstRef<msdf_atlas::byte, 3>& storageRef = (msdfgen::BitmapConstRef<msdf_atlas::byte, 3>&)fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage();
-        fontDataArray[fontID].msdfTexture = Texture::Create2D(Vec2i(storageRef.width, storageRef.height));
+        fontDataArray[fontID].msdfTexture = Texture(Vec2i(storageRef.width, storageRef.height), TextureFormat::RGB8);
         GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
         TextureManager::fillTexture2D(fontDataArray[fontID].msdfTexture, storageRef.pixels);
         GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
@@ -277,10 +277,12 @@ namespace SnackerEngine
         }
         fontData.dynamicAtlas.add(fontData.glyphs.data(), static_cast<unsigned int>(fontData.glyphs.size()), false, false);
         // Load texture
-        auto result = Texture::Load2D(path+".png");
-        fontData.msdfTexture = result.first;
-        infoLogger << LOGGER::BEGIN << "Successfully loaded font at " << path << LOGGER::ENDL;
-        return result.second;
+        fontData.msdfTexture = Texture(path + ".png");
+        if (fontData.msdfTexture.isValid()) {
+            infoLogger << LOGGER::BEGIN << "Successfully loaded font at " << path << LOGGER::ENDL;
+            return true;
+        }
+        return false;
     }
 
     bool FontManager::saveFontDataInFile(const FontID& fontID, const std::string& path)
@@ -289,7 +291,7 @@ namespace SnackerEngine
         std::string fullPath = Engine::getDefaultResourcePath() + path;
         bool success = msdf_atlas::exportJSON(&fontData.fontGeometry, 1, 1, fontData.pixelRange, fontData.msdfTexture.getSize().x, fontData.msdfTexture.getSize().y, msdf_atlas::ImageType::MSDF, msdf_atlas::YDirection::TOP_DOWN, fullPath.c_str(), true);
         if (!success) return false;
-        success = fontData.msdfTexture.saveInFile(path+".png", true);
+        success = fontData.msdfTexture.writeToFile(path+".png", true);
         return success;
     }
 

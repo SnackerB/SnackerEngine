@@ -49,6 +49,9 @@ namespace SnackerEngine
 		enableBlending();
 		// Enable/disable vSync
 		setVSync(vSync);
+		// The rows of our images have no gaps
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // when uploading
+		glPixelStorei(GL_PACK_ALIGNMENT, 1); // when reading back
 		// Successfully initialized!
 		return true;
 	}

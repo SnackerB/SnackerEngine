@@ -1,6 +1,5 @@
 #include "Graphics/FrameBuffer.h"
 #include "Core/Log.h"
-#include "AssetManager/TextureManager.h"
 #include "Graphics/Renderer.h"
 #include "Graphics/Window.h"
 
@@ -59,7 +58,7 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Textures have to be initialized before using with a FrameBuffer." << LOGGER::ENDL;
 			return;
 		}
-		if (TextureManager::getTextureData(texture).textureType == Texture::TextureType::CUBEMAP) {
+		if (texture.getType() == TextureType::CUBEMAP) {
 			// TODO: Support cubemaps. Each side has to be attached and drawn separately
 			warningLogger << LOGGER::BEGIN << "FrameBuffers don't support cubemaps yet." << LOGGER::ENDL;
 			return;
@@ -94,7 +93,7 @@ namespace SnackerEngine
 			}
 		}
 		// Bind texture
-		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, TextureManager::getTextureData(texture).GPU_ID, 0);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture.getTextureID(), 0);
 		// Check status
 		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
 			warningLogger << LOGGER::BEGIN << "FrameBuffer is not complete." << LOGGER::ENDL;

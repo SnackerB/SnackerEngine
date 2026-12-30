@@ -2,7 +2,6 @@
 #include "Gui/Text/Font.h"
 #include "Core/Log.h"
 #include "Graphics/TextureDataBuffer.h"
-#include "AssetManager/TextureManager.h"
 #include "AssetManager/FontManager.h"
 #include "Core/Assert.h"
 

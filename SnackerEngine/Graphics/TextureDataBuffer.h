@@ -1,58 +1,66 @@
 #pragma once
 
-#include "Graphics/Texture.h"
+#include "Graphics/TextureFormat.h"
 #include "Math/Vec.h"
 #include "Utility/Buffer.h"
 
-#include <cstddef>
-#include <vector>
 #include <optional>
-#include <bit>
+#include <string>
+#include <initializer_list>
 
 namespace SnackerEngine
 {
-	/// Class that works as a buffer for textureData. Each single pixel can be modified seperately
+	
+	/// Class that works as a buffer for textureData on the CPU. 
+	/// Each pixel can be modified separately
 	class TextureDataBuffer : public Buffer
 	{
-		/// TextureManager needs friend access
-		friend class TextureManager;
-		Texture::TextureDataType textureDataType = Texture::TextureDataType::UNSIGNED_BYTE;
-		Texture::TextureDataPrecision textureDataPrecision = Texture::TextureDataPrecision::PRECISION_NOT_SPECIFIED;
-		Texture::TextureDataFormat textureDataFormat = Texture::TextureDataFormat::RGBA;
+		/// The texture format
+		TextureFormat format{};
 		/// Size of the buffer in pixels
-		Vec2i size2D = Vec2i();
-		/// Stride between neighbouring elements, in bytes
-		unsigned int stride = 0;
-		// padding in bytes after each row necessary for OpenGL texture Storage
-		unsigned int padding = 0;
-		/// Number of bytes per element (PRECISION_32: bytesPerElement = 4, PRECISION_16: bytesPerElement = 2,
-		/// else: bytesPerElement = 1)
-		unsigned int bytesPerElement = 1;
-		/// Helper function that computes the index into the storageArray of a 2D position
-		unsigned int computeIndex(const Vec2i& position) const;
-		/// Helper function that sets a value starting at the given index. Automatically uses the correct precision
-		void setSingleValue(const unsigned int& index, const int& value);
-		void setSingleValue(const unsigned int& index, const float& value);
-		/// Computes the size of the data storage, given the other member variables
-		unsigned int computeDataStorageSize();
+		Vec2i size2D{};
+		/// Helper function that computes the index of the first byte of a pixel in the buffer.
+		std::size_t computeIndex(const Vec2i& position) const;
+		/// Helper function that sets a value starting at the given index.
+		void setValue(std::size_t index, int value);
+		void setValue(std::size_t index, float value);
+		/// Helper function that checks and sets all channels of a pixel
+		template<typename T>
+		void setChannels(const Vec2i& position, std::initializer_list<T> values);
 	public:
 		/// Default constructor
 		TextureDataBuffer() = default;
-		/// Constructor using different enums to fully specify the type of texture
-		TextureDataBuffer(const Texture::TextureDataType& textureDataType, const Texture::TextureDataPrecision& textureDataPrecision,
-			const Texture::TextureDataFormat& textureDataFormat, const Vec2i& size);
-		/// Constructor that creates a buffer having the same data types and size as a given texture
-		TextureDataBuffer(const Texture& texture);
-		/// Constructor that creates a buffer having the same data types as a given texture, but a different size
-		TextureDataBuffer(const Texture& texture, const Vec2i& size);
-		/// Sets a single pixel.
+		/// Constructs a black TextureDataBuffer (all pixels set to zero) with the given format and size.
+		TextureDataBuffer(TextureFormat format, const Vec2i& size);
+		/// Loads an image file from a path relative to the resource directory. 
+		/// Returns an empty optional if something went wrong.
+		static std::optional<TextureDataBuffer> loadFromFile(const std::string& path);
+		/// Tries to load texture data from the raw data stored in the buffer, as if it was directly 
+		/// read from a file. Returns an empty optional if something went wrong.
+		/// The name is only for error printing if loading failed.
+		static std::optional<TextureDataBuffer> loadFromRawData(ConstantBufferView bufferView, const std::string& name = "");
+		/// Writes this buffer to a file. TODO: Comment about file types
+		bool writeToFile(std::string path) const;
+		/// Getters
+		TextureFormat getFormat() const { return format; }
+		Vec2i getSize2D() const { return size2D; }
+		int getWidth() const { return size2D.x; }
+		int getHeight() const { return size2D.y; }
+		/// Returns the same TextureDataBuffer, but flipped vertically
+		TextureDataBuffer getVerticallyFlipped() const;
+		/// Sets a single pixel. The type must match the format, e.g. Vec3i for RGB8 or float for R32F.
 		template<typename T>
 		void setPixel(const Vec2i& position, const T& value);
-		/// Tries to load texture data from the given path and store it in a TextureBufferObject
-		static std::optional<TextureDataBuffer> loadTextureDataBuffer2D(const std::string& path);
-		/// Tries to load texture data from the raw data stored in the buffer, as if it was directly copied from a file.
-		/// The filename has to be given, because the loading can switch between different compression techniques based
-		/// on the file type.
-		static std::optional<TextureDataBuffer> loadTextureDataBuffer2DFromRawData(const SnackerEngine::ConstantBufferView& bufferView, const std::string filename);
 	};
+
+	/// Specializations for all supported pixel types (defined in TextureDataBuffer.cpp)
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const int& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const Vec2i& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const Vec3i& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const Vec4i& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const float& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const Vec2f& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const Vec3f& value);
+	template<> void TextureDataBuffer::setPixel(const Vec2i& position, const Vec4f& value);
+
 }

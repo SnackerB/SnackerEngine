@@ -3,6 +3,15 @@
 #include "Math/Vec.h"
 #include "Utility/Buffer.h"
 #include "Utility/Json.h"
+#include "Graphics/TextureFormat.h"
+#include "Graphics/TextureDataBuffer.h"
+
+#include <memory>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+#include <array>
 
 namespace SnackerEngine
 {
@@ -10,18 +19,12 @@ namespace SnackerEngine
 	/// Forward declaration of TextureData: the data shared by all copies of a texture
 	struct TextureData;
 
-	/// Forward declaration of TextureDataBuffer. TODO
-	class TextureDataBuffer;
+	/// Implemented texture types
+	enum class TextureType { TEXTURE2D, CUBEMAP };
 
 	class Texture {
-	public:
-		/// Implemented texture types
-		enum class TextureType { TEXTURE2D, CUBEMAP };
-		/// Implemented texture formats. Each format defines which channels are present and
-		/// how many bits are used per channel (8: whole numbers from 0 to 255, 32F: floats (hdr))
-		enum class TextureFormat { R8, RG8, RGB8, RGBA8, R32F, RG32F, RGB32F, RGBA32F };
-	private:
 		friend class AssetManager;
+		friend class FrameBuffer;
 		/// Is nullptr if the texture could not be loaded. In this case, the default texture is used
 		std::shared_ptr<TextureData> data{ nullptr };
 		/// path to the default texture (relative to resource directory)
@@ -29,67 +32,70 @@ namespace SnackerEngine
 		/// The default TextureData that is used instead of invalid textures.
 		inline static std::shared_ptr<TextureData> defaultData{ nullptr };
 		/// Map storing loaded textures to avoid loading a texture again that is already in use.
+		/// The keys are the texture path, and for textures without mipmaps, path + "|nomip"
 		inline static std::unordered_map<std::string, std::weak_ptr<TextureData>> loadedData;
+		/// Vector keeping track of all loaded and generated textures.
+		inline static std::vector<std::weak_ptr<TextureData>> allTextures;
 		/// Returns the ID of the texture on the GPU
 		unsigned int getTextureID() const;
 		/// Loads the default texture. Is called in AssetManager::initialize().
 		static void initialize();
 		/// Terminates texture handling. Is called in AssetManager::terminate().
 		static void terminate();
+		/// Helper constructor
+		Texture(std::shared_ptr<TextureData> data)
+			: data{ data } {}
+		/// Helper function that computes the key for loadedData
+		static std::string getKey(const std::string& name, bool mip) { return mip ? name : name + "|nomip"; }
+		/// Helper function that looks for a loaded texture. Returns nullptr if there is none
+		static std::shared_ptr<TextureData> findLoaded(const std::string& key);
+		/// Helper function that creates an empty texture on the GPU
+		static std::shared_ptr<TextureData> create(const Vec2i& size, TextureFormat format, bool mip, TextureType type, const std::string& name = "");		
 	public:
-		//// Default constructor
-		Texture();
-		/// Copy constructor and assignment operator
-		Texture& operator=(const Texture& other) noexcept;
-		Texture(const Texture& other) noexcept;
+		Texture() = default;
+		/// Loads a 2D texture from a file. Mipmaps are smaller copies of the image. Use mip = true if the texture can be
+		/// shown much smaller than its real size (e.g. on 3D objects), otherwise it flickers. Use mip = false if it's always
+		/// shown at about its real size or larger. Mipmaps need about 1/3 more memory
+		explicit Texture(const std::string& path, bool mip = true);
+		/// Loads a 2D texture from a buffer. The buffer should contain raw data as if it was read from a file.
+		/// The filename is only used for messages and for the list of all textures
+		explicit Texture(ConstantBufferView buffer, const std::string& name = "", bool mip = true);
+		/// Creates an empty texture with the given size, format and type
+		explicit Texture(const Vec2i& size, TextureFormat format = TextureFormat::RGB8, bool mip = true, TextureType type = TextureType::TEXTURE2D);
+		/// Creates a 2D texture from the given TextureDataBuffer
+		explicit Texture(const TextureDataBuffer& buffer, bool mip = true);
+		/// Loads a cubemap from six square images. Order: right (+x), left (-x), top (+y), bottom (-y), front (+z), back (-z)
+		static Texture loadCubemap(const std::array<std::string, 6>& paths, bool mip = true);
+		/// Creates a cubemap from six square TextureDataBuffers, in the same order
+		static Texture createCubemap(const std::array<TextureDataBuffer, 6>& sides, bool mip = true);
+		/// Getters
+		TextureType getType() const;
+		TextureFormat getFormat() const;
+		Vec2i getSize() const;
+		int getWidth() const;
+		int getHeight() const;
+		/// Checks wether this texture is valid and corresponds to actual data on the GPU
+		bool isValid() const { return data != nullptr; }
 		/// Binds this texture to the given slot
 		void bind(unsigned int slot = 0) const;
-		/// Unbinds all textures
+		/// Unbinds the texture in the slot that was used last
 		static void unbind();
-		/// Returns the size of this texture
-		Vec2i getSize() const;
-		/// Checks wether this texture is validand corresponds to actual data on the GPU
-		bool isValid() const;
-		/// returns the texture ID
-		TextureID getTextureID() const { return textureID; };
-		
-		/// Destructor
-		~Texture();
-		//==================================================================================================
-		/// Special constructors
-		//==================================================================================================
-		/// Tries to load a texture from a given path. Looks relative to the resources directory
-		/// Returns the texture and true if successfull, and the missingTexture and false if not.
-		static std::pair<Texture, bool> Load2D(const std::string& path, const bool& persistent = false);
-		/// Tries to load a texture from a given buffer holding the raw data, as if the raw data was
-		/// read from a file. The filename is necessary because of the ending of the image file. Returns
-		/// the texture and true if successfull, and the missingTexture and false if not
-		static std::pair<Texture, bool> Load2DFromRawData(const ConstantBufferView& buffer, const std::string& fileName);
-		/// Creates a new 2D texture with the given dimensions and dataFormat. 
-		static Texture Create2D(const Vec2i& dimensions,
-			const TextureDataFormat& dataFormat = TextureDataFormat::RGB, const bool& mip = true);
-		/// Creates a new 2D floating point (hdr) texture with the given dimensions and dataFormat. Uses a higher precision
-		static Texture CreateFloat2D(const Vec2i& dimensions,
-			const TextureDataFormat& dataFormat = TextureDataFormat::RGB, const bool& mip = true);
-		/// Creates a new cubemap texture with the given dimensions and dataFormat. 
-		static Texture CreateFloatCubemap(const Vec2i& dimensions,
-			const TextureDataFormat& dataFormat = TextureDataFormat::RGB, const bool& mip = true);
-		static Texture CreateFromBuffer(TextureDataBuffer& buffer, const bool& mip = true);
-		//==================================================================================================
-		// Functions manipulating the texture
-		//==================================================================================================
-		/// Fills this texture with the given data. The data must match the textures size and dataType
-		void fill2D(TextureDataBuffer& textureDataBuffer, const bool& mip = true);
-		/// Fills this texture with the given data, placed at a given offset vector. The data must match the textures size and dataType
-		void fill2D(TextureDataBuffer& textureDataBuffer, const Vec2i& offset, const bool& mip = true);
-		/// Copies one texture to another one with a given offset
+		/// Unbinds the texture in the given slot
+		static void unbind(unsigned int slot);
+		/// Fills a part of this texture, starting at the given offset. The format must match.
+		void fill2D(const TextureDataBuffer& buffer, const Vec2i& offset = Vec2i{});
+		/// Fills this cubemap. Format and size must match.
+		void fillCubemap(const std::array<TextureDataBuffer, 6>& sides);
+		/// Transfers the data from the GPU to the CPU, creating a 2D TextureDataBuffer.
+		/// This is slow and should not be called every frame, only when it is necessary.
+		TextureDataBuffer getTextureDataBuffer2D(unsigned int mipLevel = 0) const;
+		/// Writes this texture to a file		
+		bool writeToFile(const std::string& path, bool relativeToResourcePath = true) const;
+		/// Copies one texture into another texture with a given offset
 		static void copyTexture2D(const Texture& source, Texture& target, const Vec2i& offset = Vec2i{});
-		//==================================================================================================
-		// Miscellaneous
-		//==================================================================================================
-		bool saveInFile(const std::string& path, const bool& relativeToResourcePath = true);
 	};
 
 	bool isOfType(const nlohmann::json& json, JsonTag<Texture> tag);
 	Texture parseJson(const nlohmann::json& json, JsonTag<Texture> tag);
+
 }
