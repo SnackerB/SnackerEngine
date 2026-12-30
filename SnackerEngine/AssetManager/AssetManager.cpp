@@ -1,7 +1,7 @@
 #include "Graphics/Shader.h"
 #include "Graphics/Texture.h"
+#include "Graphics/Model.h"
 #include "AssetManager/AssetManager.h"
-#include "AssetManager/ModelManager.h"
 #include "AssetManager/MaterialManager.h"
 #include "AssetManager/FontManager.h"
 
@@ -12,7 +12,7 @@ namespace SnackerEngine
 	{
 		Shader::initialize();
 		Texture::initialize();
-		ModelManager::initialize(10); // TODO: Variable starting size
+		Model::initialize();
 		MaterialManager::initialize(10); // TODO: Variable starting size
 		FontManager::initialize(10); // TODO: Variable starting size
 	}
@@ -21,7 +21,7 @@ namespace SnackerEngine
 	{
 		FontManager::terminate();
 		MaterialManager::terminate();
-		ModelManager::terminate();
+		Model::terminate();
 		Texture::terminate();
 		Shader::terminate();
 	}

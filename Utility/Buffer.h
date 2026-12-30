@@ -4,6 +4,7 @@
 
 #include <vector>
 #include <string>
+#include <string_view>
 #include <optional>
 #include <cstddef>
 #include <cstdint>
@@ -84,10 +85,13 @@ namespace SnackerEngine
 		Buffer copyBytes(std::size_t offset = 0, std::size_t size = SIZE_MAX) const;
 		/// Returns the string that is created when interpreting each byte of the buffer
 		/// as a character. This copies the data.
-		std::string to_string() const;
-		std::string to_string_base64() const;
+		std::string toString() const;
+		std::string toStringBase64() const;
+		/// Returns a string_view into the buffer, without copying. Resizing, destroying or assigning to the
+		/// buffer invalidates the string_view.
+		std::string_view toStringView() const;
 		/// Returns the data of the buffer serialized to json binary data
-		nlohmann::json::binary_t to_json_binary() const;
+		nlohmann::json::binary_t toJsonBinary() const;
 		/// Compares the buffer to a string and returns true on match
 		bool compare(const std::string& string) const;
 	};
@@ -137,10 +141,10 @@ namespace SnackerEngine
 		Buffer copyBytes(std::size_t offset = 0, std::size_t size = SIZE_MAX) const;
 		/// Returns the string that is created when interpreting each byte of the buffer
 		/// as a character. This copies the data.
-		std::string to_string() const;
-		std::string to_string_base64() const;
+		std::string toString() const;
+		std::string toStringBase64() const;
 		/// Returns the data of the buffer serialized to json binary data
-		nlohmann::json::binary_t to_json_binary() const;
+		nlohmann::json::binary_t toJsonBinary() const;
 		/// Compares the buffer to a string and returns true on match
 		bool compare(const std::string& string) const;
 	};
@@ -186,10 +190,10 @@ namespace SnackerEngine
 		Buffer copyBytes(std::size_t offset = 0, std::size_t size = SIZE_MAX) const;
 		/// Returns the string that is created when interpreting each byte of the buffer
 		/// as a character. This copies the data.
-		std::string to_string() const;
-		std::string to_string_base64() const;
+		std::string toString() const;
+		std::string toStringBase64() const;
 		/// Returns the data of the buffer serialized to json binary data
-		nlohmann::json::binary_t to_json_binary() const;
+		nlohmann::json::binary_t toJsonBinary() const;
 		/// Compares the buffer to a string and returns true on match
 		bool compare(const std::string& string) const;
 	};

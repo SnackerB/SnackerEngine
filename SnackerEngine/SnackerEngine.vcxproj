@@ -227,6 +227,7 @@
     <ClCompile Include="Gui\Text\Text.cpp" />
     <ClCompile Include="Gui\Text\TextMaterial.cpp" />
     <ClCompile Include="Gui\Text\Unicode.cpp" />
+    <ClCompile Include="AssetManager\LoaderOBJ_new.cpp" />
     <ClCompile Include="SERP\SERPManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -235,6 +236,7 @@
     <ClInclude Include="AssetManager\LoaderOBJ.h" />
     <ClInclude Include="AssetManager\MaterialData.h" />
     <ClInclude Include="AssetManager\MaterialManager.h" />
+    <ClInclude Include="AssetManager\LoaderOBJ_new.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\ResourceDirectories.h" />

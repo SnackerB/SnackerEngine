@@ -220,10 +220,10 @@ namespace SnackerEngine
 		if (newLinePos == std::string::npos) return nullptr;
 		// Return new message
 		if (header.getMultiSendFlag()) {
-			return std::unique_ptr<SERPRequest>(new SERPRequest(header, buffer.getBufferView(0, newLinePos).to_string(), buffer.getBufferView(newLinePos + 1), std::move(destinations)));
+			return std::unique_ptr<SERPRequest>(new SERPRequest(header, buffer.getBufferView(0, newLinePos).toString(), buffer.getBufferView(newLinePos + 1), std::move(destinations)));
 		}
 		else {
-			return std::unique_ptr<SERPRequest>(new SERPRequest(header, buffer.getBufferView(0, newLinePos).to_string(), buffer.getBufferView(newLinePos + 1)));
+			return std::unique_ptr<SERPRequest>(new SERPRequest(header, buffer.getBufferView(0, newLinePos).toString(), buffer.getBufferView(newLinePos + 1)));
 		}
 	}
 
@@ -282,7 +282,7 @@ namespace SnackerEngine
 	{
 		return to_string(request.getHeader()) + "\n" +
 			"target: " + request.target + "\n" +
-			"content: " + request.content.to_string();
+			"content: " + request.content.toString();
 	}
 
 	void SERPResponse::finalize()
@@ -348,7 +348,7 @@ namespace SnackerEngine
 	std::string to_string(const SERPResponse& response)
 	{
 		return to_string(response.getHeader()) + "\n" +
-			"content: " + response.content.to_string();
+			"content: " + response.content.toString();
 	}
 
 }

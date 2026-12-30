@@ -10,7 +10,7 @@
 namespace SnackerEngine
 {
 
-	/// Forward declaration of MeshData: the data shared by all copies of a mesh
+	/// Forward declaration of ModelData: the data shared by all copies of a model
 	struct ModelData;
 
 	class Model

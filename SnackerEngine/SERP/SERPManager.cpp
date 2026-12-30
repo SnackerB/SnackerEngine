@@ -276,7 +276,7 @@ namespace SnackerEngine
 			else if (serpIDResponse->getStatus() == PendingResponse::Status::TIMEOUT) error = "timeout while waiting for SERPID.";
 			else if (serpIDResponse->getResponse().getResponseStatusCode() != ResponseStatusCode::OK) error = "server sent invalid message.";
 			else {
-				std::string content = serpIDResponse->getResponse().content.to_string();
+				std::string content = serpIDResponse->getResponse().content.toString();
 				auto result = from_string<SERPID>(content);
 				if (result.has_value()) {
 					serpID = result.value();

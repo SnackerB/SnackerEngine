@@ -200,17 +200,22 @@ namespace SnackerEngine
 		return SnackerEngine::copyBytes(data, offset, size);
 	}
 
-	std::string Buffer::to_string() const
+	std::string Buffer::toString() const
 	{
 		return SnackerEngine::byteVectorToString(data);
 	}
 
-	std::string Buffer::to_string_base64() const
+	std::string Buffer::toStringBase64() const
 	{
 		return SnackerEngine::byteVectorToStringBase64(data);
 	}
 
-	nlohmann::json::binary_t Buffer::to_json_binary() const
+	std::string_view Buffer::toStringView() const
+	{
+		return std::string_view(static_cast<const char*>(getDataPtr()), size());
+	}
+
+	nlohmann::json::binary_t Buffer::toJsonBinary() const
 	{
 		return SnackerEngine::byteVectorToBinaryJson(data);
 	}
@@ -262,17 +267,17 @@ namespace SnackerEngine
 		return SnackerEngine::copyBytes(view, offset, size);
 	}
 
-	std::string BufferView::to_string() const
+	std::string BufferView::toString() const
 	{
 		return byteVectorToString(view);
 	}
 
-	std::string BufferView::to_string_base64() const
+	std::string BufferView::toStringBase64() const
 	{
 		return byteVectorToStringBase64(view);
 	}
 
-	nlohmann::json::binary_t BufferView::to_json_binary() const
+	nlohmann::json::binary_t BufferView::toJsonBinary() const
 	{
 		return byteVectorToBinaryJson(view);
 	}
@@ -319,17 +324,17 @@ namespace SnackerEngine
 		return SnackerEngine::copyBytes(view, offset, size);
 	}
 
-	std::string ConstantBufferView::to_string() const
+	std::string ConstantBufferView::toString() const
 	{
 		return byteVectorToString(view);
 	}
 
-	std::string ConstantBufferView::to_string_base64() const
+	std::string ConstantBufferView::toStringBase64() const
 	{
 		return byteVectorToStringBase64(view);
 	}
 
-	nlohmann::json::binary_t ConstantBufferView::to_json_binary() const
+	nlohmann::json::binary_t ConstantBufferView::toJsonBinary() const
 	{
 		return byteVectorToBinaryJson(view);
 	}

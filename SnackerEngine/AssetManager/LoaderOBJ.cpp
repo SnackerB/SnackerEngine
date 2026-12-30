@@ -2,11 +2,12 @@
 #include "Math/Vec.h"
 #include "Core/ResourceDirectories.h"
 #include "Core/Log.h"
-#include "Graphics/Model.h"
 
 #include <unordered_map>
 #include <fstream>
 #include <optional>
+#include <string>
+#include <vector>
 
 struct two_indices
 {
@@ -377,7 +378,7 @@ namespace SnackerEngine
 					{
 						// new mesh starts from here. Construct mesh, reset vectors!
 						auto mesh = constructMeshOBJ(vertexType, vertices, vertexBuffer, indexBuffer);
-						if (mesh) meshes.push_back(mesh.value());
+						if (mesh && mesh->isValid()) meshes.push_back(mesh.value());
 						resetVectors(mtlib, vertexBuffer, vertexBufferCounter, indexBuffer, indexBufferDictionary_two, indexBufferDictionary_three, vertexType);
 					}
 					while (iss >> word)
@@ -389,7 +390,7 @@ namespace SnackerEngine
 		}
 		// Insert the final (last) mesh
 		auto mesh = constructMeshOBJ(vertexType, vertices, vertexBuffer, indexBuffer);
-		if (mesh) meshes.push_back(mesh.value());
+		if (mesh && mesh->isValid()) meshes.push_back(mesh.value());
 		return meshes;
 	}
 

@@ -2,6 +2,8 @@
 
 #include "Graphics/Mesh.h"
 
+#include <string>
+
 namespace SnackerEngine
 {
 

@@ -10,19 +10,20 @@ namespace SnackerEngine
 	struct ModelData
 	{
 		std::vector<Mesh> meshes;
-		/// Path (can be relative to resource directory or absolute), or the given name. 
+		/// Path (can be relative to resource directory or absolute)
 		std::string name{};
 	};
 
 	void Model::initialize()
 	{
 		// Create default model! For now a cube.
-		defaultData = std::make_shared<ModelData>(std::vector<Mesh>{ createMeshCube(false, false, false) }, "");
+		defaultData = std::make_shared<ModelData>(std::vector<Mesh>{ createMeshCube(true, true, false) }, "");
 	}
 
 	void Model::terminate()
 	{
 		loadedData.clear();
+		defaultData = nullptr;
 	}
 
 	std::shared_ptr<ModelData> Model::load(const std::string& path)
@@ -32,28 +33,37 @@ namespace SnackerEngine
 		if (it != loadedData.end()) {
 			if (auto loaded = it->second.lock()) return loaded;
 		}
-		// Remove entries of textures that no longer exist
+		// Remove entries of models that no longer exist
 		std::erase_if(loadedData, [](const auto& entry) { return entry.second.expired(); });
 		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
-		if (!fullPath.has_value()) return nullptr;
-#ifdef _DEBUG
-		std::vector<Mesh> meshes = loadModelOBJ(path, true);
+		if (!fullPath.has_value())  return defaultData;
+#ifndef NDEBUG
+		std::vector<Mesh> meshes = loadModelOBJ(fullPath.value(), true);
 #else
-		std::vector<Mesh> meshes = loadModelOBJ(path);
-#endif // _DEBUG
+		std::vector<Mesh> meshes = loadModelOBJ(fullPath.value());
+#endif // NDEBUG
 		if (meshes.empty()) {
 			warningLogger << LOGGER::BEGIN << "Loaded empty model at \"" << path << "\"." << LOGGER::ENDL;
-			return nullptr;
+			return defaultData;
 		}
-		return std::make_shared<ModelData>(meshes, "");
+		auto result = std::make_shared<ModelData>(std::move(meshes), path);
+		loadedData[path] = result;
+		return result;
 	}
 
 	Model::Model(const std::vector<Mesh>& meshes)
-		: data{ std::make_shared<ModelData>(meshes, "") } {}
+	{
+		std::vector<Mesh> validMeshes;
+		for (const Mesh& mesh : meshes) {
+			if (mesh.isValid()) validMeshes.push_back(mesh);
+		}
+		if (!validMeshes.empty()) data = std::make_shared<ModelData>(std::move(validMeshes));
+	}
 
 	const std::vector<Mesh>& Model::getMeshes() const
 	{
-		if (!data) return {};
+		static const std::vector<Mesh> emptyMeshes{};
+		if (!data) return emptyMeshes;
 		return data->meshes;
 	}
 
