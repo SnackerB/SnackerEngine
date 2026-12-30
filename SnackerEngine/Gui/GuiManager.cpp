@@ -768,12 +768,12 @@ namespace SnackerEngine
 		// Initialize static default image shader
 		GuiImage::defaultImageShader = Shader("shaders/gui/basicTexture.shader");
 		/// Initialize static default checkmark texture
-		GuiCheckBox::defaultCheckMarkTexture = Texture("gui/textures/checkmark.png");
+		GuiCheckBox::defaultCheckMarkTexture = Texture::load2D("gui/textures/checkmark.png");
 		/// Initialize static default checkmark shader
 		GuiCheckBox::defaultCheckMarkShader = Shader("shaders/gui/msdfShader.shader");
 		/// Initialize static default dropdown symbol textures
-		GuiSelectionBox::defaultDropdownSymbolTextureClosed = Texture("gui/textures/caret_down.png");
-		GuiSelectionBox::defaultDropdownSymbolTextureOpen = Texture("gui/textures/caret_down.png");
+		GuiSelectionBox::defaultDropdownSymbolTextureClosed = Texture::load2D("gui/textures/caret_down.png");
+		GuiSelectionBox::defaultDropdownSymbolTextureOpen = Texture::load2D("gui/textures/caret_down.png");
 		/// Initialize static default dropdown symbol shader
 		GuiSelectionBox::defaultDropdownSymbolShader = Shader("shaders/gui/msdfShader.shader");
 		/// Default shader for displaying vector graphics is the msdf shader

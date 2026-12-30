@@ -1,12 +1,9 @@
-
 #include "Gui/Text/Font.h"
+#include "Core/ResourceDirectories.h"
 #include "Core/Log.h"
 #include "Graphics/TextureDataBuffer.h"
-#include "AssetManager/TextureManager.h"
 #include "AssetManager/FontManager.h"
-#include "Core/Engine.h"
 #include "Gui/Text/Unicode.h"
-#include "Core/Assert.h"
 #include "Gui/Text/FontData.h"
 
 #include <fstream>
@@ -23,6 +20,23 @@ namespace SnackerEngine
 {
     /// Vector that stores all FontData structs. FontIDs are indices into this vector
     static std::vector<FontData> fontDataArray{};
+
+    /// Helper function that copies a part of the font image into a TextureDataBuffer
+    static TextureDataBuffer getTextureDataBufferFromFontDataPartial(FontData& fontData, const Vec2i& offset, const Vec2i& size)
+    {
+        TextureDataBuffer buffer(TextureFormat::RGB8, size);
+        msdfgen::BitmapRef<msdf_atlas::byte, 3> target(static_cast<msdf_atlas::byte*>(buffer.getDataPtr()), size.x, size.y);
+        fontData.dynamicAtlas.atlasGenerator().atlasStorage().get(offset.x, offset.y, target);
+        return buffer;
+    }
+
+    /// Helper function that copies the whole font image into a TextureDataBuffer
+    static TextureDataBuffer getTextureDataBufferFromFontData(FontData& fontData)
+    {
+        // We need this to get the storage width and height.
+        const msdfgen::BitmapConstRef<msdf_atlas::byte, 3> storage = fontData.dynamicAtlas.atlasGenerator().atlasStorage();
+        return getTextureDataBufferFromFontDataPartial(fontData, Vec2i{}, Vec2i(storage.width, storage.height));
+    }
     
     //======================================================================================================
     // Helper functions for loading and updating fonts
@@ -147,11 +161,13 @@ namespace SnackerEngine
         }
         fontDataArray[fontID].dynamicAtlas.add(fontDataArray[fontID].glyphs.data(), static_cast<int>(fontDataArray[fontID].glyphs.size()));
 
-        msdfgen::BitmapConstRef<msdf_atlas::byte, 3>& storageRef = (msdfgen::BitmapConstRef<msdf_atlas::byte, 3>&)fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage();
-        fontDataArray[fontID].msdfTexture = Texture(Vec2i(storageRef.width, storageRef.height), TextureFormat::RGB8);
-        GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
-        TextureManager::fillTexture2D(fontDataArray[fontID].msdfTexture, storageRef.pixels);
-        GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
+        fontDataArray[fontID].msdfTexture = Texture::create2D(getTextureDataBufferFromFontData(fontDataArray[fontID]));
+        // legacy code:
+        //msdfgen::BitmapConstRef<msdf_atlas::byte, 3>& storageRef = (msdfgen::BitmapConstRef<msdf_atlas::byte, 3>&)fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage();
+        //fontDataArray[fontID].msdfTexture = Texture::create2D(Vec2i(storageRef.width, storageRef.height), TextureFormat::RGB8);
+        //GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
+        //fontDataArray[fontID].msdfTexture.fill2D(storageRef.pixels);
+        //GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
     }
 
     bool FontManager::addNewGlyph(const Unicode& codepoint, const FontID& fontID)
@@ -171,25 +187,41 @@ namespace SnackerEngine
         DynamicAtlas::ChangeFlags change = fontDataArray[fontID].dynamicAtlas.add(&glyph, 1);
         // Add glyph to fontGeometry as well so that we can look it up in the future
         fontDataArray[fontID].fontGeometry.addGlyph(glyph);
+
         if (change & DynamicAtlas::RESIZED) {
             // Atlas has been enlarged: create new texture
-            msdfgen::BitmapConstRef<msdf_atlas::byte, 3>& storageRef = (msdfgen::BitmapConstRef<msdf_atlas::byte, 3>&)fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage();
-            TextureManager::resize(fontDataArray[fontID].msdfTexture, Vec2i(storageRef.width, storageRef.height));
-            GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
-            TextureManager::fillTexture2D(fontDataArray[fontID].msdfTexture, storageRef.pixels);
-            GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
+            Texture newTexture = Texture::create2D(getTextureDataBufferFromFontData(fontDataArray[fontID]));
+            // Letters loaded from a file are only in the old texture, not in the atlas
+            Texture::copyTexture2D(fontDataArray[fontID].msdfTexture, newTexture);
+            fontDataArray[fontID].msdfTexture = newTexture;
             // TODO: Update all texts using this font ...
         }
         else {
             Vec2i offset{};
             Vec2i size{};
             glyph.getBoxRect(offset.x, offset.y, size.x, size.y);
-            msdfgen::Bitmap<msdf_atlas::byte, 3> subBitmap(size.x, size.y);
-            fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage().get(offset.x, offset.y, subBitmap);
-            GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
-            TextureManager::fillTexture2D(fontDataArray[fontID].msdfTexture, subBitmap, offset, size);
-            GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
+            fontDataArray[fontID].msdfTexture.fill2D(getTextureDataBufferFromFontDataPartial(fontDataArray[fontID], offset, size), offset);
         }
+        // legacy code
+        //if (change & DynamicAtlas::RESIZED) {
+        //    // Atlas has been enlarged: create new texture
+        //    msdfgen::BitmapConstRef<msdf_atlas::byte, 3>& storageRef = (msdfgen::BitmapConstRef<msdf_atlas::byte, 3>&)fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage();
+        //    TextureManager::resize(fontDataArray[fontID].msdfTexture, Vec2i(storageRef.width, storageRef.height));
+        //    GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
+        //    TextureManager::fillTexture2D(fontDataArray[fontID].msdfTexture, storageRef.pixels);
+        //    GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
+        //    // TODO: Update all texts using this font ...
+        //}
+        //else {
+        //    Vec2i offset{};
+        //    Vec2i size{};
+        //    glyph.getBoxRect(offset.x, offset.y, size.x, size.y);
+        //    msdfgen::Bitmap<msdf_atlas::byte, 3> subBitmap(size.x, size.y);
+        //    fontDataArray[fontID].dynamicAtlas.atlasGenerator().atlasStorage().get(offset.x, offset.y, subBitmap);
+        //    GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1)); // disable byte-alignment restriction
+        //    fontDataArray[fontID].msdfTexture.fill2D(subBitmap, offset, size);
+        //    GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 4)); // enable byte-alignment restriction
+        //}
         return true;
     }
 
@@ -233,7 +265,7 @@ namespace SnackerEngine
     {
         infoLogger << LOGGER::BEGIN << "Trying to load font at " << path << LOGGER::ENDL;
         auto& fontData = fontDataArray[fontID];
-        std::optional<std::string> fullPath = Engine::getFullPath(path);
+        std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
         if (!fullPath.has_value()) return false;
         std::ifstream f(fullPath.value());
         if (!f) {
@@ -277,7 +309,7 @@ namespace SnackerEngine
         }
         fontData.dynamicAtlas.add(fontData.glyphs.data(), static_cast<unsigned int>(fontData.glyphs.size()), false, false);
         // Load texture
-        fontData.msdfTexture = Texture(path + ".png");
+        fontData.msdfTexture = Texture::load2D(path + ".png");
         if (fontData.msdfTexture.isValid()) {
             infoLogger << LOGGER::BEGIN << "Successfully loaded font at " << path << LOGGER::ENDL;
             return true;
@@ -288,10 +320,14 @@ namespace SnackerEngine
     bool FontManager::saveFontDataInFile(const FontID& fontID, const std::string& path)
     {
         auto& fontData = fontDataArray[fontID];
-        std::string fullPath = Engine::getDefaultResourcePath() + path;
-        bool success = msdf_atlas::exportJSON(&fontData.fontGeometry, 1, 1, fontData.pixelRange, fontData.msdfTexture.getSize().x, fontData.msdfTexture.getSize().y, msdf_atlas::ImageType::MSDF, msdf_atlas::YDirection::TOP_DOWN, fullPath.c_str(), true);
+        std::string fullPath = ResourceDirectories::getFullPathForWriting(path);
+        bool success = msdf_atlas::exportJSON(
+            &fontData.fontGeometry, 1, 1, fontData.pixelRange, fontData.msdfTexture.getSize().x, 
+            fontData.msdfTexture.getSize().y, msdf_atlas::ImageType::MSDF, msdf_atlas::YDirection::TOP_DOWN, 
+            fullPath.c_str(), true
+        );
         if (!success) return false;
-        success = fontData.msdfTexture.writeToFile(path+".png", true);
+        success = fontData.msdfTexture.writeToFile(path+".png");
         return success;
     }
 
@@ -369,7 +405,7 @@ namespace SnackerEngine
 
     void FontManager::unbindAll()
     {
-        GLCall(glBindTexture(0, 0));
+        Texture::unbind();
     }
 
     FontManager::FontID FontManager::loadFont(const std::string& path, const std::string& existingFontDataPath)
@@ -381,7 +417,7 @@ namespace SnackerEngine
         }
         // Load new font!
         FontID fontID = getNewFontID();
-        std::optional fullPath = Engine::getFullPath(path);
+        std::optional fullPath = ResourceDirectories::getFullPath(path);
         if (!fullPath.has_value()) return false;
         if (!loadNewFont(fullPath.value(), fontID)) {
             deleteFont(fontID);

@@ -1,5 +1,6 @@
 #include "AssetManager/LoaderOBJ.h"
-#include "Core/Engine.h"
+#include "Math/Vec.h"
+#include "Core/ResourceDirectories.h"
 #include "Core/Log.h"
 #include "Graphics/Model.h"
 #include "AssetManager/MeshManager.h"
@@ -283,7 +284,7 @@ namespace SnackerEngine
 	Model loadModelOBJ(const std::string& path, const bool& printDebug)
 	{
 		// Get path
-		std::optional<std::string> fullPath = Engine::getFullPath(path);
+		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
 		if (!fullPath.has_value())
 		{
 			warningLogger << LOGGER::BEGIN << "Could not find object file at " << path << LOGGER::ENDL;

@@ -170,7 +170,7 @@
     <ClCompile Include="AssetManager\ModelManager.cpp" />
     <ClCompile Include="Core\Engine.cpp" />
     <ClCompile Include="Core\Log.cpp" />
-    <ClCompile Include="Core\Assert.cpp" />
+    <ClCompile Include="Core\ResourceDirectories.cpp" />
     <ClCompile Include="Graphics\Camera.cpp" />
     <ClCompile Include="Graphics\Color.cpp" />
     <ClCompile Include="Graphics\FrameBuffer.cpp" />
@@ -241,8 +241,8 @@
     <ClInclude Include="AssetManager\ModelManager.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />
+    <ClInclude Include="Core\ResourceDirectories.h" />
     <ClInclude Include="Core\Scene.h" />
-    <ClInclude Include="Core\Assert.h" />
     <ClInclude Include="Graphics\Camera.h" />
     <ClInclude Include="Graphics\Color.h" />
     <ClInclude Include="Graphics\FrameBuffer.h" />

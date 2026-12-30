@@ -1,9 +1,9 @@
 #include "Graphics/GLObject.h"
 #include "Graphics/Texture.h"
+#include "Core/ResourceDirectories.h"
 #include "Utility/Json.h"
 #include "Graphics/TextureDataBuffer.h"
 #include "Core/Log.h"
-#include "Core/Engine.h"
 
 #include <GL/glew.h>
 #include <algorithm>
@@ -24,31 +24,46 @@ namespace SnackerEngine
 		Vec2i size{};
 		/// If true, the texture has mipmaps, which must be created again whenever the pixels change
 		bool mip{ true };
-		/// Path relative to the resource folder, or the given name. For cubemaps loaded from files: all six paths, separated by '|'.
+		/// Path (can be relative to resource directory or absolute), or the given name. 
+		/// For cubemaps loaded from files: all six paths, separated by '|'.
 		/// Empty for textures created by code
 		std::string name{};
 	};
 
+	const TextureData& Texture::getTextureData() const
+	{
+		/// Only used if there is no default texture
+		static const TextureData emptyData{};
+		if (data) return *data;
+		if (defaultData2D) return *defaultData2D;
+		return emptyData;
+	}
+
 	unsigned int Texture::getTextureID() const
 	{
-		if (data) return data->glObject.getID();
-		// Use the default texture if this texture could not be loaded
-		if (defaultData) return defaultData->glObject.getID();
-		return 0;
+		return getTextureData().glObject.getID();
 	}
 
 	void Texture::initialize()
 	{
-		// Load default texture!
-		defaultData = load2D(std::string(defaultPath)).data;
-		if (!defaultData) errorLogger << LOGGER::BEGIN << "Could not load default texture." << LOGGER::ENDL;
+		// Load default textures!
+		defaultData2D = load2D(std::string(defaultPath)).data;
+		// Pink, so that missing cubemaps are easy to see
+		std::array<TextureDataBuffer, 6> sides;
+		for (auto& side : sides) {
+			side = TextureDataBuffer(TextureFormat::RGB8, Vec2i(1));
+			side.setPixel(Vec2i{}, Vec3i(255, 0, 255));
+		}
+		defaultDataCubemap = createCubemap(sides, false).data;
+		if (!defaultData2D) warningLogger << LOGGER::BEGIN << "Could not load default 2D texture." << LOGGER::ENDL;
 	}
 
 	void Texture::terminate()
 	{
 		loadedData.clear();
 		allTextures.clear();
-		defaultData = nullptr;
+		defaultData2D = nullptr;
+		defaultDataCubemap = nullptr;
 	}
 
 	//======================================================================================================
@@ -150,12 +165,17 @@ namespace SnackerEngine
 		return result;
 	}
 
+	Texture::Texture()
+		: Texture{ defaultData2D } {}
+
 	Texture Texture::load2D(const std::string& path, bool mip)
 	{
 		const std::string key = getKey(path, mip);
 		std::shared_ptr<TextureData> data = findLoaded(key);
 		if (data) return Texture{ data };
-		auto buffer = TextureDataBuffer::loadFromFile(path);
+		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
+		if (!fullPath.has_value()) return Texture();
+		auto buffer = TextureDataBuffer::loadFromFile(fullPath.value());
 		if (!buffer.has_value()) return Texture();
 		data = create(buffer->getSize2D(), buffer->getFormat(), mip, TextureType::TEXTURE2D, path);
 		Texture texture{ data };
@@ -178,6 +198,7 @@ namespace SnackerEngine
 			if (!result) return Texture();
 			return texture;
 		}
+		return Texture();
 	}
 
 	Texture Texture::create2D(const Vec2i& size, TextureFormat format, bool mip)
@@ -205,8 +226,10 @@ namespace SnackerEngine
 		if (data) return Texture{ data };
 		std::array<TextureDataBuffer, 6> sides;
 		for (std::size_t i = 0; i < 6; ++i) {
-			auto side = TextureDataBuffer::loadFromFile(paths[i]);
-			if (!side.has_value()) return Texture();
+			std::optional<std::string> fullPath = ResourceDirectories::getFullPath(paths[i]);
+			if (!fullPath.has_value()) return Texture{ defaultDataCubemap };
+			auto side = TextureDataBuffer::loadFromFile(fullPath.value());
+			if (!side.has_value()) return Texture{ defaultDataCubemap };
 			sides[i] = std::move(side.value());
 		}
 		// Note: Cubemaps must consist of square images.
@@ -214,8 +237,7 @@ namespace SnackerEngine
 		Texture texture{ data };
 		bool result = texture.fillCubemap(sides);
 		if (!result) {
-			// TODO: Create cubemap with "missing" texture
-			return Texture();
+			return Texture(defaultDataCubemap);
 		}
 		loadedData[key] = data;
 		return texture;
@@ -234,19 +256,9 @@ namespace SnackerEngine
 		Texture texture{ data };
 		bool result = texture.fillCubemap(sides);
 		if (!result) {
-			// TODO: Create cubemap with "missing" texture
-			return Texture();
+			return Texture(defaultDataCubemap);
 		}
 		return texture;
-	}
-
-	const TextureData& Texture::getTextureData() const
-	{
-		/// Only used if there is no default texture
-		static const TextureData emptyData{};
-		if (data) return *data;
-		if (defaultData) return *defaultData;
-		return emptyData;
 	}
 
 	TextureType Texture::getType() const
@@ -302,7 +314,7 @@ namespace SnackerEngine
 
 	bool Texture::fill2D(const TextureDataBuffer& buffer, const Vec2i& offset)
 	{
-		if (!data) {
+		if (!isValid()) {
 			warningLogger << LOGGER::BEGIN << "Called Texture::fill2D() on invalid texture." << LOGGER::ENDL;
 			return false;
 		}
@@ -310,10 +322,14 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Called Texture::fill2D() on texture of invalid type." << LOGGER::ENDL;
 			return false;
 		}
+		if (getFormat() != buffer.getFormat()) {
+			warningLogger << LOGGER::BEGIN << "Format mismatch in Texture::fill2D()." << LOGGER::ENDL;
+			return false;
+		}
 		const Vec2i size = buffer.getSize2D();
 		if (offset.x < 0 || offset.y < 0 || offset.x + size.x > getWidth() || offset.y + size.y > getHeight()) {
 			warningLogger << LOGGER::BEGIN << "The buffer doesn't fit into the texture in Texture::fill2D()." << LOGGER::ENDL;
-			return;
+			return false;
 		}
 		bind();
 		glTexSubImage2D(
@@ -329,26 +345,26 @@ namespace SnackerEngine
 
 	bool Texture::fillCubemap(const std::array<TextureDataBuffer, 6>& sides)
 	{
-		if (!data) {
-			errorLogger << LOGGER::BEGIN << "Called Texture::fillCubemap() on invalid texture." << LOGGER::ENDL;
-			return;
+		if (!isValid()) {
+			warningLogger << LOGGER::BEGIN << "Called Texture::fillCubemap() on invalid texture." << LOGGER::ENDL;
+			return false;
 		}
 		if (getType() != TextureType::CUBEMAP) {
-			errorLogger << LOGGER::BEGIN << "Called Texture::fillCubemap() on texture of invalid type." << LOGGER::ENDL;
-			return;
+			warningLogger << LOGGER::BEGIN << "Called Texture::fillCubemap() on texture of invalid type." << LOGGER::ENDL;
+			return false;
 		}
 		bool success = true;
 		for (unsigned int i = 0; i < 6; ++i) {
 			if (getFormat() != sides[i].getFormat()) {
-				errorLogger << LOGGER::BEGIN << "Format mismatch in Texture::fillCubemap(): side " << i << "." << LOGGER::ENDL;
+				warningLogger << LOGGER::BEGIN << "Format mismatch in Texture::fillCubemap(): side " << i << "." << LOGGER::ENDL;
 				success = false;
 			}
 			if (getSize() != sides[i].getSize2D()) {
-				errorLogger << LOGGER::BEGIN << "Size mismatch in Texture::fillCubemap(): side " << i << "." << LOGGER::ENDL;
+				warningLogger << LOGGER::BEGIN << "Size mismatch in Texture::fillCubemap(): side " << i << "." << LOGGER::ENDL;
 				success = false;
 			}
 		}
-		if (!success) return;
+		if (!success) return false;
 		bind();
 		for (unsigned int i = 0; i < 6; ++i) {
 			// Our images start with the bottom row, but cubemaps expect the top row first
@@ -360,45 +376,55 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		unbind();
 #endif // NDEBUG
+		return true;
 	}
 
 	TextureDataBuffer Texture::getTextureDataBuffer2D(unsigned int mipLevel) const
 	{
-		// TODO: What to do for cubemaps?
-		// TODO: Is size correct?
+		if (getType() != TextureType::TEXTURE2D) {
+			warningLogger << LOGGER::BEGIN << "Called Texture::getTextureDataBuffer2D() on texture of invalid type." << LOGGER::ENDL;
+			return {};
+		}
+		if (mipLevel > 0 && !getTextureData().mip) {
+			warningLogger << LOGGER::BEGIN << "Called Texture::getTextureDataBuffer2D() with mipLevel > 0 on texture without mipmaps." << LOGGER::ENDL;
+			return {};
+		}
 		TextureDataBuffer buffer(getFormat(), Vec2i(std::max(1, getWidth() >> mipLevel), std::max(1, getHeight() >> mipLevel)));
 		bind();
-		glGetTexImage(GL_TEXTURE_2D, mipLevel, getFormatGL(getFormat()), getTypeGL(getFormat()), (void*)buffer.getDataPtr());
+		glGetTexImage(GL_TEXTURE_2D, mipLevel, getFormatGL(getFormat()), getTypeGL(getFormat()), buffer.getDataPtr());
 #ifndef NDEBUG
 		unbind();
 #endif // NDEBUG
 		return buffer;
 	}
 
-	bool Texture::writeToFile(const std::string& path, bool relativeToResourcePath) const
+	bool Texture::writeToFile(const std::string& path) const
 	{
-		if (relativeToResourcePath) {
-			std::optional<std::string> fullPath = Engine::getDefaultResourcePath() + path;
-			if (!fullPath.has_value()) return false;
-			return getTextureDataBuffer2D().writeToFile(fullPath.value());
+		if (!isValid()) {
+			warningLogger << LOGGER::BEGIN << "Called Texture::writeToFile() with an invalid texture." << LOGGER::ENDL;
+			return false;
 		}
-		else return getTextureDataBuffer2D().writeToFile(path);
+		if (getType() != TextureType::TEXTURE2D) {
+			warningLogger << LOGGER::BEGIN << "Texture::writeToFile() only supports 2D textures." << LOGGER::ENDL;
+			return false;
+		}
+		return getTextureDataBuffer2D().writeToFile(ResourceDirectories::getFullPathForWriting(path));
 	}
 
-	void Texture::copyTexture2D(const Texture& source, Texture& target, const Vec2i& offset)
+	bool Texture::copyTexture2D(const Texture& source, Texture& target, const Vec2i& offset)
 	{
-		if (!source.data || !target.data) {
+		if (!source.isValid() || !target.isValid()) {
 			warningLogger << LOGGER::BEGIN << "Called Texture::copyTexture2D() with an invalid texture." << LOGGER::ENDL;
-			return;
+			return false;
 		}
 		if (source.getType() != TextureType::TEXTURE2D || target.getType() != TextureType::TEXTURE2D || source.getFormat() != target.getFormat()) {
 			warningLogger << LOGGER::BEGIN << "Texture::copyTexture2D() needs two 2D textures with the same format." << LOGGER::ENDL;
-			return;
+			return false;
 		}
 		const Vec2i size = source.getSize();
 		if (offset.x < 0 || offset.y < 0 || offset.x + size.x > target.getSize().x || offset.y + size.y > target.getSize().y) {
 			warningLogger << LOGGER::BEGIN << "The source doesn't fit into the target in Texture::copyTexture2D()." << LOGGER::ENDL;
-			return;
+			return false;
 		}
 		glCopyImageSubData(source.getTextureID(), GL_TEXTURE_2D, 0, 0, 0, 0,
 			target.getTextureID(), GL_TEXTURE_2D, 0, offset.x, offset.y, 0, size.x, size.y, 1);
@@ -409,6 +435,7 @@ namespace SnackerEngine
 			unbind();
 #endif // NDEBUG
 		}
+		return true;
 	}
 
 	bool isOfType(const nlohmann::json& json, JsonTag<Texture> tag)

@@ -1,6 +1,6 @@
 #include "Graphics/Shader.h"
+#include "Core/ResourceDirectories.h"
 #include "Core/Log.h"
-#include "Core/Engine.h"
 #include "Graphics/GLObject.h"
 
 #include <GL/glew.h>
@@ -13,7 +13,7 @@ namespace SnackerEngine
 {
 
 	//======================================================================================================
-	// Helper function for loading and compiling shaders
+	// Helper functions for loading and compiling shaders
 	//======================================================================================================
 
 	enum class ShaderType
@@ -27,9 +27,9 @@ namespace SnackerEngine
 	{
 		switch (type)
 		{
-		case SnackerEngine::ShaderType::NONE: return 0;
-		case SnackerEngine::ShaderType::VERTEX: return GL_VERTEX_SHADER;
-		case SnackerEngine::ShaderType::FRAGMENT: return GL_FRAGMENT_SHADER;
+		case ShaderType::NONE: return 0;
+		case ShaderType::VERTEX: return GL_VERTEX_SHADER;
+		case ShaderType::FRAGMENT: return GL_FRAGMENT_SHADER;
 		default: return 0;
 		}
 	}
@@ -46,10 +46,10 @@ namespace SnackerEngine
 	}
 
 	/// Reads a shader file and replaces each line of the form #include "path" with the content of that file.
-	/// Paths are relative to the resource folder. Returns false if a file could not be read.
+	/// Paths can be relative to the resource directory or absolute. Returns false if a file could not be read.
 	static bool readShaderFileAndResolveIncludes(const std::string& path, std::stringstream& result, bool isIncluded = false)
 	{
-		std::optional<std::string> fullPath = Engine::getFullPath(path);
+		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
 		if (!fullPath.has_value()) return false;
 		std::ifstream stream(fullPath.value());
 		if (!stream.is_open()) {
@@ -104,7 +104,7 @@ namespace SnackerEngine
 			// else, add the line to the source code of the current shader type
 			else if (type == ShaderType::NONE) {
 				// Allow comments and empty lines before the actual shader
-				if (!line.starts_with("//") && !line.empty()) {
+				if (!line.starts_with("//") && line.find_first_not_of(" \t\r") != std::string::npos) {
 					errorLogger << LOGGER::BEGIN << "Tried to parse shader at \"" << path << "\" with unspecified ShaderType. Add \"#shader [type]\" to the top of the shader." << LOGGER::ENDL;
 					return {};
 				}
@@ -199,7 +199,7 @@ namespace SnackerEngine
 	{
 		/// The program on the GPU
 		GLObject glObject{ GLObject::Type::PROGRAM, 0 };
-		/// Path of the file (or, for two paths, path1 + "|" + path2), relative to the resource folder
+		/// Path of the file (or, for two paths, path1 + "|" + path2). Can be relative to resource directory or absolute.
 		std::string name{};
 	};
 	
@@ -268,73 +268,73 @@ namespace SnackerEngine
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<float>(const std::string& name, const float& value) const
+	void Shader::setUniform<float>(const std::string& name, const float& value) const
 	{
 		glProgramUniform1f(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Vec2f>(const std::string& name, const Vec2f& value) const
+	void Shader::setUniform<Vec2f>(const std::string& name, const Vec2f& value) const
 	{
 		glProgramUniform2f(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.x, value.y);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Vec3f>(const std::string& name, const Vec3f& value) const
+	void Shader::setUniform<Vec3f>(const std::string& name, const Vec3f& value) const
 	{
 		glProgramUniform3f(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.x, value.y, value.z);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Vec4f>(const std::string& name, const Vec4f& value) const
+	void Shader::setUniform<Vec4f>(const std::string& name, const Vec4f& value) const
 	{
 		glProgramUniform4f(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.x, value.y, value.z, value.w);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<int>(const std::string& name, const int& value) const
+	void Shader::setUniform<int>(const std::string& name, const int& value) const
 	{
 		glProgramUniform1i(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Mat3f>(const std::string& name, const Mat3f& value) const
+	void Shader::setUniform<Mat3f>(const std::string& name, const Mat3f& value) const
 	{
 		glProgramUniformMatrix3fv(this->getProgramID(), getUniformLocation(this->getProgramID(), name), 1, GL_TRUE, &(value.data[0]));
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Mat4f>(const std::string& name, const Mat4f& value) const
+	void Shader::setUniform<Mat4f>(const std::string& name, const Mat4f& value) const
 	{
 		glProgramUniformMatrix4fv(this->getProgramID(), getUniformLocation(this->getProgramID(), name), 1, GL_TRUE, &(value.data[0]));
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Color3f>(const std::string& name, const Color3f& value) const
+	void Shader::setUniform<Color3f>(const std::string& name, const Color3f& value) const
 	{
 		glProgramUniform3f(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.r, value.g, value.b);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Color4f>(const std::string& name, const Color4f& value) const
+	void Shader::setUniform<Color4f>(const std::string& name, const Color4f& value) const
 	{
 		glProgramUniform4f(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.r, value.g, value.b, value.alpha);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Vec2i>(const std::string& name, const Vec2i& value) const
+	void Shader::setUniform<Vec2i>(const std::string& name, const Vec2i& value) const
 	{
 		glProgramUniform2i(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.x, value.y);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Vec3i>(const std::string& name, const Vec3i& value) const
+	void Shader::setUniform<Vec3i>(const std::string& name, const Vec3i& value) const
 	{
 		glProgramUniform3i(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.x, value.y, value.z);
 	}
 
 	template<>
-	void SnackerEngine::Shader::setUniform<Vec4i>(const std::string& name, const Vec4i& value) const
+	void Shader::setUniform<Vec4i>(const std::string& name, const Vec4i& value) const
 	{
 		glProgramUniform4i(this->getProgramID(), getUniformLocation(this->getProgramID(), name), value.x, value.y, value.z, value.w);
 	}

@@ -5,7 +5,7 @@
 namespace SnackerEngine
 {
 
-	/// Class owning an OpenGL object (buffers, vertexArrays, ...). Deletes the object in the destructor.
+	/// Class owning an OpenGL object (buffers, vertex arrays, ...). Deletes the object in the destructor.
 	/// Can be moved, but not copied. An ID of 0 means that there is no object.
 	/// The intended use is that any class representing a low-level OpenGL concept (like buffers, vertex arrays,
 	/// textures, etc.) owns one GLObject member of the matching type.

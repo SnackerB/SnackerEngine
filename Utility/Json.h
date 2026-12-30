@@ -8,13 +8,13 @@
 
 namespace SnackerEngine
 {
-	/// Tries to load a Json file from the given filepath. If the file is not found or the Json file could not
+	/// Tries to read a Json file from the given filepath. If the file is not found or the Json file could not
 	/// be parsed, a runtime exception is thrown and needs to be caught
-	nlohmann::json loadJson(const std::string& filePath);
+	nlohmann::json readJson(const std::string& filePath);
 
-	/// Tries to save a Json file to the given filepath. If an error occurs, a runtime exception is thrown
+	/// Tries to write a Json file to the given filepath. If an error occurs, a runtime exception is thrown
 	/// and needs to be caught
-	void saveJson(const nlohmann::json& json, const std::string& filePath);
+	void writeJson(const nlohmann::json& json, const std::string& filePath);
 
 	/// Struct used only for implementation, enabling the use of function overloading.
 	template<class T>

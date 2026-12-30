@@ -1,10 +1,10 @@
 #include "Graphics/Shader.h"
 #include "Graphics/Texture.h"
-#include "AssetManager.h"
-#include "MeshManager.h"
-#include "ModelManager.h"
-#include "MaterialManager.h"
-#include "FontManager.h"
+#include "AssetManager/AssetManager.h"
+#include "AssetManager/MeshManager.h"
+#include "AssetManager/ModelManager.h"
+#include "AssetManager/MaterialManager.h"
+#include "AssetManager/FontManager.h"
 
 namespace SnackerEngine
 {

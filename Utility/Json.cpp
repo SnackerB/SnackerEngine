@@ -8,7 +8,7 @@
 namespace SnackerEngine
 {
 
-	nlohmann::json loadJson(const std::string& filePath)
+	nlohmann::json readJson(const std::string& filePath)
 	{
 		std::ifstream file(filePath);
 		if (!file.is_open()) {
@@ -22,7 +22,7 @@ namespace SnackerEngine
 		return data;
 	}
 
-	void saveJson(const nlohmann::json& json, const std::string& filePath)
+	void writeJson(const nlohmann::json& json, const std::string& filePath)
 	{
 		std::ofstream file(filePath);
 		if (!file.is_open()) {

@@ -3,7 +3,6 @@
 #include "Core/Log.h"
 #include "Graphics/TextureDataBuffer.h"
 #include "AssetManager/FontManager.h"
-#include "Core/Assert.h"
 
 #include <msdfgen.h>
 #include <msdfgen-ext.h>
@@ -31,8 +30,8 @@ namespace SnackerEngine
 	Font::Font()
 		: fontID(0) {}
 
-	/// Helper function that takes a string in the format "folder1/folder2/folder3/data.suffix" and returns
-	/// a string of the format "folder1/folder2/folder3/loaded/data"
+	/// Helper function that takes a string in the format "directory1/directory2/directory3/data.suffix" and returns
+	/// a string of the format "directory1/directory2/directory3/loaded/data"
 	static std::string getLoadedFontPath(const std::string& path) {
 		auto slashPos = path.find_last_of("/");
 		std::string result = "";

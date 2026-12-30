@@ -1,6 +1,6 @@
 #include "Graphics/VertexBufferLayout.h"
 #include "Math/Vec.h"
-#include "Core/Assert.h"
+#include "Utility/Assertions.h"
 
 namespace SnackerEngine
 {

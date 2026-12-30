@@ -1,6 +1,6 @@
 #include "Graphics/Renderer.h"
 #include "Core/Log.h"
-#include "Core/Assert.h"
+#include "Utility/Assertions.h"
 #include "Graphics/Window.h"
 
 #include <GL/glew.h>

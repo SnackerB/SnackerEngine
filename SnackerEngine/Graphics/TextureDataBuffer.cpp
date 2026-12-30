@@ -1,9 +1,9 @@
 #include "Graphics/TextureDataBuffer.h"
 #include "Core/Log.h"
-#include "Core/Engine.h"
 
 #include <cstring>
 #include <type_traits>
+#include <filesystem>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "External/stb_image/stb_image.h"
@@ -37,7 +37,7 @@ namespace SnackerEngine
 			return;
 		}
 		const bool isFloat = std::is_same_v<T, float>;
-		if (values.size() != getNumberOfChannels(format) || isFloat != (getBytesPerChannel(format) == 4)) {
+		if (values.size() != format.getNumberOfChannels() || isFloat != format.isFloat()) {
 			warningLogger << LOGGER::BEGIN << "Tried to set pixel in TextureDataBuffer with a value that doesn't match the format!" << LOGGER::ENDL;
 			return;
 		}
@@ -52,18 +52,14 @@ namespace SnackerEngine
 	TextureDataBuffer::TextureDataBuffer(TextureFormat format, const Vec2i& size)
 		: Buffer(format.getBytesPerPixel() * size.x* size.y), format{ format }, size2D{ size } {}
 
-	std::optional<TextureDataBuffer> TextureDataBuffer::loadFromFile(const std::string& path)
+	std::optional<TextureDataBuffer> TextureDataBuffer::loadFromFile(const std::string& fullPath)
 	{
-		std::optional<std::string> fullPath = Engine::getFullPath(path);
-		if (!fullPath.has_value()) return {};
-		std::optional<Buffer> buffer = Buffer::loadFromFile(fullPath.value());
+		std::optional<Buffer> buffer = Buffer::loadFromFile(fullPath);
 		if (!buffer.has_value()) {
-			warningLogger << LOGGER::BEGIN << "Could not load texture file at \"" << fullPath.value() << "\"." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "Could not load texture file at \"" << fullPath << "\"." << LOGGER::ENDL;
 			return {};
 		}
-		auto result = loadFromRawData(buffer.value().getBufferView());
-		if (!result.has_value()) warningLogger << LOGGER::BEGIN << "This error occurred while trying to load texture file at \"" << fullPath.value() << "\"." << LOGGER::ENDL;
-		return result;
+		return loadFromRawData(buffer.value().getBufferView(), fullPath);
 	}
 
 	std::optional<TextureDataBuffer> TextureDataBuffer::loadFromRawData(ConstantBufferView bufferView, const std::string& name)
@@ -83,8 +79,8 @@ namespace SnackerEngine
 			data = stbi_load_from_memory(static_cast<const stbi_uc*>(bufferView.getDataPtr()), len, &width, &height, &nrComponents, 0);
 		}
 		if (!data) {
-			if (name.empty()) warningLogger << LOGGER::BEGIN << "Failed to load TextureDataBuffer from raw data: " << stbi_failure_reason() << LOGGER::ENDL;
-			else warningLogger << LOGGER::BEGIN << "Failed to load TextureDataBuffer \"" << name << "\" from raw data: " << stbi_failure_reason() << LOGGER::ENDL;
+			if (name.empty()) warningLogger << LOGGER::BEGIN << "Failed to load TextureDataBuffer: " << stbi_failure_reason() << LOGGER::ENDL;
+			else warningLogger << LOGGER::BEGIN << "Failed to load TextureDataBuffer \"" << name << "\": " << stbi_failure_reason() << LOGGER::ENDL;
 			return {};
 		}
 		// Determine format

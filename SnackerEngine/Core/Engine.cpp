@@ -1,4 +1,5 @@
 #include "Core/Engine.h"
+#include "Core/ResourceDirectories.h"
 #include "AssetManager/AssetManager.h"
 #include "Graphics/Renderer.h"
 #include "Core/Log.h"
@@ -6,10 +7,6 @@
 #include "Gui/GuiManager.h"
 #include "Graphics/Window.h"
 
-#include <filesystem>
-#ifdef _WIN32
-#include <Windows.h>
-#endif
 #include <GLFW/glfw3.h>
 #include <cmath>
 #include <thread>
@@ -70,66 +67,10 @@ namespace SnackerEngine
 		}
 	}
 
-	std::optional<std::string> Engine::findInResourceFolders(std::string_view path)
-	{
-		for (const std::string& resourcePath : resourcePaths) {
-			std::string fullPath = resourcePath + std::string(path);
-			if (std::filesystem::exists(fullPath)) return fullPath;
-		}
-		return std::nullopt;
-	}
-
-	/// Helper function that adds a trailing slash to the end of a path
-	static std::string addTrailingSlash(std::string path)
-	{
-		if (!path.empty() && path.back() != '/' && path.back() != '\\') path += '/';
-		return path;
-	}
-
-	bool Engine::determineResourcePath(const std::string& resourceFolderPath)
-	{
-		std::vector<std::string> candidates = {
-		"resources/",
-		"../resources/",
-		"../../resources/",
-		"../SnackerEngine/resources/",
-		"../../SnackerEngine/resources/",
-		"../../../SnackerEngine/resources/",
-		"../../../SnackerEngine/SnackerEngine/resources/",
-		};
-		if (!resourceFolderPath.empty()) candidates.insert(candidates.begin(), resourceFolderPath);
-		// First check relative to the working directory, then relative to the executable
-		std::filesystem::path basePathWorkingDir = std::filesystem::path{};
-		std::filesystem::path basePathExecutable;
-#ifdef _WIN32
-		wchar_t pathExecutable[MAX_PATH]{};
-		GetModuleFileNameW(nullptr, pathExecutable, MAX_PATH);
-		basePathExecutable = std::filesystem::path(pathExecutable).parent_path();
-#else
-		basePathExecutable = std::filesystem::read_symlink("/proc/self/exe").parent_path();
-#endif
-		for (const std::string& candidate : candidates)
-		{
-			for (const std::filesystem::path& basePath : { basePathWorkingDir, basePathExecutable }) 
-			{
-				const std::filesystem::path path = basePath / candidate;
-				if (!std::filesystem::is_directory(path)) continue;
-				if (!resourceFolderPath.empty() && candidate != resourceFolderPath)
-					warningLogger << LOGGER::BEGIN << "Could not find resource folder \"" << resourceFolderPath << "\"." << LOGGER::ENDL;
-				// Convert path to string and add trailing slash
-				resourcePaths = { addTrailingSlash(path.string())};
-				infoLogger << LOGGER::BEGIN << "Resource path: \"" << resourcePaths[0] << "\"" << LOGGER::ENDL;
-				return true;
-			}
-		}
-		errorLogger << LOGGER::BEGIN << "Could not find resource folder!" << LOGGER::ENDL;
-		return false;
-	}
-
 	bool Engine::initialize(const EngineSettings& settings)
 	{
-		// Search for resource path
-		if (!determineResourcePath(settings.resourceFolderPath))
+		// Initialize resource directory
+		if (!ResourceDirectories::initialize(settings.resourceDirectoryPath))
 			return false;
 		// Initialize Window and Renderer class, which also setup GLFW and glew
 		if (!Window::initialize(settings.windowSize, settings.windowName))
@@ -185,7 +126,7 @@ namespace SnackerEngine
 			activeScene->update(dt);
 			if (Window::isMinimized()) {
 				// Window is minimized. We don't need to draw anything, but we should still
-				// wait s.t. we dont spin and use 100% of the CPU
+				// wait s.t. we don't spin and use 100% of the CPU
 				glfwWaitEventsTimeout(1.0 / 120.0); // Also processes events
 			}
 			else {
@@ -245,70 +186,5 @@ namespace SnackerEngine
 		running = false;
 	}
 
-	void Engine::addResourceFolderPath(const std::string& path)
-	{
-		resourcePaths.push_back(addTrailingSlash(path));
-	}
-
-	std::optional<std::string> Engine::getFullPath(std::string_view path)
-	{
-		std::optional<std::string> fullPath = findInResourceFolders(path);
-		if (fullPath.has_value()) return fullPath;
-		warningLogger << LOGGER::BEGIN << "Could not resolve full path for \"" << path << "\": No such file." << LOGGER::ENDL;
-		return std::nullopt;
-	}
-
-	const std::string& Engine::getDefaultResourcePath()
-	{
-		static std::string emptyString = "";
-		return resourcePaths.empty() ? emptyString : resourcePaths[0];
-	}
-
-	std::optional<Buffer> Engine::loadFileRelativeToResourcePath(std::string_view path)
-	{
-		std::optional<std::string> fullPath = findInResourceFolders(path);
-		if (fullPath.has_value()) return Buffer::loadFromFile(fullPath.value());
-		warningLogger << LOGGER::BEGIN << "Could not find file \"" << path << "\" relative to resource folders." << LOGGER::ENDL;
-		return std::nullopt;
-	}
-
-	bool Engine::doesFileExistRelativeToResourcePath(std::string_view path)
-	{
-		return findInResourceFolders(path).has_value();
-	}
-
-	std::optional<nlohmann::json> Engine::loadJsonRelativeToResourcePath(std::string_view path)
-	{
-		std::optional<std::string> fullPath = findInResourceFolders(path);
-		if (!fullPath.has_value()) {
-			warningLogger << LOGGER::BEGIN << "Could not find file \"" << path << "\" relative to resource folders." << LOGGER::ENDL;
-			return std::nullopt;
-		}
-		try
-		{
-			return loadJson(fullPath.value());
-		}
-		catch (const std::exception& e)
-		{
-			warningLogger << LOGGER::BEGIN << e.what() << LOGGER::ENDL;
-			return std::nullopt;
-		}
-	}
-
-	bool Engine::saveJsonRelativeToResourcePath(const nlohmann::json& json, const std::string& path)
-	{
-		if (resourcePaths.empty()) return false;
-		// Overwrite the file if it exists, otherwise create it in the first resource folder
-		std::optional<std::string> fullPath = findInResourceFolders(path);
-		if (!fullPath.has_value()) fullPath = resourcePaths[0] + path;
-		try {
-			saveJson(json, fullPath.value());
-			return true;
-		}
-		catch (const std::exception& e) {
-			warningLogger << LOGGER::BEGIN << e.what() << LOGGER::ENDL;
-			return false;
-		}
-	}
 }
 

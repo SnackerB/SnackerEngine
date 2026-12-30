@@ -11,7 +11,7 @@
 namespace SnackerEngine
 {
 	
-	/// Class that works as a buffer for textureData on the CPU. 
+	/// Class that works as a buffer for texture data on the CPU. 
 	/// Each pixel can be modified separately
 	class TextureDataBuffer : public Buffer
 	{
@@ -32,9 +32,8 @@ namespace SnackerEngine
 		TextureDataBuffer() = default;
 		/// Constructs a black TextureDataBuffer (all pixels set to zero) with the given format and size.
 		TextureDataBuffer(TextureFormat format, const Vec2i& size);
-		/// Loads an image file from a path relative to the resource directory. 
-		/// Returns an empty optional if something went wrong.
-		static std::optional<TextureDataBuffer> loadFromFile(const std::string& path);
+		/// Loads an image file from a path. Returns an empty optional if something went wrong.
+		static std::optional<TextureDataBuffer> loadFromFile(const std::string& fullPath);
 		/// Tries to load texture data from the raw data stored in the buffer, as if it was directly 
 		/// read from a file. Returns an empty optional if something went wrong.
 		/// The name is only for error printing if loading failed.

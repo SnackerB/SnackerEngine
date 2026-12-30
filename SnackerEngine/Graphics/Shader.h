@@ -37,7 +37,7 @@ namespace SnackerEngine
 		static std::shared_ptr<ShaderData> load(const std::string& vertexShaderPath, const std::string& fragmentShaderPath);
 	public:
 		Shader() = default;
-		/// Load shader from a given path relative to the resource directory
+		/// Load shader from a given path (relative to the resource directory or absolute)
 		explicit Shader(const std::string& path)
 			: data(load(path, path)) {}
 		/// Load shader from two files for the vertex and fragment shader.
@@ -45,7 +45,7 @@ namespace SnackerEngine
 			: data(load(vertexShaderPath, fragmentShaderPath)) {}
 		/// Binds this shader
 		void bind() const;
-		/// Unbinds all shaders
+		/// Unbinds the current shader
 		static void unbind();
 		/// Setting uniforms
 		template<typename T>

@@ -1,17 +1,13 @@
 #pragma once
 
 #include "Core/Scene.h"
-#include "Utility/Buffer.h"
 #include "Utility/Timer.h"
 
 #include <string>
 #include <chrono>
-#include <vector>
 #include <optional>
-#include <string_view>
 #include <memory>
 #include <concepts>
-#include "External/nlohmann_json/json.hpp"
 
 /// Forward declaration of GLFWwindow struct
 struct GLFWwindow;
@@ -25,8 +21,8 @@ namespace SnackerEngine
 		Vec2i windowSize{ 1200, 700 };
 		/// Title of the window
 		std::string windowName = "SnackerEngine";
-		/// Path to the resource folder. If empty, the engine searches for a folder named "resources"
-		std::string resourceFolderPath = "";
+		/// Path to the resource directory. If empty, the engine searches for a directory named "resources"
+		std::string resourceDirectoryPath = "";
 		/// Whether vSync is turned on
 		bool vSync = true;
 		/// Limits the frame rate, 0 means no limit
@@ -37,8 +33,6 @@ namespace SnackerEngine
 	/// Note that this is a purely static class
 	class Engine
 	{
-		/// Paths to all known resource folders. The first one is the default
-		inline static std::vector<std::string> resourcePaths{};
 		/// Currently active scene
 		inline static std::unique_ptr<Scene> activeScene = nullptr;
 		/// Scene that replaces the active scene before the next update
@@ -49,8 +43,6 @@ namespace SnackerEngine
 		inline static bool running = false;
 		/// Timer for capping draw fps.
 		inline static Timer drawTimer{};
-		/// Determines the resource path. Prints info/error about the location of the path
-		static bool determineResourcePath(const std::string& resourceFolderPath = "");
 		/// Callback functions
 		static void callbackKeyboard(GLFWwindow* window, int key, int scancode, int action, int mods);
 		static void callbackMouseButton(GLFWwindow* window, int button, int action, int mods);
@@ -59,9 +51,6 @@ namespace SnackerEngine
 		static void callbackWindowPosition(GLFWwindow* window, int posX, int posY);
 		static void callbackMouseScroll(GLFWwindow* window, double xoffset, double yoffset);
 		static void callbackCharacterInput(GLFWwindow* window, unsigned int codepoint);
-		/// Helper function that searches all resource folders for the given file. 
-		/// Returns the full path if the file was found.
-		static std::optional<std::string> findInResourceFolders(std::string_view path);
 		/// Initializes the engine
 		static bool initialize(const EngineSettings& settings);
 		/// Destroys all scenes and terminates the engine
@@ -88,22 +77,6 @@ namespace SnackerEngine
 		static void setClipboardString(const std::string& string);
 		/// Stops the engine, can be called by scenes, e.g. when a "Return to Desktop" button is clicked
 		static void stopEngine();
-		/// Adds a new resource folder path, either absolute or relative to the working directory
-		static void addResourceFolderPath(const std::string& path);
-		/// Searches the given file in all known resource folders. Returns the full path,
-		/// or an empty optional if the file was not found.
-		static std::optional<std::string> getFullPath(std::string_view path);
-		/// Returns the default resource path (the first of the known resource paths)
-		static const std::string& getDefaultResourcePath();
-		/// Loads a file relative to the resource path. Returns an empty optional if anything fails
-		static std::optional<Buffer> loadFileRelativeToResourcePath(std::string_view path);
-		/// Checks if the given file exists relative to the resource path.
-		static bool doesFileExistRelativeToResourcePath(std::string_view path);
-		/// Loads and parses a json file relative to the resource path. Returns an
-		/// empty optional if anything fails
-		static std::optional<nlohmann::json> loadJsonRelativeToResourcePath(std::string_view path);
-		/// Saves json into a file relative to the resource path. Returns true on success
-		static bool saveJsonRelativeToResourcePath(const nlohmann::json& json, const std::string& path);
 	};
 
 	template<std::derived_from<Scene> FirstScene, typename ...Args>
