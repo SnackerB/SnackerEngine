@@ -15,7 +15,7 @@ namespace SnackerEngine
 
 	std::size_t TextureDataBuffer::computeIndex(const Vec2i& position) const
 	{
-		return (static_cast<std::size_t>(position.y) * size2D.x + position.x) * getBytesPerPixel(format);
+		return (static_cast<std::size_t>(position.y) * size2D.x + position.x) * format.getBytesPerPixel();
 	}
 
 	void TextureDataBuffer::setValue(std::size_t index, int value)
@@ -45,12 +45,12 @@ namespace SnackerEngine
 		std::size_t index = computeIndex(position);
 		for (T value : values) {
 			setValue(index, value);
-			index += getBytesPerChannel(format);
+			index += format.getBytesPerChannel();
 		}
 	}
 
 	TextureDataBuffer::TextureDataBuffer(TextureFormat format, const Vec2i& size)
-		: Buffer(getBytesPerPixel(format)* size.x* size.y), format{ format }, size2D{ size } {}
+		: Buffer(format.getBytesPerPixel() * size.x* size.y), format{ format }, size2D{ size } {}
 
 	std::optional<TextureDataBuffer> TextureDataBuffer::loadFromFile(const std::string& path)
 	{
@@ -62,7 +62,7 @@ namespace SnackerEngine
 			return {};
 		}
 		auto result = loadFromRawData(buffer.value().getBufferView());
-		if (!result.has_value()) warningLogger << LOGGER::BEGIN << "This error occured while trying to load texture file at \"" << fullPath.value() << "\"." << LOGGER::ENDL;
+		if (!result.has_value()) warningLogger << LOGGER::BEGIN << "This error occurred while trying to load texture file at \"" << fullPath.value() << "\"." << LOGGER::ENDL;
 		return result;
 	}
 
@@ -113,7 +113,7 @@ namespace SnackerEngine
 	bool TextureDataBuffer::writeToFile(std::string fullPath) const
 	{
 		const std::string extension = format.isFloat() ? ".hdr" : ".png";
-		if (!fullPath.contains(".")) fullPath = fullPath + extension;
+		if (!std::filesystem::path(fullPath).has_extension()) fullPath = fullPath + extension;
 		if (!fullPath.ends_with(extension)) {
 			warningLogger << LOGGER::BEGIN << "Could not write texture to \"" << fullPath << "\": the file extension must be " << extension << " for this format." << LOGGER::ENDL;
 			return false;

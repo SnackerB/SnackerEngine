@@ -39,8 +39,9 @@ namespace SnackerEngine
 		/// read from a file. Returns an empty optional if something went wrong.
 		/// The name is only for error printing if loading failed.
 		static std::optional<TextureDataBuffer> loadFromRawData(ConstantBufferView bufferView, const std::string& name = "");
-		/// Writes this buffer to a file. TODO: Comment about file types
-		bool writeToFile(std::string path) const;
+		/// Writes this buffer to a file: .png for normal formats, .hdr for float formats. 
+		/// The extension is added if it's missing.
+		bool writeToFile(std::string fullPath) const;
 		/// Getters
 		TextureFormat getFormat() const { return format; }
 		Vec2i getSize2D() const { return size2D; }

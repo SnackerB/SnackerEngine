@@ -6,8 +6,7 @@
 #include "Core/Engine.h"
 
 #include <GL/glew.h>
-#include <GLFW/glfw3.h>
-#include <msdfgen.h>
+#include <algorithm>
 
 namespace SnackerEngine
 {
@@ -41,7 +40,7 @@ namespace SnackerEngine
 	void Texture::initialize()
 	{
 		// Load default texture!
-		defaultData = Texture(std::string(defaultPath)).data;
+		defaultData = load2D(std::string(defaultPath)).data;
 		if (!defaultData) errorLogger << LOGGER::BEGIN << "Could not load default texture." << LOGGER::ENDL;
 	}
 
@@ -57,7 +56,7 @@ namespace SnackerEngine
 	//======================================================================================================
 	
 	/// Helper function that translates the TextureFormat into a Format enum
-	GLenum getFormatGL(TextureFormat format)
+	static GLenum getFormatGL(TextureFormat format)
 	{
 		switch (format)
 		{
@@ -74,7 +73,7 @@ namespace SnackerEngine
 	}
 
 	/// Helper function that translates the TextureFormat into a Type enum.
-	GLenum getTypeGL(TextureFormat format)
+	static GLenum getTypeGL(TextureFormat format)
 	{
 		switch (format)
 		{
@@ -90,8 +89,8 @@ namespace SnackerEngine
 		}
 	}
 
-	/// Helper function that translates the TextureFormat into a InternalFormat enum.
-	GLenum getInternalFormatGL(TextureFormat format)
+	/// Helper function that translates the TextureFormat into an InternalFormat enum.
+	static GLenum getInternalFormatGL(TextureFormat format)
 	{
 		switch (format)
 		{
@@ -103,7 +102,7 @@ namespace SnackerEngine
 		case TextureFormat::RG32F: return GL_RG32F;
 		case TextureFormat::RGB32F: return GL_RGB32F;
 		case TextureFormat::RGBA32F: return GL_RGBA32F;
-		default: return GL_RGBA;
+		default: return GL_RGBA8;
 		}
 	}
 
@@ -126,7 +125,7 @@ namespace SnackerEngine
 		glGenTextures(1, &id);
 		glBindTexture(target, id);
 		// Reserve memory. A cubemap consists of six 2D images
-		for (unsigned int i = 0; i < (isCubemap ? 6 : 1); ++i) {
+		for (unsigned int i = 0; i < (isCubemap ? 6u : 1u); ++i) {
 			glTexImage2D(isCubemap ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + i : GL_TEXTURE_2D, 0, getInternalFormatGL(format),
 				size.x, size.y, 0, getFormatGL(format), getTypeGL(format), nullptr);
 		}
@@ -151,42 +150,51 @@ namespace SnackerEngine
 		return result;
 	}
 
-	Texture::Texture(const std::string& path, bool mip)
+	Texture Texture::load2D(const std::string& path, bool mip)
 	{
 		const std::string key = getKey(path, mip);
-		data = findLoaded(key);
-		if (data) return;
+		std::shared_ptr<TextureData> data = findLoaded(key);
+		if (data) return Texture{ data };
 		auto buffer = TextureDataBuffer::loadFromFile(path);
-		if (!buffer.has_value()) return;
-		data = create(buffer->getSize2D(), buffer->getFormat(), mip, TextureType::TEXTURE2D, key);
-		fill2D(buffer.value());
+		if (!buffer.has_value()) return Texture();
+		data = create(buffer->getSize2D(), buffer->getFormat(), mip, TextureType::TEXTURE2D, path);
+		Texture texture{ data };
+		bool result = texture.fill2D(buffer.value());
+		if (!result) return Texture();
 		loadedData[key] = data;
+		return texture;
 	}
 
-	Texture::Texture(ConstantBufferView buffer, const std::string& name, bool mip)
+	Texture Texture::load2DFromRawData(ConstantBufferView buffer, const std::string& name, bool mip)
 	{
-		auto textureDataBuffer = TextureDataBuffer::loadFromRawData(buffer);
+		auto textureDataBuffer = TextureDataBuffer::loadFromRawData(buffer, name);
 		if (textureDataBuffer.has_value()) {
-			data = create(
+			std::shared_ptr<TextureData> data = create(
 				textureDataBuffer.value().getSize2D(), textureDataBuffer.value().getFormat(),
 				mip, TextureType::TEXTURE2D, name
 			);
-			fill2D(textureDataBuffer.value());
+			Texture texture{ data };
+			bool result = texture.fill2D(textureDataBuffer.value());
+			if (!result) return Texture();
+			return texture;
 		}
 	}
 
-	Texture::Texture(const Vec2i& size, TextureFormat format, bool mip, TextureType type)
-		: Texture()
+	Texture Texture::create2D(const Vec2i& size, TextureFormat format, bool mip)
 	{
-		data = create(size, format, mip, type, "");
+		std::shared_ptr<TextureData> data = create(size, format, mip, TextureType::TEXTURE2D, "");
+		return Texture{ data };
 	}
 
-	Texture::Texture(const TextureDataBuffer& buffer, bool mip)
-		: Texture()
+	Texture Texture::create2D(const TextureDataBuffer& buffer, bool mip)
 	{
-		data = create(buffer.getSize2D(), buffer.getFormat(), mip, TextureType::TEXTURE2D, "");
-		fill2D(buffer);
+		std::shared_ptr<TextureData> data = create(buffer.getSize2D(), buffer.getFormat(), mip, TextureType::TEXTURE2D, "");
+		Texture texture{ data };
+		bool result = texture.fill2D(buffer);
+		if (!result) return Texture();
+		return texture;
 	}
+
 
 	Texture Texture::loadCubemap(const std::array<std::string, 6>& paths, bool mip)
 	{
@@ -201,49 +209,69 @@ namespace SnackerEngine
 			if (!side.has_value()) return Texture();
 			sides[i] = std::move(side.value());
 		}
-		data = create(sides[0].getSize2D(), sides[0].getFormat(), mip, TextureType::CUBEMAP, key);
+		// Note: Cubemaps must consist of square images.
+		data = create(Vec2i(sides[0].getWidth()), sides[0].getFormat(), mip, TextureType::CUBEMAP, name);
+		Texture texture{ data };
+		bool result = texture.fillCubemap(sides);
+		if (!result) {
+			// TODO: Create cubemap with "missing" texture
+			return Texture();
+		}
 		loadedData[key] = data;
-		Texture result{ data };
-		result.fillCubemap(sides);
-		return result;
+		return texture;
+	}
+
+	Texture Texture::createCubemap(int size, TextureFormat format, bool mip)
+	{
+		std::shared_ptr<TextureData> data = create(Vec2i(size), format, mip, TextureType::CUBEMAP, "");
+		return Texture{ data };
 	}
 
 	Texture Texture::createCubemap(const std::array<TextureDataBuffer, 6>& sides, bool mip)
 	{
-		std::shared_ptr<TextureData> data = create(sides[0].getSize2D(), sides[0].getFormat(), mip, TextureType::CUBEMAP, "");
-		Texture result{ data };
-		result.fillCubemap(sides);
-		return result;
+		// Note: Cubemaps must consist of square images.
+		std::shared_ptr<TextureData> data = create(Vec2i(sides[0].getWidth()), sides[0].getFormat(), mip, TextureType::CUBEMAP, "");
+		Texture texture{ data };
+		bool result = texture.fillCubemap(sides);
+		if (!result) {
+			// TODO: Create cubemap with "missing" texture
+			return Texture();
+		}
+		return texture;
+	}
+
+	const TextureData& Texture::getTextureData() const
+	{
+		/// Only used if there is no default texture
+		static const TextureData emptyData{};
+		if (data) return *data;
+		if (defaultData) return *defaultData;
+		return emptyData;
 	}
 
 	TextureType Texture::getType() const
 	{
-		if (data) return data->type;
-		return defaultData->type;
+		return getTextureData().type;
 	}
 
 	TextureFormat Texture::getFormat() const
 	{
-		if (data) return data->format;
-		return defaultData->format;
+		return getTextureData().format;
 	}
 
 	Vec2i Texture::getSize() const
 	{
-		if (data) return data->size; 
-		return defaultData->size;
+		return getTextureData().size;
 	}
 
 	int Texture::getWidth() const
 	{
-		if (data) return data->size.x;
-		return defaultData->size.x;
+		return getTextureData().size.x;
 	}
 
 	int Texture::getHeight() const
 	{
-		if (data) return data->size.y;
-		return defaultData->size.y;
+		return getTextureData().size.y;
 	}
 
 	void Texture::bind(unsigned int slot) const
@@ -262,30 +290,29 @@ namespace SnackerEngine
 
 	void Texture::unbind()
 	{
-		// TODO: What to do about TEXTURE_2D vs CUBEMAP?
 		glBindTexture(GL_TEXTURE_2D, 0);
 		glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
 	}
 
 	void Texture::unbind(unsigned int slot)
 	{
-		// TODO: How to unbind at the slot?
-		glBindTexture(GL_TEXTURE_2D, slot);
-		glBindTexture(GL_TEXTURE_CUBE_MAP, slot);
+		glActiveTexture(GL_TEXTURE0 + slot); 
+		unbind();
 	}
 
-	void Texture::fill2D(const TextureDataBuffer& buffer, const Vec2i& offset)
+	bool Texture::fill2D(const TextureDataBuffer& buffer, const Vec2i& offset)
 	{
 		if (!data) {
-			errorLogger << LOGGER::BEGIN << "Called Texture::fill2D() on invalid texture." << LOGGER::ENDL;
-			return;
+			warningLogger << LOGGER::BEGIN << "Called Texture::fill2D() on invalid texture." << LOGGER::ENDL;
+			return false;
 		}
 		if (getType() != TextureType::TEXTURE2D) {
-			errorLogger << LOGGER::BEGIN << "Called Texture::fill2D() on texture of invalid type." << LOGGER::ENDL;
-			return;
+			warningLogger << LOGGER::BEGIN << "Called Texture::fill2D() on texture of invalid type." << LOGGER::ENDL;
+			return false;
 		}
-		if (getFormat() != buffer.getFormat()) {
-			errorLogger << LOGGER::BEGIN << "Format mismatch in Texture::fill2D()." << LOGGER::ENDL;
+		const Vec2i size = buffer.getSize2D();
+		if (offset.x < 0 || offset.y < 0 || offset.x + size.x > getWidth() || offset.y + size.y > getHeight()) {
+			warningLogger << LOGGER::BEGIN << "The buffer doesn't fit into the texture in Texture::fill2D()." << LOGGER::ENDL;
 			return;
 		}
 		bind();
@@ -297,9 +324,10 @@ namespace SnackerEngine
 #ifndef NDEBUG
 		unbind();
 #endif // NDEBUG
+		return true;
 	}
 
-	void Texture::fillCubemap(const std::array<TextureDataBuffer, 6>& sides)
+	bool Texture::fillCubemap(const std::array<TextureDataBuffer, 6>& sides)
 	{
 		if (!data) {
 			errorLogger << LOGGER::BEGIN << "Called Texture::fillCubemap() on invalid texture." << LOGGER::ENDL;
@@ -336,16 +364,21 @@ namespace SnackerEngine
 
 	TextureDataBuffer Texture::getTextureDataBuffer2D(unsigned int mipLevel) const
 	{
-		TextureDataBuffer buffer(getFormat(), getSize());
+		// TODO: What to do for cubemaps?
+		// TODO: Is size correct?
+		TextureDataBuffer buffer(getFormat(), Vec2i(std::max(1, getWidth() >> mipLevel), std::max(1, getHeight() >> mipLevel)));
 		bind();
 		glGetTexImage(GL_TEXTURE_2D, mipLevel, getFormatGL(getFormat()), getTypeGL(getFormat()), (void*)buffer.getDataPtr());
+#ifndef NDEBUG
+		unbind();
+#endif // NDEBUG
 		return buffer;
 	}
 
 	bool Texture::writeToFile(const std::string& path, bool relativeToResourcePath) const
 	{
 		if (relativeToResourcePath) {
-			std::optional<std::string> fullPath = Engine::getFullPath(path);
+			std::optional<std::string> fullPath = Engine::getDefaultResourcePath() + path;
 			if (!fullPath.has_value()) return false;
 			return getTextureDataBuffer2D().writeToFile(fullPath.value());
 		}
@@ -401,7 +434,7 @@ namespace SnackerEngine
 
 	Texture parseJson(const nlohmann::json& json, JsonTag<Texture> tag)
 	{
-		if (json.is_string()) return Texture(parseJson(json, JsonTag<std::string>{}));
+		if (json.is_string()) return Texture::load2D(parseJson(json, JsonTag<std::string>{}));
 		if (json.is_array()) {
 			std::array<std::string, 6> paths;
 			for (unsigned int i = 0; i < 6; ++i) paths[i] = parseJson(json[i], JsonTag<std::string>{});
@@ -419,6 +452,7 @@ namespace SnackerEngine
 				}
 			);
 		}
+		return Texture();
 	}
 
 }
