@@ -37,31 +37,36 @@ namespace SnackerEngine
 			: storageType{ storageType } {}
 		/// Constructor using the default storage type: STATIC
 		VertexBuffer() = default;
+		/// Creates a VertexBuffer from a vector of vertices.
+		template<typename T>
+		explicit VertexBuffer(const std::vector<T>& vertices, VertexBufferStorageType storageType = VertexBufferStorageType::STATIC)
+			: storageType{ storageType } {
+			setDataAndFinalize(vertices);
+		}
 		/// Binds this VertexBuffer object
 		void bind() const;
 		/// Unbinds all VertexBuffer objects
 		static void unbind();
 		/// Changes the storage type of this VertexBuffer object. Can only be done before finalizing the VertexBuffer object
 		void setStorageType(VertexBufferStorageType storageType);
-
 		/// Generates the buffer, Sets the data, and moves it to the GPU, finalizing this VertexBuffer object.
 		template<typename T>
 		void setDataAndFinalize(const std::vector<T>& data) {
 			setDataAndFinalize(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size() * sizeof(T)));
 		}
-
 		/// Changes a part of the data on the GPU. Can only be done when the VertexBuffer object is already valid.
 		template<typename T>
 		void changeSubData(const std::vector<T>& data, unsigned int offset) {
 			changeSubData(static_cast<const void*>(data.data()), static_cast<unsigned int>(data.size() * sizeof(T)), offset);
 		}
-
 		/// Checks if this VertexBuffer object is valid and corresponds to data on the GPU
 		bool isValid() const { return glObject.isValid(); }
 		/// Returns the used storage type
 		VertexBufferStorageType getStorageType() const { return storageType; }
 		/// Returns the size of the stored data in bytes
 		unsigned int getSizeInBytes() const { return sizeInBytes; }
+		/// Creates an independent copy of this VertexBuffer with its own copy of the data on the GPU
+		VertexBuffer copy() const;
 	};
 
 }

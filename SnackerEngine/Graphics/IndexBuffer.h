@@ -25,6 +25,8 @@ namespace SnackerEngine {
 		bool isValid() const { return glObject.isValid(); }
 		/// Returns the number of indices stored in this IndexBuffer object
 		unsigned int getCount() const { return indexCount; }
+		/// Creates an independent copy of this IndexBuffer with its own copy of the data on the GPU
+		IndexBuffer copy() const;
 	};
 
 }

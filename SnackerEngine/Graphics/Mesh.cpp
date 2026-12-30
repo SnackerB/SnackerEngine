@@ -1,55 +1,69 @@
 #include "Graphics/Mesh.h"
-#include "AssetManager/MeshManager.h"
 
 namespace SnackerEngine
 {
 
+	/// The data shared by all copies of a shader
+	struct MeshData
+	{
+		VertexArray vertexArray{};
+		IndexBuffer indexBuffer{};
+		VertexBuffer vertexBuffer{};
+	};
+
+	const MeshData& Mesh::getMeshData() const
+	{
+		/// Only used if there is no default mesh
+		static const MeshData emptyData{};
+		if (data) return *data;
+		return emptyData;
+	}
+
 	const VertexArray& Mesh::getVertexArray() const
 	{
-		return MeshManager::getMeshData(*this).va;
+		return getMeshData().vertexArray;
 	}
 
 	const IndexBuffer& Mesh::getIndexBuffer() const
 	{
-		return MeshManager::getMeshData(*this).ib;
+		return getMeshData().indexBuffer;
 	}
 
-	Mesh::Mesh(MeshID meshID)
-		: meshID(meshID) 
+	const VertexBuffer& Mesh::getVertexBuffer() const
 	{
-		MeshManager::increaseReferenceCount(*this);
+		return getMeshData().vertexBuffer;
 	}
 
-	Mesh::Mesh()
-		: meshID(0) {}
-
-	Mesh& Mesh::operator=(const Mesh& other) noexcept
+	Mesh::Mesh(const VertexBufferLayout& layout, VertexBuffer vertexBuffer, IndexBuffer indexBuffer)
+		: data{ std::make_shared<MeshData>(VertexArray(layout), vertexBuffer, indexBuffer) }
 	{
-		MeshManager::decreaseReferenceCount(*this);
-		meshID = other.meshID;
-		MeshManager::increaseReferenceCount(*this);
-		return *this;
+		data->vertexArray.bindBuffer(data->vertexBuffer);
+		// Should I check for valid?
 	}
 
-	Mesh::Mesh(const Mesh& other) noexcept
-		: meshID(other.meshID)
+	void Mesh::bind() const
 	{
-		MeshManager::increaseReferenceCount(*this);
+		data->vertexArray.bind();
+		data->indexBuffer.bind();
+		data->vertexBuffer.bind();
+	}
+
+	void Mesh::unbind()
+	{
+		VertexArray::unbind();
+		IndexBuffer::unbind();
+		VertexBuffer::unbind();
 	}
 
 	bool Mesh::isValid() const
 	{
-		return MeshManager::getMeshData(*this).valid;
+		return data != nullptr;
 	}
 
-	VertexBuffer& Mesh::getVertexBuffer() const
+	Mesh Mesh::copy() const
 	{
-		return MeshManager::getMeshData(*this).vb;
-	}
-
-	Mesh::~Mesh()
-	{
-		MeshManager::decreaseReferenceCount(*this);
+		if (!isValid()) return Mesh();
+		return Mesh(data->vertexArray.getLayout(), data->vertexBuffer.copy(), data->indexBuffer.copy());
 	}
 
 }

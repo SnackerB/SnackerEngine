@@ -39,4 +39,21 @@ namespace SnackerEngine
 		unbind();
 #endif // NDEBUG
 	}
+
+	IndexBuffer IndexBuffer::copy() const
+	{
+		IndexBuffer result;
+		if (!isValid()) return result;
+		// Create a buffer of the same size, then copy the data directly on the GPU
+		result.setIndices(std::vector<unsigned int>(indexCount));
+		glBindBuffer(GL_COPY_READ_BUFFER, glObject.getID());
+		glBindBuffer(GL_COPY_WRITE_BUFFER, result.glObject.getID());
+		glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, indexCount * sizeof(unsigned int));
+#ifndef NDEBUG
+		glBindBuffer(GL_COPY_READ_BUFFER, 0);
+		glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+#endif // NDEBUG
+		return result;
+	}
+
 }

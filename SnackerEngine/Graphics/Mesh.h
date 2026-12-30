@@ -1,32 +1,49 @@
 #pragma once
 
+#include "Graphics/VertexBuffer.h"
 #include "Graphics/VertexArray.h"
 #include "Graphics/IndexBuffer.h"
 
+#include <memory>
+
 namespace SnackerEngine
 {
+
+	/// Forward declaration of MeshData: the data shared by all copies of a mesh
+	struct MeshData;
+
 	class Mesh
 	{
 	private:
-		using MeshID = unsigned int;
-		friend class MeshManager;
-		friend class Renderer;
-		MeshID meshID;
-		Mesh(MeshID meshID);
-		/// Returns the VertexArray object of this mesh
+		friend class AssetManager;
+		std::shared_ptr<MeshData> data{ nullptr };
+		const MeshData& getMeshData() const;
+		/// Getters
 		const VertexArray& getVertexArray() const;
-		/// Returns the IndexBuffer object of this mesh
 		const IndexBuffer& getIndexBuffer() const;
+		const VertexBuffer& getVertexBuffer() const;
+		/// Binds this mesh
+		void bind() const;
+		/// Unbinds the currently bound mesh
+		static void unbind();
 	public:
-		Mesh();
-		/// Copy constructor and assignment operator
-		Mesh& operator=(const Mesh& other) noexcept;
-		explicit Mesh(const Mesh& other) noexcept;
+		Mesh() = default;
+		/// Creates a mesh from a vertex buffer and an index buffer. Each vertex must match the layout.
+		Mesh(const VertexBufferLayout& layout, VertexBuffer vertexBuffer, IndexBuffer indexBuffer);
 		/// Returns true if this Mesh object is valid and corresponds to data stored on the GPU
 		bool isValid() const;
-		/// Returns the VertexBuffer object of this mesh
-		VertexBuffer& getVertexBuffer() const;
-		/// Destructor
-		~Mesh();
+		/// Returns true if both meshes share the same data on the GPU. The actual data is not compared.
+		bool operator==(const Mesh& other) const = default;
+		/// Creates an independent copy of this mesh with its own copy of the data on the GPU
+		Mesh copy() const;
+		/// Changes a part of the vertices, starting at the given vertex. The number of vertices can't be changed.
+		/// Note: Changes all meshes that share the same data! Use copy() first if you don't want that.
+		template<typename T>
+		void changeVertices(const std::vector<T>& vertices, unsigned int firstVertex = 0)
+		{
+			if (!isValid()) return;
+			getVertexBuffer().changeSubData(vertices, firstVertex * getVertexArray().getLayout().getStride());
+		}
 	};
+
 }

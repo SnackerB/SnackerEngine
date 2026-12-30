@@ -5,6 +5,7 @@
 
 namespace SnackerEngine
 {
+
 	void VertexBuffer::setDataAndFinalize(const void* data, unsigned int size)
 	{
 		if (glObject.isValid()) {
@@ -92,4 +93,21 @@ namespace SnackerEngine
 			this->storageType = storageType;
 		}
 	}
+
+	VertexBuffer VertexBuffer::copy() const
+	{
+		VertexBuffer result(storageType);
+		if (!isValid()) return result;
+		// Create a buffer of the same size, then copy the data directly on the GPU
+		result.setDataAndFinalize(nullptr, sizeInBytes);
+		glBindBuffer(GL_COPY_READ_BUFFER, glObject.getID());
+		glBindBuffer(GL_COPY_WRITE_BUFFER, result.glObject.getID());
+		glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, sizeInBytes);
+#ifndef NDEBUG
+		glBindBuffer(GL_COPY_READ_BUFFER, 0);
+		glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+#endif // NDEBUG
+		return result;
+	}
+
 }

@@ -166,7 +166,6 @@
     <ClCompile Include="AssetManager\LoaderOBJ.cpp" />
     <ClCompile Include="AssetManager\MaterialData.cpp" />
     <ClCompile Include="AssetManager\MaterialManager.cpp" />
-    <ClCompile Include="AssetManager\MeshManager.cpp" />
     <ClCompile Include="AssetManager\ModelManager.cpp" />
     <ClCompile Include="Core\Engine.cpp" />
     <ClCompile Include="Core\Log.cpp" />
@@ -237,7 +236,6 @@
     <ClInclude Include="AssetManager\LoaderOBJ.h" />
     <ClInclude Include="AssetManager\MaterialData.h" />
     <ClInclude Include="AssetManager\MaterialManager.h" />
-    <ClInclude Include="AssetManager\MeshManager.h" />
     <ClInclude Include="AssetManager\ModelManager.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />
