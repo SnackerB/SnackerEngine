@@ -135,13 +135,13 @@ namespace SnackerEngine
 	void Renderer::draw(const Model& model)
 	{
 		for (const auto& mesh : model.getMeshes()) {
-			mesh.getVertexArray().bind();
-			const IndexBuffer& ib = mesh.getIndexBuffer();
-			// Note: ib.bind() looks unnecessary, but it's needed: creating a new mesh changes the IndexBuffer 
-			// of the vertex array that is bound at that moment
-			ib.bind();
+			if (!mesh.isValid()) continue;
+			mesh.bind();
 			// TODO: Add other draw modes than Triangles. E.g. lines would be useful for drawing collision boxes.
-			glDrawElements(GL_TRIANGLES, ib.getCount(), GL_UNSIGNED_INT, 0);
+			glDrawElements(GL_TRIANGLES, mesh.getIndexBuffer().getCount(), GL_UNSIGNED_INT, 0);
+#ifndef NDEBUG
+			Mesh::unbind();
+#endif // NDEBUG
 		}
 	}
 

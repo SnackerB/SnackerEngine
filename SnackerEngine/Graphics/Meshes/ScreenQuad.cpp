@@ -1,5 +1,4 @@
 #include "Graphics/Meshes/ScreenQuad.h"
-#include "AssetManager/MeshManager.h"
 
 namespace SnackerEngine
 {
@@ -21,6 +20,6 @@ namespace SnackerEngine
 		VertexBufferLayout layout;
 		layout.push<float>(2); // positions
 		layout.push<float>(2); // texCoords
-		return MeshManager::createMesh(layout, vertices, indices);
+		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices));
 	}
 }

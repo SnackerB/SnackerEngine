@@ -3,7 +3,7 @@
 namespace SnackerEngine
 {
 
-	/// The data shared by all copies of a shader
+	/// The data shared by all copies of a mesh
 	struct MeshData
 	{
 		VertexArray vertexArray{};
@@ -11,48 +11,40 @@ namespace SnackerEngine
 		VertexBuffer vertexBuffer{};
 	};
 
-	const MeshData& Mesh::getMeshData() const
-	{
-		/// Only used if there is no default mesh
-		static const MeshData emptyData{};
-		if (data) return *data;
-		return emptyData;
-	}
-
 	const VertexArray& Mesh::getVertexArray() const
 	{
-		return getMeshData().vertexArray;
+		return data->vertexArray;
 	}
 
 	const IndexBuffer& Mesh::getIndexBuffer() const
 	{
-		return getMeshData().indexBuffer;
+		return data->indexBuffer;
 	}
 
-	const VertexBuffer& Mesh::getVertexBuffer() const
+	VertexBuffer& Mesh::getVertexBuffer() const
 	{
-		return getMeshData().vertexBuffer;
+		return data->vertexBuffer;
 	}
 
 	Mesh::Mesh(const VertexBufferLayout& layout, VertexBuffer vertexBuffer, IndexBuffer indexBuffer)
-		: data{ std::make_shared<MeshData>(VertexArray(layout), vertexBuffer, indexBuffer) }
 	{
+		if (vertexBuffer.getSizeInBytes() == 0 || indexBuffer.getCount() == 0) return;
+		data = std::make_shared<MeshData>(VertexArray(layout), std::move(indexBuffer), std::move(vertexBuffer));
 		data->vertexArray.bindBuffer(data->vertexBuffer);
-		// Should I check for valid?
 	}
 
 	void Mesh::bind() const
 	{
 		data->vertexArray.bind();
+		// We need to bind the indexBuffer: Creating a new mesh changes the index buffer 
+		// of the  vertex array that is bound at that moment.
 		data->indexBuffer.bind();
-		data->vertexBuffer.bind();
 	}
 
 	void Mesh::unbind()
 	{
 		VertexArray::unbind();
 		IndexBuffer::unbind();
-		VertexBuffer::unbind();
 	}
 
 	bool Mesh::isValid() const

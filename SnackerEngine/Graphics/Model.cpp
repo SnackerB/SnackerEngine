@@ -1,52 +1,60 @@
 #include "Graphics/Model.h"
-#include "AssetManager/ModelManager.h"
+#include "Graphics/Meshes/Cube.h"
+#include "AssetManager/LoaderOBJ.h"
+#include "Core/ResourceDirectories.h"
+#include "Core/Log.h"
 
 namespace SnackerEngine
 {
-    Model::Model(ModelID modelID)
-        : modelID(modelID)
-    {
-        ModelManager::increaseReferenceCount(*this);
-    }
 
-    Model::Model() 
-        : modelID(0) {}
+	struct ModelData
+	{
+		std::vector<Mesh> meshes;
+		/// Path (can be relative to resource directory or absolute), or the given name. 
+		std::string name{};
+	};
 
-    Model::Model(const std::string& path)
-        : Model(ModelManager::loadModelOBJ(path)) {}
+	void Model::initialize()
+	{
+		// Create default model! For now a cube.
+		defaultData = std::make_shared<ModelData>(std::vector<Mesh>{ createMeshCube(false, false, false) }, "");
+	}
 
-    Model::Model(const std::vector<Mesh>& meshes)
-        : Model(ModelManager::createModel(meshes)) {}
+	void Model::terminate()
+	{
+		loadedData.clear();
+	}
 
-    Model::Model(const Mesh& mesh)
-        : Model(ModelManager::createModel(mesh)) {}
+	std::shared_ptr<ModelData> Model::load(const std::string& path)
+	{
+		// Check if model was already loaded
+		auto it = loadedData.find(path);
+		if (it != loadedData.end()) {
+			if (auto loaded = it->second.lock()) return loaded;
+		}
+		// Remove entries of textures that no longer exist
+		std::erase_if(loadedData, [](const auto& entry) { return entry.second.expired(); });
+		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
+		if (!fullPath.has_value()) return nullptr;
+#ifdef _DEBUG
+		std::vector<Mesh> meshes = loadModelOBJ(path, true);
+#else
+		std::vector<Mesh> meshes = loadModelOBJ(path);
+#endif // _DEBUG
+		if (meshes.empty()) {
+			warningLogger << LOGGER::BEGIN << "Loaded empty model at \"" << path << "\"." << LOGGER::ENDL;
+			return nullptr;
+		}
+		return std::make_shared<ModelData>(meshes, "");
+	}
 
-    Model& Model::operator=(const Model& other) noexcept
-    {
-        ModelManager::decreaseReferenceCount(*this);
-        modelID = other.modelID;
-        ModelManager::increaseReferenceCount(*this);
-        return *this;
-    }
+	Model::Model(const std::vector<Mesh>& meshes)
+		: data{ std::make_shared<ModelData>(meshes, "") } {}
 
-    Model::Model(const Model& other) noexcept
-        : modelID(other.modelID)
-    {
-        ModelManager::increaseReferenceCount(*this);
-    }
+	const std::vector<Mesh>& Model::getMeshes() const
+	{
+		if (!data) return {};
+		return data->meshes;
+	}
 
-    bool Model::isValid() const
-    {
-        return ModelManager::getModelData(*this).valid;
-    }
-
-    const std::vector<Mesh>& Model::getMeshes() const
-    {
-        return ModelManager::getModelData(*this).meshes;
-    }
-
-    Model::~Model()
-    {
-        ModelManager::decreaseReferenceCount(*this);
-    }
 }

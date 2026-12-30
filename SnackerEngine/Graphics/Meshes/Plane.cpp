@@ -1,5 +1,4 @@
 #include "Graphics/Meshes/Plane.h"
-#include "AssetManager/MeshManager.h"
 
 namespace SnackerEngine
 {
@@ -80,6 +79,6 @@ namespace SnackerEngine
 				vertices.push_back(tangents[i * 3 + 2]);
 			}
 		}
-		return MeshManager::createMesh(layout, vertices, indices);
+		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices));
 	}
 }

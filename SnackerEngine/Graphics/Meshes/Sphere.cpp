@@ -1,6 +1,5 @@
 #include "Graphics/Meshes/Sphere.h"
 #include "Math/Vec.h"
-#include "AssetManager/MeshManager.h"
 #include "Math/VectorAlgorithms.h"
 
 #include <numbers>
@@ -122,6 +121,6 @@ namespace SnackerEngine
 		layout.push<float>(2); // texCoords
 		layout.push<float>(3); // normals
 		layout.push<float>(3); // tangent
-		return MeshManager::createMesh(layout, verticesFinal, indices);
+		return Mesh(layout, VertexBuffer(verticesFinal), IndexBuffer(indices));
 	}
 }

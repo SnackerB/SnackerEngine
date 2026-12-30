@@ -1,10 +1,10 @@
 #pragma once
 
-#include "ModelManager.h"
+#include "Graphics/Mesh.h"
 
 namespace SnackerEngine
 {
 
-	Model loadModelOBJ(const std::string& path, const bool& printDebug = false);
+	std::vector<Mesh> loadModelOBJ(const std::string& path, const bool& printDebug = false);
 
 }

@@ -15,13 +15,12 @@ namespace SnackerEngine
 	class Mesh
 	{
 	private:
-		friend class AssetManager;
+		friend class Renderer;
 		std::shared_ptr<MeshData> data{ nullptr };
-		const MeshData& getMeshData() const;
 		/// Getters
 		const VertexArray& getVertexArray() const;
 		const IndexBuffer& getIndexBuffer() const;
-		const VertexBuffer& getVertexBuffer() const;
+		VertexBuffer& getVertexBuffer() const;
 		/// Binds this mesh
 		void bind() const;
 		/// Unbinds the currently bound mesh

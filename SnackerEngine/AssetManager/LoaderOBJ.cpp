@@ -3,7 +3,6 @@
 #include "Core/ResourceDirectories.h"
 #include "Core/Log.h"
 #include "Graphics/Model.h"
-#include "AssetManager/MeshManager.h"
 
 #include <unordered_map>
 #include <fstream>
@@ -265,7 +264,7 @@ namespace SnackerEngine
 			break;
 		}
 
-		return std::make_optional(MeshManager::createMesh(layout, vertexBuffer, indexBuffer));
+		return Mesh(layout, VertexBuffer(vertexBuffer), IndexBuffer(indexBuffer));
 	}
 
 	void resetVectors(std::string& mtlib, std::vector<float>& vertexBuffer, unsigned int& vertexBufferCounter, std::vector<unsigned int>& indexBuffer, 
@@ -281,20 +280,20 @@ namespace SnackerEngine
 		vertexType = VERTEX_TYPE::NONE;
 	}
 
-	Model loadModelOBJ(const std::string& path, const bool& printDebug)
+	std::vector<Mesh> loadModelOBJ(const std::string& path, const bool& printDebug)
 	{
 		// Get path
 		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
 		if (!fullPath.has_value())
 		{
 			warningLogger << LOGGER::BEGIN << "Could not find object file at " << path << LOGGER::ENDL;
-			return Model();
+			return {};
 		}
 		std::ifstream file(fullPath.value());
 		if (!file.is_open())
 		{
 			warningLogger << LOGGER::BEGIN << "Could not load object file at " << fullPath.value()  << LOGGER::ENDL;
-			return Model();
+			return {};
 		}
 
 		std::string line{}; // Current line in the obj file
@@ -391,7 +390,7 @@ namespace SnackerEngine
 		// Insert the final (last) mesh
 		auto mesh = constructMeshOBJ(vertexType, vertices, vertexBuffer, indexBuffer);
 		if (mesh) meshes.push_back(mesh.value());
-		return Model(meshes);
+		return meshes;
 	}
 
 }

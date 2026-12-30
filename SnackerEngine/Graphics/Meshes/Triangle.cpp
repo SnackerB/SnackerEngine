@@ -1,5 +1,4 @@
-#include "Graphics/Meshes/Square.h"
-#include "AssetManager/MeshManager.h"
+#include "Graphics/Meshes/Triangle.h"
 
 namespace SnackerEngine
 {
@@ -18,6 +17,6 @@ namespace SnackerEngine
 	{
 		VertexBufferLayout layout;
 		layout.push<float>(2); // positions and texCoords
-		return MeshManager::createMesh(layout, vertices, indices);
+		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices));
 	}
 }

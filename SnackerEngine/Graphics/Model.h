@@ -2,35 +2,46 @@
 
 #include "Graphics/Mesh.h"
 
+#include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace SnackerEngine
 {
+
+	/// Forward declaration of MeshData: the data shared by all copies of a mesh
+	struct ModelData;
+
 	class Model
 	{
 	private:
-		using ModelID = unsigned int;
-		friend class ModelManager;
-		ModelID modelID;
-		Model(ModelID modelID);
+		friend class AssetManager;
+		/// Is nullptr if this model is empty. If a file could not be loaded, this is the default model
+		std::shared_ptr<ModelData> data{ nullptr };
+		/// The default model (a cube) that is shown if a file could not be loaded
+		inline static std::shared_ptr<ModelData> defaultData{ nullptr };
+		/// Map storing loaded models to avoid loading a model again that is already in use.
+		inline static std::unordered_map<std::string, std::weak_ptr<ModelData>> loadedData;
+		/// Creates the default model. Is called in AssetManager::initialize().
+		static void initialize();
+		/// Terminates model handling. Is called in AssetManager::terminate().
+		static void terminate();
+		/// Helper function for loading models. Returns the default model if the file could not be loaded
+		static std::shared_ptr<ModelData> load(const std::string& path);
 	public:
-		/// Default constructor
-		Model();
-		/// Loads model from .obj file. Path is relative to resource directory
-		Model(const std::string& path);
-		/// Creates model from array of meshes
+		/// Creates an empty model
+		Model() = default;
+		/// Loads a model from a file (".obj"). Path can be relative to the resource directory, or absolute.
+		explicit Model(const std::string& path)
+			: data{ load(path) } {}
+		/// Creates a model from one or more meshes. Empty meshes are ignored
 		Model(const std::vector<Mesh>& meshes);
-		/// Creates model from a single mesh
-		Model(const Mesh& mesh);
-		/// Copy constructor and assignment operator
-		Model& operator=(const Model& other) noexcept;
-		Model(const Model& other) noexcept;
-		/// Returns the true if this Model object is valid and corresponds to data stored on the GPU
-		bool isValid() const;
-		/// Returns the vector of meshes that this model contains
+		Model(const Mesh& mesh)
+			: Model(std::vector<Mesh>{ mesh }) {}
+		/// Returns true if this model contains at least one mesh and is not the default model
+		bool isValid() const { return data != nullptr && data != defaultData; }
+		/// Returns the meshes of this model. Is empty if this model is empty
 		const std::vector<Mesh>& getMeshes() const;
-		// Destructor
-		~Model();
 	};
 }

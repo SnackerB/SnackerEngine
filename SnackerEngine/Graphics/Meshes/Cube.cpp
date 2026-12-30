@@ -1,4 +1,4 @@
-#include "AssetManager/MeshManager.h"
+#include "Graphics/Meshes/Cube.h"
 
 namespace SnackerEngine
 {
@@ -202,7 +202,7 @@ namespace SnackerEngine
 			// only positions!
 			VertexBufferLayout layout;
 			layout.push<float>(3); // positions
-			return MeshManager::createMesh(layout, positionsCubeSmall, indicesCubeSmall);
+			return Mesh(layout, VertexBuffer(positionsCubeSmall), IndexBuffer(indicesCubeSmall));
 		}
 		VertexBufferLayout layout;
 		unsigned int totalVertexDataSize = static_cast<unsigned int>(positionsCubeLarge.size());
@@ -241,6 +241,7 @@ namespace SnackerEngine
 				vertices.push_back(tangentsCubeLarge[i * 3 + 2]);
 			}
 		}
-		return MeshManager::createMesh(layout, vertices, indicesCubeLarge);
+
+		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indicesCubeLarge));
 	}
 }

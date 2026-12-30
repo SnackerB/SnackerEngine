@@ -1,6 +1,5 @@
 #include "Gui/Text/Text.h"
 #include "Core/Log.h"
-#include "AssetManager/MeshManager.h"
 #include "Gui/Text/Unicode.h"
 
 #include <optional>
@@ -668,7 +667,7 @@ namespace SnackerEngine
 		VertexBufferLayout layout;
 		layout.push<Vec2f>(1);
 		layout.push<Vec2f>(1);
-		Mesh mesh = MeshManager::createMesh<Vec4f>(layout, vertices, indices);
+		Mesh mesh(layout, VertexBuffer(vertices), IndexBuffer(indices));
 		return std::make_pair(Model(mesh), right);
 	}
 
