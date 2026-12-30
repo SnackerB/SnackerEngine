@@ -163,7 +163,6 @@
   <ItemGroup>
     <ClCompile Include="AssetManager\AssetManager.cpp" />
     <ClCompile Include="AssetManager\FontManager.cpp" />
-    <ClCompile Include="AssetManager\LoaderOBJ.cpp" />
     <ClCompile Include="AssetManager\MaterialData.cpp" />
     <ClCompile Include="AssetManager\MaterialManager.cpp" />
     <ClCompile Include="Core\Engine.cpp" />
@@ -227,16 +226,15 @@
     <ClCompile Include="Gui\Text\Text.cpp" />
     <ClCompile Include="Gui\Text\TextMaterial.cpp" />
     <ClCompile Include="Gui\Text\Unicode.cpp" />
-    <ClCompile Include="AssetManager\LoaderOBJ_new.cpp" />
+    <ClCompile Include="AssetManager\LoaderOBJ.cpp" />
     <ClCompile Include="SERP\SERPManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetManager\AssetManager.h" />
     <ClInclude Include="AssetManager\FontManager.h" />
-    <ClInclude Include="AssetManager\LoaderOBJ.h" />
     <ClInclude Include="AssetManager\MaterialData.h" />
     <ClInclude Include="AssetManager\MaterialManager.h" />
-    <ClInclude Include="AssetManager\LoaderOBJ_new.h" />
+    <ClInclude Include="AssetManager\LoaderOBJ.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />
     <ClInclude Include="Core\ResourceDirectories.h" />

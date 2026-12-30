@@ -37,11 +37,7 @@ namespace SnackerEngine
 		std::erase_if(loadedData, [](const auto& entry) { return entry.second.expired(); });
 		std::optional<std::string> fullPath = ResourceDirectories::getFullPath(path);
 		if (!fullPath.has_value())  return defaultData;
-#ifndef NDEBUG
-		std::vector<Mesh> meshes = loadModelOBJ(fullPath.value(), true);
-#else
-		std::vector<Mesh> meshes = loadModelOBJ(fullPath.value());
-#endif // NDEBUG
+		std::vector<Mesh> meshes = loadMeshesOBJ(fullPath.value());
 		if (meshes.empty()) {
 			warningLogger << LOGGER::BEGIN << "Loaded empty model at \"" << path << "\"." << LOGGER::ENDL;
 			return defaultData;
