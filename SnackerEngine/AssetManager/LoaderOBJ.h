@@ -2,6 +2,7 @@
 
 #include "Graphics/Mesh.h"
 #include "Math/Vec.h"
+#include "Math/BoundingBox.h"
 
 #include <string>
 #include <vector>
@@ -20,9 +21,19 @@ namespace SnackerEngine
 	{
 		std::vector<Vertex> vertices;
 		std::vector<unsigned int> indices;
+		std::string materialName;
+		BoundingBox boundingBox;
 	};
 
-	std::vector<MeshSource> loadMeshSourcesFromOBJ(const std::string& fullPath);
+	/// Everything that is stored in a model file, before it's uploaded to the GPU
+	struct ModelSource
+	{
+		std::vector<MeshSource> meshSources;
+		// Note: materialFiles are relative to the folder of the OBJ file
+		std::vector<std::string> materialFiles;
+	};
+
+	ModelSource loadModelSourceFromOBJ(const std::string& fullPath);
 
 	std::vector<Mesh> constructMeshesFromMeshSources(const std::vector<MeshSource>& meshSources);
 
