@@ -27,6 +27,8 @@ namespace SnackerEngine
 		static void initialize();
 		/// Terminates model handling. Is called in AssetManager::terminate().
 		static void terminate();
+		/// Helper function that computes the model bounding box from the bounding boxes of the meshes
+		static BoundingBox computeBoundingBox(const std::vector<Mesh>& meshes);
 		/// Helper function for loading models. Returns the default model if the file could not be loaded
 		static std::shared_ptr<ModelData> load(const std::string& path);
 	public:
@@ -41,6 +43,8 @@ namespace SnackerEngine
 			: Model(std::vector<Mesh>{ mesh }) {}
 		/// Returns true if this model contains at least one mesh and is not the default model
 		bool isValid() const { return data != nullptr && data != defaultData; }
+		/// Getters
+		BoundingBox getBoundingBox() const;
 		/// Returns the meshes of this model. Is empty if this model is empty
 		const std::vector<Mesh>& getMeshes() const;
 	};

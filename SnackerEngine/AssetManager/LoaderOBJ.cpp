@@ -210,8 +210,6 @@ namespace SnackerEngine
 		std::string currentMaterialName = "";
 		/// paths to material files
 		std::vector<std::string> materialFiles;
-		/// Min/Max positions for bounding box
-		float minX{}, maxX{}, minY{}, maxY{}, minZ{}, maxZ{};
 
 		/// Helper function for loadMeshSourcesFromOBJ(): Finish the corners and indices of a mesh.
 		void finishMesh();
@@ -431,7 +429,7 @@ namespace SnackerEngine
 		layout.push<float>(2);
 		layout.push<float>(3);
 		for (const auto& meshSource : meshSources) {
-			meshes.push_back(Mesh(layout, VertexBuffer(meshSource.vertices), IndexBuffer(meshSource.indices)));
+			meshes.push_back(Mesh(layout, VertexBuffer(meshSource.vertices), IndexBuffer(meshSource.indices), meshSource.boundingBox));
 		}
 		return meshes;
 	}

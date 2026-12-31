@@ -9,6 +9,7 @@ namespace SnackerEngine
 		VertexArray vertexArray{};
 		IndexBuffer indexBuffer{};
 		VertexBuffer vertexBuffer{};
+		BoundingBox boundingBox{};
 	};
 
 	const VertexArray& Mesh::getVertexArray() const
@@ -26,10 +27,10 @@ namespace SnackerEngine
 		return data->vertexBuffer;
 	}
 
-	Mesh::Mesh(const VertexBufferLayout& layout, VertexBuffer vertexBuffer, IndexBuffer indexBuffer)
+	Mesh::Mesh(const VertexBufferLayout& layout, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, BoundingBox boundingBox)
 	{
 		if (vertexBuffer.getSizeInBytes() == 0 || indexBuffer.getCount() == 0) return;
-		data = std::make_shared<MeshData>(VertexArray(layout), std::move(indexBuffer), std::move(vertexBuffer));
+		data = std::make_shared<MeshData>(VertexArray(layout), std::move(indexBuffer), std::move(vertexBuffer), std::move(boundingBox));
 		data->vertexArray.bindBuffer(data->vertexBuffer);
 	}
 
@@ -47,15 +48,26 @@ namespace SnackerEngine
 		IndexBuffer::unbind();
 	}
 
+	void Mesh::resetBoundingBox()
+	{
+		if (data) data->boundingBox = BoundingBox{};
+	}
+
 	bool Mesh::isValid() const
 	{
 		return data != nullptr;
 	}
 
+	BoundingBox Mesh::getBoundingBox() const
+	{
+		if (isValid()) return data->boundingBox;
+		return BoundingBox{};
+	}
+
 	Mesh Mesh::copy() const
 	{
 		if (!isValid()) return Mesh();
-		return Mesh(data->vertexArray.getLayout(), data->vertexBuffer.copy(), data->indexBuffer.copy());
+		return Mesh(data->vertexArray.getLayout(), data->vertexBuffer.copy(), data->indexBuffer.copy(), data->boundingBox);
 	}
 
 }
