@@ -327,40 +327,28 @@ namespace SnackerEngine
 
 	void GuiTextBox::drawText(const Vec2i& worldPosition, std::optional<Color4f> textColor)
 	{
-		GuiManager* const& guiManager = getGuiManager();
-		if (!guiManager) return;
 		if (dynamicText) {
-			Mat4f translationMatrix = Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f));
 			material.setFont(dynamicText->getFont());
-			material.bind();
-			guiManager->setUniformViewAndProjectionMatrices(material.getShader());
-			material.getShader().setUniform<Mat4f>("u_model", translationMatrix * modelMatrixText);
-			material.getShader().setUniform<float>("u_pxRange", static_cast<float>(dynamicText->getFont().getPixelRange()));
-			if (textColor.has_value()) {
-				material.getShader().setUniform<SnackerEngine::Color4f>("u_color", textColor.value());
-				SnackerEngine::Renderer::draw(dynamicText->getModel());
-			}
-			else SnackerEngine::Renderer::draw(dynamicText->getModel(), material);
+			material.set("u_pxRange", static_cast<float>(dynamicText->getFont().getPixelRange()));
+			material.set("u_color", textColor.value_or(this->textColor));
+			Mat4f modelMatrix = 
+				Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f))
+				* modelMatrixText;
+			Renderer::draw(dynamicText->getModel(), material, modelMatrix);
 		}
 	}
 
 	void GuiTextBox::drawText(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale, std::optional<Color4f> textColor)
 	{
-		GuiManager* const& guiManager = getGuiManager();
-		if (!guiManager) return;
 		if (dynamicText) {
-			Mat4f translationMatrix = Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f));
 			material.setFont(dynamicText->getFont());
-			material.bind();
-			guiManager->setUniformViewAndProjectionMatrices(material.getShader());
-			material.getShader().setUniform<Mat4f>("u_model", translationMatrix * Mat4f::Translate(Vec3f(translate.x, translate.y, 0.0f)) * modelMatrixText * Mat4f::Scale(Vec3f(scale.x, scale.y, 0.0f)));
-
-			material.getShader().setUniform<float>("u_pxRange", static_cast<float>(dynamicText->getFont().getPixelRange()));
-			if (textColor.has_value()) {
-				material.getShader().setUniform<SnackerEngine::Color4f>("u_color", textColor.value());
-				SnackerEngine::Renderer::draw(dynamicText->getModel());
-			}
-			else SnackerEngine::Renderer::draw(dynamicText->getModel(), material);
+			material.set("u_pxRange", static_cast<float>(dynamicText->getFont().getPixelRange()));
+			material.set("u_color", textColor.value_or(this->textColor));
+			Mat4f modelMatrix =
+				Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f))
+				* Mat4f::Translate(Vec3f(translate.x, translate.y, 0.0f)) * modelMatrixText
+				* Mat4f::Scale(Vec3f(scale.x, scale.y, 0.0f));
+			Renderer::draw(dynamicText->getModel(), material, modelMatrix);
 		}
 	}
 

@@ -21,6 +21,37 @@ namespace SnackerEngine
 		allMaterials.push_back(materialData);
 	}
 
+	void Material::bind() const
+	{
+		if (!isValid()) {
+			Shader().bind(); // Bind default shader
+			return;
+		}
+		data->shader.bind();
+		int slot = 0;
+		// Set uniforms
+		for (const auto& [name, value] : data->values) {
+			std::visit([&](const auto& v) { data->shader.setUniform(name, v); }, value);
+		}
+		// Bind textures
+		for (const auto& [name, value] : data->textures) {
+			value.bind(slot);
+			data->shader.setUniform<int>(name, slot++);
+		}
+	}
+
+	void Material::unbind() const
+	{
+		if (!isValid()) {
+			Shader::unbind();
+			return;
+		}
+		data->shader.unbind();
+		for (unsigned int slot = 0; slot < data->textures.size(); ++slot) {
+			Texture::unbind(slot);
+		}
+	}
+
 	Material::Material(const Shader& shader)
 	{
 		if (!shader.isValid()) {
@@ -53,37 +84,6 @@ namespace SnackerEngine
 	bool Material::isValid() const
 	{
 		return data != nullptr && data->shader.isValid();
-	}
-
-	void Material::bind() const
-	{
-		if (!isValid()) {
-			Shader().bind(); // Bind default shader
-			return;
-		}
-		data->shader.bind();
-		int slot = 0;
-		// Set uniforms
-		for (const auto& [name, value] : data->values) {
-			std::visit([&](const auto& v) { data->shader.setUniform(name, v); }, value);
-		}
-		// Bind textures
-		for (const auto& [name, value] : data->textures) {
-			value.bind(slot);
-			data->shader.setUniform<int>(name, slot++);
-		}
-	}
-
-	void Material::unbind() const
-	{
-		if (!isValid()) {
-			Shader::unbind();
-			return;
-		}
-		data->shader.unbind();
-		for (unsigned int slot = 0; slot < data->textures.size(); ++slot) {
-			Texture::unbind(slot);
-		}
 	}
 
 	Material Material::copy() const

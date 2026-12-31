@@ -16,6 +16,9 @@ namespace SnackerEngine
 		inline static Color3f clearColor{};
 		/// Whether vSync is turned on
 		inline static bool isEnabledVSync = true;
+		/// Camera matrices used by draw()
+		inline static Mat4f viewMatrix = Mat4f::Identity();
+		inline static Mat4f projectionMatrix = Mat4f::Identity();
 		/// Initializes the Renderer. Also initializes glew. GLFW must be initialized before calling, i.e. 
 		/// Window::initialize() must be called first. Returns true on success and false if something went wrong. 
 		/// Called by Engine::initialize.
@@ -27,6 +30,8 @@ namespace SnackerEngine
 		static void clear();
 		/// Sets clear color
 		static void setClearColor(const Color3f& clearColor);
+		/// Sets the view and projection matrices (i.e., the camera!)
+		static void setCamera(const Mat4f& viewMatrix, const Mat4f& projectionMatrix);
 		/// Swaps the front and back buffer. Should be called everytime after Rendering!
 		static void swapBuffers();
 		/// Changes the viewPort. Should e.g. be called after every window resize.
@@ -48,9 +53,10 @@ namespace SnackerEngine
 		static void setVSync(bool enable);
 		/// Returns whether vSync is enabled
 		static bool getVSync() { return isEnabledVSync; }
-		/// Draws a given model with the given material
-		static void draw(const Model& model, const Material& material);
-		/// Draws a given model, with shaders, textures etc. already bound
+		/// Draws a model with the given material and modelMatrix
+		static void draw(const Model& model, const Material& material, const Mat4f& modelMatrix);
+		/// Draws a given model, with shaders, textures etc. already bound.
+		/// Note: This will be removed in the future.
 		static void draw(const Model& model);
 	};
 }

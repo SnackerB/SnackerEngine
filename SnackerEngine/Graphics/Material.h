@@ -24,6 +24,7 @@ namespace SnackerEngine
 		using Value = std::variant<float, int, Vec2f, Vec3f, Vec4f, Vec2i, Vec3i, Vec4i, Color3f, Color4f, Mat3f, Mat4f>;
 	private:
 		friend class AssetManager;
+		friend class Renderer;
 		std::shared_ptr<MaterialData> data{ nullptr };
 		/// Vector keeping track of all loaded and generated materials
 		inline static std::vector<std::weak_ptr<MaterialData>> allMaterials;
@@ -32,6 +33,10 @@ namespace SnackerEngine
 		/// Helper constructor
 		explicit Material(std::shared_ptr<MaterialData> data)
 			: data{ std::move(data) } {}
+		/// Binds the material (private: Only the Renderer should bind/unbind materials)
+		void bind() const;
+		/// Unbinds the material (private: Only the Renderer should bind/unbind materials)
+		void unbind() const;
 	public:
 		Material() = default;
 		/// Constructor from shader
@@ -44,10 +49,6 @@ namespace SnackerEngine
 		void set(const std::string& name, const Texture& value);
 		/// Checks whether this material is valid
 		bool isValid() const;
-		/// Binds the material
-		void bind() const;
-		/// Unbinds the material
-		void unbind() const;
 		/// Returns a copy of this material that can be modified independently
 		Material copy() const;
 		/// Returns the shader of this material

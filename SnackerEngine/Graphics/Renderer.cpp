@@ -68,6 +68,12 @@ namespace SnackerEngine
 		Renderer::clearColor = clearColor;
 	}
 
+	void Renderer::setCamera(const Mat4f& viewMatrix, const Mat4f& projectionMatrix)
+	{
+		Renderer::viewMatrix = viewMatrix;
+		Renderer::projectionMatrix = projectionMatrix;
+	}
+
 	void Renderer::swapBuffers()
 	{
 		glfwSwapBuffers(Window::activeWindow);
@@ -126,10 +132,14 @@ namespace SnackerEngine
 		glfwSwapInterval(enable ? 1 : 0);
 	}
 
-	void Renderer::draw(const Model& model, const Material& material)
+	void Renderer::draw(const Model& model, const Material& material, const Mat4f& modelMatrix)
 	{
 		material.bind();
+		material.getShader().setModelViewProjection(modelMatrix, viewMatrix, projectionMatrix);
 		draw(model);
+#ifndef NDEBUG
+		material.unbind();
+#endif // NDEBUG
 	}
 
 	void Renderer::draw(const Model& model)

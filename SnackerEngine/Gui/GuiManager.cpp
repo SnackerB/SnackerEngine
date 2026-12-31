@@ -1312,6 +1312,7 @@ namespace SnackerEngine
 
 	void GuiManager::draw()
 	{
+		Renderer::setCamera(viewMatrix, projectionMatrix);
 		Renderer::disableDepthTesting();
 		Renderer::enableBlending();
 		registeredGuiElements[parentElement]->draw(Vec2i(0, 0));
