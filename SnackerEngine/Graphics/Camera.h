@@ -7,15 +7,17 @@
 namespace SnackerEngine
 {
 	/// Class that represents a point of view in a 3D scene, can be used for easier rendering
+	/// The coordinate system is right-handed, with z pointing up.
 	class Camera
 	{
 	protected:
 		/// Position of the camera
 		Vec3f position{};
-		/// Rotation around x-axis in [-pi/2, pi/2]
+		/// Rotation around x-axis (= angle above the horizon) in [-pi/2, pi/2]
 		float pitch{ 0.0f };
-		/// Rotation around y-axis in [0, 2pi)
-		float yaw{ degToRad(180.0f) };
+		/// Rotation around z-axis (= phi) in [0, 2pi)
+		/// Initial value: Looking towards +y, +x is on the right
+		float yaw{ degToRad(90.0f) };
 		/// Field of view along y-axis of the camera
 		float fovy{ degToRad(45.0f) };
 		/// Aspect ratio of the screen. This is computed from Window in the constructor.
@@ -62,7 +64,7 @@ namespace SnackerEngine
 	{
 	protected:
 		/// global up vector
-		Vec3f globalUp{ 0.0f, 1.0f, 0.0f };
+		Vec3f globalUp{ 0.0f, 0.0f, 1.0f };
 		/// How fast the camera moves
 		float speed{ 5.0f };
 		/// How fast the camera is looking around

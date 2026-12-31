@@ -4,7 +4,7 @@
 
 namespace SnackerEngine
 {
-	/// Helper function that creates a circle mesh. Should be called only by the meshManager.
+	/// Helper function that creates a circle mesh.
 	/// Subdivisions should be at least 3.
 	Mesh createMeshCircle(unsigned int subdivisions = 10);
 }

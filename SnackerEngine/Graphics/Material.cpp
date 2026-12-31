@@ -1,5 +1,6 @@
 #include "Graphics/Material.h"
 #include "Core/Log.h"
+#include "Utility/Assertions.h"
 
 #include <map>
 
@@ -42,11 +43,8 @@ namespace SnackerEngine
 
 	void Material::unbind() const
 	{
-		if (!isValid()) {
-			Shader::unbind();
-			return;
-		}
-		data->shader.unbind();
+		Shader::unbind();
+		if (!isValid()) return;
 		for (unsigned int slot = 0; slot < data->textures.size(); ++slot) {
 			Texture::unbind(slot);
 		}

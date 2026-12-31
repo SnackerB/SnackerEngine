@@ -23,18 +23,18 @@ namespace SnackerEngine
 	Vec3f Camera::getDirection() const
 	{
 		float cosPitch = std::cos(pitch);
-		return { -std::sin(yaw) * cosPitch, std::sin(pitch), -cosPitch * std::cos(yaw) };
+		return { std::cos(yaw) * cosPitch, std::sin(yaw) * cosPitch, std::sin(pitch) };
 	}
-
+		
 	Vec3f Camera::getUp() const
 	{
 		float sinPitch = std::sin(pitch);
-		return { std::sin(yaw) * sinPitch, std::cos(pitch), std::cos(yaw) * sinPitch};
+		return { -std::cos(yaw) * sinPitch, -std::sin(yaw) * sinPitch, std::cos(pitch)};
 	}
 
 	Vec3f Camera::getRight() const
 	{
-		return { std::cos(yaw), 0.0f, -std::sin(yaw) };
+		return { std::sin(yaw), -std::cos(yaw), 0.0f };
 	}
 
 	Mat4f Camera::getViewMatrix() const
@@ -55,8 +55,8 @@ namespace SnackerEngine
 	void Camera::setDirection(const Vec3f& direction)
 	{
 		// Inverse of getDirection(). The direction doesn't have to be normalized
-		setPitch(std::asin(direction.y / direction.magnitude()));
-		setYaw(std::atan2(-direction.x, -direction.z));
+		setPitch(std::asin(direction.z / direction.magnitude()));
+		setYaw(std::atan2(direction.y, direction.x));
 	}
 
 	void Camera::setPitch(float pitch)

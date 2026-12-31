@@ -50,22 +50,24 @@ namespace SnackerEngine
 #endif // NDEBUG
 	}
 
-	void VertexBuffer::changeSubData(const void* data, unsigned int size, unsigned int offset)
+	bool VertexBuffer::changeSubData(const void* data, unsigned int size, unsigned int offset)
 	{
 		if (glObject.isValid()) {
 			if (offset + size > sizeInBytes) {
 				warningLogger << LOGGER::BEGIN << "Tried to changeSubData() past end of data in VertexBuffer." << LOGGER::ENDL;
-				return;
+				return false;
 			}
 			glBindBuffer(GL_ARRAY_BUFFER, glObject.getID());
 			glBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
 		}
 		else {
 			warningLogger << LOGGER::BEGIN << "Tried to change data of VertexBuffer which has no data on the GPU." << LOGGER::ENDL;
+			return false;
 		}
 #ifndef NDEBUG
 		unbind();
 #endif // NDEBUG
+		return true;
 	}
 
 	void VertexBuffer::bind() const

@@ -1,13 +1,12 @@
-#include "Circle.h"
+#include "Graphics/Meshes/Circle.h"
 #include "Math/Vec.h"
-#include "Core/Log.h" // DEBUG
 
 #include <numbers>
 #include <math.h>
 
 namespace SnackerEngine
 {
-	Mesh SnackerEngine::createMeshCircle(unsigned int subdivisions)
+	Mesh createMeshCircle(unsigned int subdivisions)
 	{
 		if (subdivisions < 3) subdivisions = 3;
 		std::vector<float> vertices;
@@ -25,7 +24,8 @@ namespace SnackerEngine
 		}
 		VertexBufferLayout layout;
 		layout.push<float>(2); // positions and texCoords
-		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices));
+		BoundingBox boundingBox{ Vec3f{ 0.0f, 0.0f, 0.0f }, Vec3f{ 1.0f, 1.0f, 0.0f } };
+		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices), boundingBox);
 	}
 
 }

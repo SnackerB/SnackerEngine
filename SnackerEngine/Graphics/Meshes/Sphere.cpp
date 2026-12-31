@@ -6,38 +6,46 @@
 
 namespace SnackerEngine
 {
-	Mesh createMeshUVSphere(const unsigned int& numLatitudeLines, const unsigned int& numLongitudeLines)
+	Mesh createMeshUVSphere(unsigned int numLatitudeLines, unsigned int numLongitudeLines)
 	{
 		// Snacked from https://gamedev.stackexchange.com/questions/150191/opengl-calculate-uv-sphere-vertices
+		// Note: We need some changes since in our convention, z points up.
 
 		// One vertex at every latitude-longitude intersection,
-		// plus one for the north pole and one for the south.
+		// plus numLongitudeLines for both the north pole and for the south
+		// (Texture coordinates differ at the poles, even though the position is the same).
 		// One meridian serves as a UV seam, so we double the vertices there.
-		unsigned int numVertices = numLatitudeLines * (numLongitudeLines + 1) + 2;
+		const unsigned int numVertices = numLatitudeLines * (numLongitudeLines + 1) + 2 * numLongitudeLines;
+		const unsigned int firstRingIndex = numLongitudeLines;
+		const unsigned int firstSouthPoleIndex = numVertices - numLongitudeLines;
 		float radius = 1.0f;
 
 		std::vector<Vec3f> positions(numVertices);
 		std::vector<Vec3f> normals(numVertices);
 		std::vector<Vec2f> texCoords(numVertices);
 
-		// North pole.
-		positions[0] = Vec3f(0, radius, 0);
-		normals[0] = positions[0];
-		normals[0].normalize();
-		texCoords[0] = Vec2f(0, 1);
-
-		// South pole.
-		positions[numVertices - 1] = Vec3f(0, -radius, 0);
-		normals[numVertices - 1] = positions[numVertices - 1];
-		normals[numVertices - 1].normalize();
-		texCoords[numVertices - 1] = Vec2f(0, 0);
-
 		// +1.0f because there's a gap between the poles and the first parallel.
 		float latitudeSpacing = 1.0f / (numLatitudeLines + 1.0f);
 		float longitudeSpacing = 1.0f / (numLongitudeLines);
 
-		// start writing new vertices at position 1
-		unsigned int v = 1;
+		// North pole vertices
+		for (unsigned int longitude = 0; longitude < numLongitudeLines; ++longitude) {
+			positions[longitude] = Vec3f(0, 0, radius);
+			normals[longitude] = Vec3f(0, 0, 1);
+			// Put each pole vertex texCoord x in the middle of the two ring vertices texCoords xs on the triangle
+			texCoords[longitude] = Vec2f((longitude + 0.5f) * longitudeSpacing, 1);
+		}
+
+		// South pole vertices.
+		for (unsigned int longitude = 0; longitude < numLongitudeLines; ++longitude) {
+			unsigned int index = firstSouthPoleIndex + longitude;
+			positions[index] = Vec3f(0, 0, -radius);
+			normals[index] = Vec3f(0, 0, -1);
+			// Put each pole vertex texCoord x in the middle of the two ring vertices texCoords xs on the triangle
+			texCoords[index] = Vec2f((longitude + 0.5f) * longitudeSpacing, 0);
+		}
+
+		unsigned int v = firstRingIndex;
 		for (unsigned int latitude = 0; latitude < numLatitudeLines; ++latitude)
 		{
 			for (unsigned int longitude = 0; longitude <= numLongitudeLines; ++longitude)
@@ -60,12 +68,7 @@ namespace SnackerEngine
 				float c = cos(phi);
 
 				// Usual formula for a vector in spherical coordinates.
-				// You can exchange x & z to wind the opposite way around the sphere.
-				positions[v] = Vec3f(
-					c * cos(theta),
-					sin(phi),
-					c * sin(theta)
-				) * radius;
+				positions[v] = Vec3f(c * cos(theta), c * sin(theta), sin(phi)) * radius;
 
 				normals[v] = positions[v];
 				normals[v].normalize();
@@ -77,22 +80,26 @@ namespace SnackerEngine
 
 		// Construct indices
 		std::vector<unsigned int> indices;
-		v = 1;
+		v = firstRingIndex;
+		// Fan around the north pole
 		for (unsigned int longitude = 0; longitude < numLongitudeLines; ++longitude)
 		{
-			indices.push_back(v); indices.push_back(v + 1); indices.push_back(0);
+			indices.push_back(v); indices.push_back(v + 1); indices.push_back(longitude);
 			v++;
 		}
-		v = 1;
-		for (unsigned int i = 1; i < numVertices - numLongitudeLines - 2; ++i)
-		{
-			indices.push_back(v); indices.push_back(v + numLongitudeLines + 1); indices.push_back(v + 1);
-			indices.push_back(v + 1); indices.push_back(v + numLongitudeLines + 1); indices.push_back(v + numLongitudeLines + 2);
-			v++;
+		// Rings
+		for (unsigned int latitude = 0; latitude + 1 < numLatitudeLines; ++latitude) {
+			for (unsigned int longitude = 0; longitude < numLongitudeLines; ++longitude) {
+				v = firstRingIndex + latitude * (numLongitudeLines + 1) + longitude;
+				indices.push_back(v); indices.push_back(v + numLongitudeLines + 1); indices.push_back(v + 1);
+				indices.push_back(v + 1); indices.push_back(v + numLongitudeLines + 1); indices.push_back(v + numLongitudeLines + 2);
+			}
 		}
+		// Fan around the south pole
+		v = firstRingIndex + (numLatitudeLines - 1) * (numLongitudeLines + 1);
 		for (unsigned int longitude = 0; longitude < numLongitudeLines; ++longitude)
 		{
-			indices.push_back(v); indices.push_back(v + 1); indices.push_back(numVertices - 1);
+			indices.push_back(v + 1); indices.push_back(v); indices.push_back(firstSouthPoleIndex + longitude);
 			v++;
 		}
 
@@ -115,12 +122,13 @@ namespace SnackerEngine
 			verticesFinal[i * (3 + 3 + 2 + 3) + 10] =tangentBitangent.first[i].z;
 		}
 
-		// Create model
+		// Create mesh
 		VertexBufferLayout layout;
 		layout.push<float>(3); // position
 		layout.push<float>(2); // texCoords
 		layout.push<float>(3); // normals
 		layout.push<float>(3); // tangent
-		return Mesh(layout, VertexBuffer(verticesFinal), IndexBuffer(indices));
+		BoundingBox boundingBox{ Vec3f{ -radius, -radius, -radius }, Vec3f{ radius, radius, radius } };
+		return Mesh(layout, VertexBuffer(verticesFinal), IndexBuffer(indices), boundingBox);
 	}
 }

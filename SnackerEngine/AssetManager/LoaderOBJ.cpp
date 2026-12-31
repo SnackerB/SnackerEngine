@@ -191,7 +191,7 @@ namespace SnackerEngine
 		std::vector<Corner> cornersInFace{}; // This is used only inside handleFaceLine().
 		/// For each mesh, we store a vector of corners, a vector of indices, and a material name. 
 		/// Corners are specified by indices into positions, texCoords and normals/computedNormals.
-		/// They are transformed into actual vertices at the end of loadMeshSourcesFromOBJ(), after
+		/// They are transformed into actual vertices at the end of createModelSource(), after
 		/// the full file was parsed and missing normals can be computed.
 		std::vector<std::vector<Corner>> corners{};
 		std::vector<std::vector<unsigned int>> indices{};
@@ -211,9 +211,9 @@ namespace SnackerEngine
 		/// paths to material files
 		std::vector<std::string> materialFiles;
 
-		/// Helper function for loadMeshSourcesFromOBJ(): Finish the corners and indices of a mesh.
+		/// Helper function for loadModelSourceFromOBJ(): Finish the corners and indices of a mesh.
 		void finishMesh();
-		/// Helper function for loadMeshSourcesFromOBJ(): Handles a "face" line (line starting with "f")
+		/// Helper function for loadModelSourceFromOBJ(): Handles a "face" line (line starting with "f")
 		/// in an ".obj" file.
 		bool handleFaceLine(std::string_view line);
 		/// Normalizes computed normal vectors, creates the final mesh sources, and wraps them together
@@ -337,6 +337,9 @@ namespace SnackerEngine
 		return ModelSource{ std::move(meshes), std::move(materialFiles) };
 	}
 
+	/// ".obj" files usually have y pointing up, but we use z pointing up.
+	static Vec3f yUpToZUp(const Vec3f& v) { return Vec3f(v.x, -v.z, v.y); }
+
 	ModelSource loadModelSourceFromOBJ(const std::string& fullPath)
 	{
 		std::optional<Buffer> buffer = Buffer::loadFromFile(fullPath);
@@ -353,6 +356,7 @@ namespace SnackerEngine
 			if (word == "v") {
 				std::optional<Vec3f> position = parseVec<Vec3f, 3>(line);
 				if (!position.has_value()) warningLogger << LOGGER::BEGIN << "Encountered broken position in \"" << fullPath << "\":" << state.lineNumber << LOGGER::ENDL;
+				if (position.has_value()) position = yUpToZUp(position.value());
 				state.positions.push_back(position.value_or(Vec3f{}));
 			}
 			else if (word == "vt") {
@@ -363,7 +367,8 @@ namespace SnackerEngine
 			else if (word == "vn") {
 				std::optional<Vec3f> normal = parseVec<Vec3f, 3>(line);
 				if (!normal.has_value()) warningLogger << LOGGER::BEGIN << "Encountered broken normal in \"" << fullPath << "\":" << state.lineNumber << LOGGER::ENDL;
-				state.normals.push_back(normal.value_or(Vec3f{ 0.0f, 1.0f, 0.0f }));
+				if (normal.has_value()) normal = yUpToZUp(normal.value());
+				state.normals.push_back(normal.value_or(Vec3f{ 0.0f, 0.0f, 1.0f }));
 			}
 			else if (word == "f") {
 				bool success = state.handleFaceLine(line);

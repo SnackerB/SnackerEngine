@@ -42,6 +42,7 @@ namespace SnackerEngine
 		/// Constructor from shader
 		explicit Material(const Shader& shader);
 		/// Loads a Material from a material file. The file can be relative to the resource directory, or absolute.
+		/// Note: Currently this is not implemented and just prints an error.
 		explicit Material(const std::string& path);
 		/// Sets the value of the uniform with the given name. Changes all copies of this material!
 		/// Does nothing if this material is empty (created with Material()).

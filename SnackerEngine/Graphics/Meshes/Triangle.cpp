@@ -17,6 +17,7 @@ namespace SnackerEngine
 	{
 		VertexBufferLayout layout;
 		layout.push<float>(2); // positions and texCoords
-		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices));
+		BoundingBox boundingBox{ Vec3f{ 0.0f, 0.0f, 0.0f }, Vec3f{ 1.0f, 1.0f, 0.0f } };
+		return Mesh(layout, VertexBuffer(vertices), IndexBuffer(indices), boundingBox);
 	}
 }

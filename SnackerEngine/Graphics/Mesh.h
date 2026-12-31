@@ -26,8 +26,8 @@ namespace SnackerEngine
 		void bind() const;
 		/// Unbinds the currently bound mesh
 		static void unbind();
-		/// Helper function that resets the bounding box of this mesh (called currently in changeVertices()).
-		void resetBoundingBox();
+		/// Helper function that sets the bounding box of this mesh (called currently in changeVertices()).
+		void setBoundingBox(BoundingBox boundingBox);
 	public:
 		Mesh() = default;
 		/// Creates a mesh from a vertex buffer and an index buffer. Each vertex must match the layout.
@@ -42,12 +42,13 @@ namespace SnackerEngine
 		Mesh copy() const;
 		/// Changes a part of the vertices, starting at the given vertex. The number of vertices can't be changed.
 		/// Note: Changes all meshes that share the same data! Use copy() first if you don't want that.
+		/// If the caller wants to keep the bounding box, they should pass the new bounding box.
 		template<typename T>
-		void changeVertices(const std::vector<T>& vertices, unsigned int firstVertex = 0)
+		void changeVertices(const std::vector<T>& vertices, unsigned int firstVertex = 0, BoundingBox boundingBox = {})
 		{
 			if (!isValid()) return;
-			getVertexBuffer().changeSubData(vertices, firstVertex * getVertexArray().getLayout().getStride());
-			resetBoundingBox(); // TODO: Instead update the bounding box correctly. Might be hard.
+			if (getVertexBuffer().changeSubData(vertices, firstVertex * getVertexArray().getLayout().getStride()))
+				setBoundingBox(boundingBox);
 		}
 	};
 

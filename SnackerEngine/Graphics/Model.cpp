@@ -12,13 +12,12 @@ namespace SnackerEngine
 		std::vector<Mesh> meshes;
 		/// Path (can be relative to resource directory or absolute)
 		std::string name{};
-		BoundingBox boundingBox{};
 	};
 
 	void Model::initialize()
 	{
 		// Create default model! For now a cube.
-		defaultData = std::make_shared<ModelData>(std::vector<Mesh>{ createMeshCube(true, true, false) }, "");
+		defaultData = std::make_shared<ModelData>(std::vector<Mesh>{ createMeshCube() }, "");
 	}
 
 	void Model::terminate()
@@ -54,8 +53,7 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Loaded empty model at \"" << path << "\"." << LOGGER::ENDL;
 			return defaultData;
 		}
-		BoundingBox boundingBox = computeBoundingBox(meshes);
-		auto result = std::make_shared<ModelData>(std::move(meshes), path, std::move(boundingBox));
+		auto result = std::make_shared<ModelData>(std::move(meshes), path);
 		loadedData[path] = result;
 		return result;
 	}
@@ -67,14 +65,13 @@ namespace SnackerEngine
 			if (mesh.isValid()) validMeshes.push_back(mesh);
 		}
 		if (!validMeshes.empty()) {
-			BoundingBox boundingBox = computeBoundingBox(validMeshes);
-			data = std::make_shared<ModelData>(std::move(validMeshes), "", boundingBox);
+			data = std::make_shared<ModelData>(std::move(validMeshes), "");
 		}
 	}
 
 	BoundingBox Model::getBoundingBox() const
 	{
-		if (isValid()) return data->boundingBox;
+		if (isValid()) return computeBoundingBox(data->meshes);
 		return BoundingBox{};
 	}
 

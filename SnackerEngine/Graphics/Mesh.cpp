@@ -48,9 +48,9 @@ namespace SnackerEngine
 		IndexBuffer::unbind();
 	}
 
-	void Mesh::resetBoundingBox()
+	void Mesh::setBoundingBox(BoundingBox boundingBox)
 	{
-		if (data) data->boundingBox = BoundingBox{};
+		if (data) data->boundingBox = boundingBox;
 	}
 
 	bool Mesh::isValid() const
