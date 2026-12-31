@@ -436,10 +436,9 @@ namespace SnackerEngine
 		}
 	}
 
-	Material GuiTextBox::constructTextMaterial(const Font& font, const Color4f& textColor, const Color4f& backgroundColor)
+	TextMaterial GuiTextBox::constructTextMaterial(const Font& font, const Color4f& textColor, const Color4f& backgroundColor)
 	{
-		return Material(std::move(std::make_unique<SimpleTextMaterialData>(Shader("shaders/gui/basic2DText.shader"),
-			font, textColor)));
+		return TextMaterial(Shader("shaders/gui/basic2DText.shader"), font, textColor);
 	}
 
 	GuiTextBox::GuiTextBox(const Vec2i& position, const Vec2i& size, const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const Color4f& backgroundColor)

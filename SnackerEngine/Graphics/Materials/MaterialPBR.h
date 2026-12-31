@@ -1,11 +1,9 @@
 #pragma once
 
-#include "AssetManager/MaterialData.h"
-#include "Math/Vec.h"
-#include "Graphics/Texture.h"
-
 namespace SnackerEngine
 {
+	// Legacy code, kept around until PRGBMaterial is reimplmented
+	/*
 	class MaterialDataPBR : public MaterialData
 	{
 		/// Constructor
@@ -32,4 +30,5 @@ namespace SnackerEngine
 		/// override for binding the material
 		void bind() override;
 	};
+	*/
 }

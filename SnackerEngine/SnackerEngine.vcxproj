@@ -163,8 +163,6 @@
   <ItemGroup>
     <ClCompile Include="AssetManager\AssetManager.cpp" />
     <ClCompile Include="AssetManager\FontManager.cpp" />
-    <ClCompile Include="AssetManager\MaterialData.cpp" />
-    <ClCompile Include="AssetManager\MaterialManager.cpp" />
     <ClCompile Include="Core\Engine.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\ResourceDirectories.cpp" />
@@ -232,8 +230,6 @@
   <ItemGroup>
     <ClInclude Include="AssetManager\AssetManager.h" />
     <ClInclude Include="AssetManager\FontManager.h" />
-    <ClInclude Include="AssetManager\MaterialData.h" />
-    <ClInclude Include="AssetManager\MaterialManager.h" />
     <ClInclude Include="AssetManager\LoaderOBJ.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />
@@ -245,9 +241,7 @@
     <ClInclude Include="Graphics\GLObject.h" />
     <ClInclude Include="Graphics\IndexBuffer.h" />
     <ClInclude Include="Graphics\Material.h" />
-    <ClInclude Include="Graphics\Materials\MaterialMultipleUniforms.h" />
     <ClInclude Include="Graphics\Materials\MaterialPBR.h" />
-    <ClInclude Include="Graphics\Materials\MaterialSingleUniform.h" />
     <ClInclude Include="Graphics\Mesh.h" />
     <ClInclude Include="Graphics\Meshes\Circle.h" />
     <ClInclude Include="Graphics\Meshes\Cube.h" />

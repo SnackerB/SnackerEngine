@@ -1,33 +1,54 @@
 #pragma once
 
 #include "Graphics/Shader.h"
-#include "AssetManager/MaterialData.h"
+#include "Math/Vec.h"
+#include "Graphics/Color.h"
+#include "Math/Mat.h"
+#include "Graphics/Texture.h"
+
+#include <memory>
+#include <variant>
+#include <string>
+#include <vector>
 
 namespace SnackerEngine
 {
+
+	/// Forward declaration of MaterialData: the data shared by all copies of a material
+	struct MaterialData;
+
 	class Material
 	{
-	private:
-		using MaterialID = unsigned int;
-		friend class MaterialManager;
-		MaterialID materialID;
-		Material(MaterialID materialID);
 	public:
-		Material();
+		/// All types that a material can store
+		using Value = std::variant<float, int, Vec2f, Vec3f, Vec4f, Vec2i, Vec3i, Vec4i, Color3f, Color4f, Mat3f, Mat4f>;
+	private:
+		friend class AssetManager;
+		std::shared_ptr<MaterialData> data{ nullptr };
+		/// Vector keeping track of all loaded and generated materials
+		inline static std::vector<std::weak_ptr<MaterialData>> allMaterials;
+		/// Helper constructor
+		explicit Material(std::shared_ptr<MaterialData> data)
+			: data{ std::move(data) } {}
+	public:
+		Material() = default;
 		/// Constructor from shader
 		explicit Material(const Shader& shader);
-		/// Constructor from pointer to material data
-		explicit Material(std::unique_ptr<MaterialData>&& materialData);
-		// Copy constructor and assignment operator
-		Material& operator=(const Material& other) noexcept;
-		explicit Material(const Material& other) noexcept;
-		/// Binds this material. Should be called before doing other operations, eg. binding the material
+		/// Loads a Material from a material file. The file can be relative to the resource directory, or absolute.
+		explicit Material(const std::string& path);
+		/// Sets the value of the uniform with the given name. Changes all copies of this material!
+		/// Does nothing if this material is empty (created with Material()).
+		void set(const std::string& name, const Value& value);
+		void set(const std::string& name, const Texture& value);
+		/// Checks whether this material is valid
+		bool isValid() const;
+		/// Binds the material
 		void bind() const;
-		/// Unbinds all materials
+		/// Unbinds the material
 		void unbind() const;
-		/// Returns a const reference to the shader of this material
-		const Shader& getShader();
-		/// Destructor
-		~Material();
+		/// Returns a copy of this material that can be modified independently
+		Material copy() const;
+		/// Returns the shader of this material
+		Shader getShader() const;
 	};
 }

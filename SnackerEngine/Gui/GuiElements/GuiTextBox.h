@@ -131,7 +131,7 @@ namespace SnackerEngine
 		/// if it is absolutely necessary, saving computation time!
 		void recomputeTextOnSizeChange();
 		/// Helper function that constructs the text material
-		static Material constructTextMaterial(const Font& font, const Color4f& textColor, const Color4f& backgroundColor);
+		static TextMaterial constructTextMaterial(const Font& font, const Color4f& textColor, const Color4f& backgroundColor);
 	protected:
 		/// Helper functions computing the correct values for the size hint height variables, ie.
 		/// minheight, maxheight and preferredHeight.
