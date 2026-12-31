@@ -2,7 +2,7 @@
 
 namespace SnackerEngine
 {
-	// Legacy code, kept around until PRGBMaterial is reimplmented
+	// Legacy code, kept around until PBRMaterial is reimplmented
 	/*
 	MaterialDataPBR::MaterialDataPBR(const Shader& shader, const Vec3f& albedo, const float& metallic, const float& roughness, const float& ao)
 		: MaterialData(shader), albedo(albedo), metallic(metallic), roughness(roughness), ao(ao) {}

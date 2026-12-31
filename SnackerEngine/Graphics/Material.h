@@ -27,6 +27,8 @@ namespace SnackerEngine
 		std::shared_ptr<MaterialData> data{ nullptr };
 		/// Vector keeping track of all loaded and generated materials
 		inline static std::vector<std::weak_ptr<MaterialData>> allMaterials;
+		/// Helper function that adds a new material to allMaterials and deletes materials that are no longer used
+		static void addMaterialToAllMaterials(std::weak_ptr<MaterialData> materialData);
 		/// Helper constructor
 		explicit Material(std::shared_ptr<MaterialData> data)
 			: data{ std::move(data) } {}

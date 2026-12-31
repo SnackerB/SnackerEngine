@@ -331,6 +331,7 @@ namespace SnackerEngine
 		if (!guiManager) return;
 		if (dynamicText) {
 			Mat4f translationMatrix = Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f));
+			material.setFont(dynamicText->getFont());
 			material.bind();
 			guiManager->setUniformViewAndProjectionMatrices(material.getShader());
 			material.getShader().setUniform<Mat4f>("u_model", translationMatrix * modelMatrixText);
@@ -349,6 +350,7 @@ namespace SnackerEngine
 		if (!guiManager) return;
 		if (dynamicText) {
 			Mat4f translationMatrix = Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f));
+			material.setFont(dynamicText->getFont());
 			material.bind();
 			guiManager->setUniformViewAndProjectionMatrices(material.getShader());
 			material.getShader().setUniform<Mat4f>("u_model", translationMatrix * Mat4f::Translate(Vec3f(translate.x, translate.y, 0.0f)) * modelMatrixText * Mat4f::Scale(Vec3f(scale.x, scale.y, 0.0f)));

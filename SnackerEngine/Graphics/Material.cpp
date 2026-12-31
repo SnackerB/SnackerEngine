@@ -14,6 +14,13 @@ namespace SnackerEngine
 		std::map<std::string, Texture> textures{};
 	};
 
+	void Material::addMaterialToAllMaterials(std::weak_ptr<MaterialData> materialData)
+	{
+		// Erase references to unused materials
+		std::erase_if(allMaterials, [](const auto& material) { return material.expired(); });
+		allMaterials.push_back(materialData);
+	}
+
 	Material::Material(const Shader& shader)
 	{
 		if (!shader.isValid()) {
@@ -21,23 +28,20 @@ namespace SnackerEngine
 			return;
 		}
 		data = std::make_shared<MaterialData>(shader);
-		// Erase references to unused materials
-		std::erase_if(allMaterials, [](const auto& material) { return material.expired(); });
-		allMaterials.push_back(data);
+		addMaterialToAllMaterials(data);
 	}
 
 	Material::Material(const std::string & path)
 	{
 		// TODO: Implement
-		// 
-		// Erase references to unused materials
-		std::erase_if(allMaterials, [](const auto& material) { return material.expired(); });
-		allMaterials.push_back(data);
+		errorLogger << LOGGER::BEGIN << "Loading of \".mtl\" files is not implemented yet." << LOGGER::ENDL;
+		ASSERT(false);
 	}
 
 	void Material::set(const std::string & name, const Value & value)
 	{
-		data->values[name] = value;
+		if (!isValid()) warningLogger << LOGGER::BEGIN << "Called set() on invalid material." << LOGGER::ENDL;
+		else data->values[name] = value;
 	}
 
 	void Material::set(const std::string& name, const Texture& value)
@@ -88,7 +92,9 @@ namespace SnackerEngine
 			warningLogger << LOGGER::BEGIN << "Called copy() on invalid material." << LOGGER::ENDL;
 			return Material{};
 		}
-		return Material(std::make_shared<MaterialData>(data->shader, data->values, data->textures));
+		std::shared_ptr<MaterialData> dataCopy = std::make_shared<MaterialData>(data->shader, data->values, data->textures);
+		addMaterialToAllMaterials(dataCopy);
+		return Material(dataCopy);
 	}
 
 	Shader Material::getShader() const

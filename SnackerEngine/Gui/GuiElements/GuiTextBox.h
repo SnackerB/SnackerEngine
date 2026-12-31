@@ -5,6 +5,7 @@
 #include "Graphics/Material.h"
 #include "Graphics/Color.h"
 #include "Utility/Alignment.h"
+#include "Gui/Text/TextMaterial.h"
 
 namespace SnackerEngine
 {
@@ -85,8 +86,7 @@ namespace SnackerEngine
 		double getScaledTextVerticalMidpoint();
 	private:
 		/// Material, containing font, textColor and backgroundColor.
-		/// MaterialData is of type SimpleTextMaterialData
-		Material material = {};
+		TextMaterial material = {};
 		/// Text color
 		Color4f textColor = defaultTextColor;
 		/// Model matrices of the text

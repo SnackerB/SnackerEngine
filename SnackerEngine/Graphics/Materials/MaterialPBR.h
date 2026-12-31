@@ -2,7 +2,7 @@
 
 namespace SnackerEngine
 {
-	// Legacy code, kept around until PRGBMaterial is reimplmented
+	// Legacy code, kept around until PBRMaterial  is reimplmented
 	/*
 	class MaterialDataPBR : public MaterialData
 	{

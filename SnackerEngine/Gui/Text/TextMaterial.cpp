@@ -7,7 +7,7 @@ namespace SnackerEngine
 		: Material(shader)
 	{
 		set("u_color", color);
-		set("u_msdfDims", font.getMsdfDims());
+		setFont(font);
 	}
 
 	void TextMaterial::setFont(const Font& font)
