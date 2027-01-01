@@ -28,14 +28,14 @@ namespace SnackerEngine
 		// At least three chars
 		if ((*c & 0b11110000) == 0b11100000) {
 			position += 3;
-			return (static_cast<Unicode>(*c & 0b00001111) << 11) |
+			return (static_cast<Unicode>(*c & 0b00001111) << 12) |
 				(static_cast<Unicode>(*(c + 1) & 0b00111111) << 6) |
 				static_cast<Unicode>(*(c + 2) & 0b00111111);
 		}
 		// Four chars
 		if ((*c & 0b11111000) == 0b11110000) {
 			position += 4;
-			return (static_cast<Unicode>(*c & 0b00000111) << 15) |
+			return (static_cast<Unicode>(*c & 0b00000111) << 18) |
 				(static_cast<Unicode>(*(c + 1) & 0b00111111) << 12) |
 				(static_cast<Unicode>(*(c + 2) & 0b00111111) << 6) |
 				static_cast<Unicode>(*(c + 3) & 0b00111111);

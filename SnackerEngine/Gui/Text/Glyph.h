@@ -9,6 +9,7 @@ namespace msdf_atlas {
 
 namespace SnackerEngine
 {
+
 	struct Glyph
 	{
 		/// Default Constructor (whitespace with 0 advance)
@@ -31,4 +32,5 @@ namespace SnackerEngine
 		/// (But it still has an advance!)
 		bool isWhitespace;
 	};
+
 }

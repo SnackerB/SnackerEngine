@@ -762,7 +762,7 @@ namespace SnackerEngine
 		registerGuiElementType<GuiWrapperLayout>();
 		registerGuiElementType<GuiVectorGraphicImage>();
 		// Initialize static default font
-		GuiElement::defaultFont = Font("fonts/Arial.ttf");
+		GuiElement::defaultFont = Font("fonts/arial.ttf");
 		// Initialize static default background shader
 		GuiPanel::defaultBackgroundShader = Shader("shaders/gui/simpleAlphaColor.shader");
 		// Initialize static default image shader

@@ -162,7 +162,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AssetManager\AssetManager.cpp" />
-    <ClCompile Include="AssetManager\FontManager.cpp" />
     <ClCompile Include="Core\Engine.cpp" />
     <ClCompile Include="Core\Log.cpp" />
     <ClCompile Include="Core\ResourceDirectories.cpp" />
@@ -219,17 +218,16 @@
     <ClCompile Include="Gui\Layouts\VerticalWeightedLayout.cpp" />
     <ClCompile Include="Gui\SizeHints.cpp" />
     <ClCompile Include="Gui\Text\Font.cpp" />
-    <ClCompile Include="Gui\Text\FontData.cpp" />
     <ClCompile Include="Gui\Text\Glyph.cpp" />
     <ClCompile Include="Gui\Text\Text.cpp" />
     <ClCompile Include="Gui\Text\TextMaterial.cpp" />
+    <ClCompile Include="Gui\Text\TextNew.cpp" />
     <ClCompile Include="Gui\Text\Unicode.cpp" />
     <ClCompile Include="AssetManager\LoaderOBJ.cpp" />
     <ClCompile Include="SERP\SERPManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetManager\AssetManager.h" />
-    <ClInclude Include="AssetManager\FontManager.h" />
     <ClInclude Include="AssetManager\LoaderOBJ.h" />
     <ClInclude Include="Core\Engine.h" />
     <ClInclude Include="Core\Log.h" />
@@ -296,10 +294,10 @@
     <ClInclude Include="Gui\Layouts\VerticalWeightedLayout.h" />
     <ClInclude Include="Gui\SizeHints.h" />
     <ClInclude Include="Gui\Text\Font.h" />
-    <ClInclude Include="Gui\Text\FontData.h" />
     <ClInclude Include="Gui\Text\Glyph.h" />
     <ClInclude Include="Gui\Text\Text.h" />
     <ClInclude Include="Gui\Text\TextMaterial.h" />
+    <ClInclude Include="Gui\Text\TextNew.h" />
     <ClInclude Include="Gui\Text\Unicode.h" />
     <ClInclude Include="SERP\SERPManager.h" />
   </ItemGroup>

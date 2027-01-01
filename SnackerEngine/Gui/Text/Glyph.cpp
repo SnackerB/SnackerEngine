@@ -4,6 +4,7 @@
 
 namespace SnackerEngine
 {
+
 	Glyph::Glyph()
 		: advance(0.0), left{}, bottom{}, right{}, top{}, texLeft{}, texBottom{}, texRight{}, texTop{}, isWhitespace(true) {}
 
@@ -24,4 +25,5 @@ namespace SnackerEngine
 			//texTop -= border;
 		}
 	}
+
 }

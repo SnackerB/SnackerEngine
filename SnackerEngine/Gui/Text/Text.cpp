@@ -1513,17 +1513,11 @@ namespace SnackerEngine
 		if (characters.empty()) return;
 		if (beginIndex > endIndex) return;
 		if (endIndex >= characters.size()) endIndex = static_cast<unsigned int>(characters.size() - 1);
+		if (cursorPosIndex > endIndex) cursorPosIndex -= endIndex - beginIndex + 1;
+		else if (cursorPosIndex > beginIndex) cursorPosIndex = beginIndex;
 		characters.erase(characters.begin() + beginIndex, characters.begin() + endIndex + 1);
-		constructModelFrom(getLineNumber(beginIndex));
 		textIsUpToDate = false;
-		if (cursorPosIndex > beginIndex) {
-			if (cursorPosIndex < endIndex) {
-				setCursorPos(beginIndex);
-			}
-			else {
-				setCursorPos(cursorPosIndex + beginIndex - endIndex - 1);
-			}
-		}
+		constructModelFrom(getLineNumber(beginIndex)); // also sets cursor position and selection
 		setSelectionIndexToCursor();
 	}
 

@@ -775,7 +775,7 @@ namespace SnackerEngine
 
 	void GuiTextBox::setFont(const Font& font)
 	{
-		if (this->font.fontID != font.fontID) {
+		if (this->font != font) {
 			this->font = font;
 			if (this->dynamicText) {
 				this->dynamicText->setFont(font, false);

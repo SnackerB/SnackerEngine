@@ -24,9 +24,6 @@
     <ClCompile Include="AssetManager\AssetManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="AssetManager\FontManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Graphics\Materials\MaterialPBR.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -189,9 +186,6 @@
     <ClCompile Include="Gui\GuiElements\GuiScaleButton.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Gui\Text\FontData.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Gui\Layouts\GuiWrapperLayout.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -210,6 +204,9 @@
     <ClCompile Include="AssetManager\LoaderOBJ.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Gui\Text\TextNew.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Core\Engine.h">
@@ -222,9 +219,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="AssetManager\AssetManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="AssetManager\FontManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Materials\MaterialPBR.h">
@@ -407,9 +401,6 @@
     <ClInclude Include="Gui\GuiElements\GuiScaleButton.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Gui\Text\FontData.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Gui\Layouts\GuiWrapperLayout.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -432,6 +423,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="AssetManager\LoaderOBJ.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Gui\Text\TextNew.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

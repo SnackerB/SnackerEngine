@@ -42,28 +42,7 @@ namespace SnackerEngine
 		std::vector<char> chars;
 		for (const auto& codepoint : codepoints)
 		{
-			if (codepoint < 128) {
-				// one UTF8 character
-				chars.push_back(static_cast<char>(codepoint));
-			}
-			else if (codepoint < 2048) {
-				// two UTF8 characters
-				chars.push_back(static_cast<char>(0b11000000) | static_cast<char>((0b11111000000 & codepoint) >> 6));
-				chars.push_back(static_cast<char>(0b10000000) | static_cast<char>(0b111111 & codepoint));
-			}
-			else if (codepoint < 65536) {
-				// three UTF8 characters
-				chars.push_back(static_cast<char>(0b11100000) | static_cast<char>((0b1111000000000000 & codepoint) >> 12));
-				chars.push_back(static_cast<char>(0b10000000) | static_cast<char>((0b111111000000 & codepoint) >> 6));
-				chars.push_back(static_cast<char>(0b10000000) | static_cast<char>(0b111111 & codepoint));
-			}
-			else {
-				// four UTF8 characters
-				chars.push_back(static_cast<char>(0b11100000) | static_cast<char>((0b111000000000000000000 & codepoint) >> 18));
-				chars.push_back(static_cast<char>(0b10000000) | static_cast<char>((0b111111000000000000 & codepoint) >> 12));
-				chars.push_back(static_cast<char>(0b10000000) | static_cast<char>((0b111111000000 & codepoint) >> 6));
-				chars.push_back(static_cast<char>(0b10000000) | static_cast<char>(0b111111 & codepoint));
-			}
+			appendUnicodeCharacter(chars, codepoint);
 		}
 		return std::string(chars.begin(), chars.end());
 	}
@@ -87,7 +66,7 @@ namespace SnackerEngine
 		}
 		else {
 			// four UTF8 characters
-			charsUTF8.push_back(static_cast<char>(0b11100000) | static_cast<char>((0b111000000000000000000 & codepoint) >> 18));
+			charsUTF8.push_back(static_cast<char>(0b11110000) | static_cast<char>((0b111000000000000000000 & codepoint) >> 18));
 			charsUTF8.push_back(static_cast<char>(0b10000000) | static_cast<char>((0b111111000000000000 & codepoint) >> 12));
 			charsUTF8.push_back(static_cast<char>(0b10000000) | static_cast<char>((0b111111000000 & codepoint) >> 6));
 			charsUTF8.push_back(static_cast<char>(0b10000000) | static_cast<char>(0b111111 & codepoint));
