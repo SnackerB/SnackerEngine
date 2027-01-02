@@ -24,7 +24,7 @@ namespace SnackerEngine
 		: GuiPanel(position, size, ResizeMode::RESIZE_RANGE, defaultBackgroundColor)
 	{
 		topBar = GuiTextBox(Vec2i(), Vec2i(), name);
-		topBar.setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		topBar.setParseMode(Text::ParseMode::SINGLE_LINE);
 		topBar.setBackgroundColor(defaultTopBarBackgroundColor);
 	}
 
@@ -32,7 +32,7 @@ namespace SnackerEngine
 		: GuiPanel(json, parameterNameSet)
 	{
 		topBar = GuiTextBox(Vec2i(), Vec2i(), "");
-		topBar.setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		topBar.setParseMode(Text::ParseMode::SINGLE_LINE);
 		topBar.setBackgroundColor(defaultTopBarBackgroundColor);
 		parseJson(resizeButtonSize, "resizeButtonSize", json, parameterNameSet);
 		std::optional<int> topBarHeight = parseJson<int>("topBarHeight", json, parameterNameSet);

@@ -61,7 +61,7 @@ namespace SnackerEngine
 	protected:
 		/// The text object. This needs to be a pointer such that the Edit text class can save an 
 		/// EditableText object in this variable instead (thus avoiding code duplication)
-		std::unique_ptr<DynamicText> dynamicText = nullptr;
+		std::unique_ptr<Text> textObject = nullptr;
 		/// The scale factor of the text, used internally for some textBoxModes
 		double scaleFactor = 1.0;
 		/// Helper function that computes the the text position. The resulting vector points from the upper left corner
@@ -77,12 +77,12 @@ namespace SnackerEngine
 		/// May also change the size of the textBox, depending on the textBoxMode
 		void recomputeText();
 		/// Helper function that should get called when the element is registered
-		void onRegister(std::unique_ptr<DynamicText>&& dynamicText);
-		/// Returns dynamicText()->getBottom in pixels, scaled by scaleFactor.
+		void onRegister(std::unique_ptr<Text>&& Text);
+		/// Returns Text()->getBottom in pixels, scaled by scaleFactor.
 		double getScaledBottom();
-		/// Returns dynamicText()->getTop in pixels, scaled by scaleFactor.
+		/// Returns Text()->getTop in pixels, scaled by scaleFactor.
 		double getScaledTop();
-		// Returns (dynamicText()->getTop() + dynamicText()->getBottom)/2 in pixels, scaled by scaleFactor.
+		// Returns (Text()->getTop() + Text()->getBottom)/2 in pixels, scaled by scaleFactor.
 		double getScaledTextVerticalMidpoint();
 	private:
 		/// Material, containing font, textColor and backgroundColor.
@@ -118,7 +118,7 @@ namespace SnackerEngine
 		/// The displayed text
 		std::string text = "";
 		/// The parse mode
-		StaticText::ParseMode parseMode = StaticText::ParseMode::SINGLE_LINE;
+		Text::ParseMode parseMode = Text::ParseMode::SINGLE_LINE;
 		/// The text alignment
 		AlignmentHorizontal alignmentHorizontal = AlignmentHorizontal::LEFT;
 		AlignmentVertical alignmentVertical = AlignmentVertical::CENTER;
@@ -176,7 +176,7 @@ namespace SnackerEngine
 		int getRecomputeTries() const { return recomputeTries; }
 		bool isDoRecomputeOnSizeChange() const { return doRecomputeOnSizeChange; }
 		virtual std::string_view getText() const { return text; }
-		StaticText::ParseMode getParseMode() const { return parseMode; }
+		Text::ParseMode getParseMode() const { return parseMode; }
 		AlignmentHorizontal getAlignmentHorizontal() const { return alignmentHorizontal; }
 		AlignmentVertical getAlignmentVertical() const { return alignmentVertical; }
 		const Font& getFont() const { return font; }
@@ -203,7 +203,7 @@ namespace SnackerEngine
 		void setRecomputeTries(int recomputeTries);
 		void setDoRecomputeOnSizeChange(const bool& doRecomputeOnSizeChange);
 		virtual void setText(const std::string& text);
-		void setParseMode(const StaticText::ParseMode& parseMode);
+		void setParseMode(const Text::ParseMode& parseMode);
 		void setAlignmentHorizontal(AlignmentHorizontal alignmentHorizontal);
 		void setAlignmentVertical(AlignmentVertical alignmentVertical);
 		void setFont(const Font& font);
@@ -256,6 +256,6 @@ namespace SnackerEngine
 	GuiTextBox::TextScaleMode parseJson(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag);
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag);
 	GuiTextBox::SizeHintMode parseJson(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag);
-	bool isOfType(const nlohmann::json& json, JsonTag<StaticText::ParseMode> tag);
-	StaticText::ParseMode parseJson(const nlohmann::json& json, JsonTag<StaticText::ParseMode> tag);
+	bool isOfType(const nlohmann::json& json, JsonTag<Text::ParseMode> tag);
+	Text::ParseMode parseJson(const nlohmann::json& json, JsonTag<Text::ParseMode> tag);
 }

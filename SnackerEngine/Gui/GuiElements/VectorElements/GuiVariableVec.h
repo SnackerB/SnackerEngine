@@ -94,7 +94,7 @@ namespace SnackerEngine
 		double getFontSize() const { return components[0].getFontSize(); }
 		int getRecomputeTries() const { return components[0].getRecomputeTries(); }
 		bool isDoRecomputeOnSizeChange() const { return components[0].isDoRecomputeOnSizeChange(); }
-		StaticText::ParseMode getParseMode() const { return components[0].getParseMode(); }
+		Text::ParseMode getParseMode() const { return components[0].getParseMode(); }
 		AlignmentHorizontal getAlignmentHorizontal() const { return components[0].getAlignmentHorizontal(); }
 		AlignmentVertical getAlignmentVertical() const { return components[0].getAlignmentVertical(); }
 		const Font& getFont() const { return components[0].getFont(); }
@@ -137,7 +137,7 @@ namespace SnackerEngine
 		void setText(const std::string& text) {
 			for (const auto& component : components) component->setText(text);
 		}
-		void setParseMode(const StaticText::ParseMode& parseMode) {
+		void setParseMode(const Text::ParseMode& parseMode) {
 			for (const auto& component : components) component->setParseMode(parseMode);
 		}
 		void setAlignmentHorizontal(AlignmentHorizontal alignment) {
@@ -201,7 +201,7 @@ namespace SnackerEngine
 		if (doRecomputeOnSizeChange.has_value()) setDoRecomputeOnSizeChange(doRecomputeOnSizeChange.value());
 		std::optional<std::string> text = parseJson<std::string>("text", json, parameterNameSet);
 		if (text.has_value()) setText(text.value());
-		std::optional<StaticText::ParseMode> parseMode = parseJson<StaticText::ParseMode>("parseMode", json, parameterNameSet);
+		std::optional<Text::ParseMode> parseMode = parseJson<Text::ParseMode>("parseMode", json, parameterNameSet);
 		if (parseMode.has_value()) setParseMode(parseMode.value());
 		std::optional<AlignmentHorizontal> alignmentHorizontal = parseJson<AlignmentHorizontal>("alignmentHorizontal", json, parameterNameSet);
 		if (alignmentHorizontal.has_value()) setAlignmentHorizontal(alignmentHorizontal.value());

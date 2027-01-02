@@ -3,6 +3,46 @@
 
 namespace SnackerEngine
 {
+
+	/// Helper function for getNextCodepointUTF8(...) that checks whether the byte k places after the 
+	/// current one belongs to the same character.
+	static bool isContinuation(const std::string& text, unsigned int position, unsigned int k) {
+		return position + k < text.size() && (text[position + k] & 0b11000000) == 0b10000000;
+	}
+
+	std::optional<Unicode> getNextCodepointUTF8(const std::string& text, unsigned int& position)
+	{
+		const char* c = &text.at(position);
+		if (!(*c & 0b10000000)) {
+			position++;
+			return static_cast<Unicode>(*c & 0b01111111);
+		}
+		// At least two chars
+		if ((*c & 0b11100000) == 0b11000000 && isContinuation(text, position, 1)) {
+			position += 2;
+			return (static_cast<Unicode>(*c & 0b00011111) << 6) |
+				static_cast<Unicode>(*(c + 1) & 0b00111111);
+		}
+		// At least three chars
+		if ((*c & 0b11110000) == 0b11100000 && isContinuation(text, position, 1) && isContinuation(text, position, 2)) {
+			position += 3;
+			return (static_cast<Unicode>(*c & 0b00001111) << 12) |
+				(static_cast<Unicode>(*(c + 1) & 0b00111111) << 6) |
+				static_cast<Unicode>(*(c + 2) & 0b00111111);
+		}
+		// Four chars
+		if ((*c & 0b11111000) == 0b11110000 && isContinuation(text, position, 1) && isContinuation(text, position, 2) && isContinuation(text, position, 3)) {
+			position += 4;
+			return (static_cast<Unicode>(*c & 0b00000111) << 18) |
+				(static_cast<Unicode>(*(c + 1) & 0b00111111) << 12) |
+				(static_cast<Unicode>(*(c + 2) & 0b00111111) << 6) |
+				static_cast<Unicode>(*(c + 3) & 0b00111111);
+		}
+		// Invalid or cut off: skip one byte
+		++position;
+		return std::nullopt;
+	}
+
 	std::string encodeUTF8(std::u8string input)
 	{
 		return std::string(input.begin(), input.end());

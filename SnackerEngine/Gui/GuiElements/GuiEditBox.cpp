@@ -17,11 +17,11 @@ namespace SnackerEngine
 
 	void GuiEditBox::computeTextOffsetAndCursorOffset()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		// Compute "normal" text position (without cursor)
 		textPosition = computeTextPosition();
 		// Compute cursorOffset relative to text
-		cursorOffsetFromText = static_cast<EditableText&>(*dynamicText).getCursorPos() * static_cast<float>(scaleFactor);
+		cursorOffsetFromText = static_cast<EditableText&>(*textObject).getCursorPos() * static_cast<float>(scaleFactor);
 		cursorOffsetFromText.x = pointsToPixels(cursorOffsetFromText.x);
 		cursorOffsetFromText.y = pointsToPixels(cursorOffsetFromText.y);
 		// Reposition text to fit cursor in bounding box
@@ -30,7 +30,7 @@ namespace SnackerEngine
 			cursorPosition = textPosition + textOffset + cursorOffsetFromText;
 			if (cursorPosition.x > getWidth() - getLeftBorder()) textOffset.x = getWidth() - getLeftBorder() - cursorOffsetFromText.x - textPosition.x;
 			else {
-				float cursorWidth = pointsToPixels(static_cast<EditableText&>(*dynamicText).getCursorSize().x);
+				float cursorWidth = pointsToPixels(static_cast<EditableText&>(*textObject).getCursorSize().x);
 				if (cursorPosition.x < getLeftBorder() - cursorWidth) textOffset.x = getLeftBorder() - cursorWidth - cursorOffsetFromText.x - textPosition.x;
 
 			}
@@ -41,14 +41,14 @@ namespace SnackerEngine
 
 	void GuiEditBox::computeTextOffsetAndCursorOffsetKeepTextOffset()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		// If the text width is small enough that the text can fit, or if we anyways scale the text to fit, call default procedure
 		if (!repositionTextToFitCursor || !active || getTextSize().x < getWidth() - getLeftBorder() - getRightBorder()) {
 			computeTextOffsetAndCursorOffset();
 			return;
 		}
 		// Compute cursorOffset relative to text
-		cursorOffsetFromText = static_cast<EditableText&>(*dynamicText).getCursorPos() * static_cast<float>(scaleFactor);
+		cursorOffsetFromText = static_cast<EditableText&>(*textObject).getCursorPos() * static_cast<float>(scaleFactor);
 		cursorOffsetFromText.x = pointsToPixels(cursorOffsetFromText.x);
 		cursorOffsetFromText.y = pointsToPixels(cursorOffsetFromText.y);
 		// Reposition text to fit cursor in bounding box
@@ -60,7 +60,7 @@ namespace SnackerEngine
 				textPosition += textOffset;
 			}
 			else {
-				float cursorWidth = pointsToPixels(static_cast<EditableText&>(*dynamicText).getCursorSize().x);
+				float cursorWidth = pointsToPixels(static_cast<EditableText&>(*textObject).getCursorSize().x);
 				if (cursorPosition.x < getLeftBorder() - cursorWidth) {
 					textPosition = computeTextPosition();
 					textOffset.x = getLeftBorder() - cursorWidth - cursorOffsetFromText.x - textPosition.x;
@@ -73,14 +73,14 @@ namespace SnackerEngine
 
 	void GuiEditBox::computeTextOffsetAndCursorOffsetKeepCursorOffset()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		// If the text width is small enough that the text can fit, call default procedure
 		if (!repositionTextToFitCursor || !active || getTextSize().x < getWidth() - getLeftBorder() - getRightBorder()) {
 			computeTextOffsetAndCursorOffset();
 			return;
 		}
 		// Compute cursorOffset relative to text
-		cursorOffsetFromText = static_cast<EditableText&>(*dynamicText).getCursorPos() * static_cast<float>(scaleFactor);
+		cursorOffsetFromText = static_cast<EditableText&>(*textObject).getCursorPos() * static_cast<float>(scaleFactor);
 		cursorOffsetFromText.x = pointsToPixels(cursorOffsetFromText.x);
 		cursorOffsetFromText.y = pointsToPixels(cursorOffsetFromText.y);
 		// Reposition text to fit cursor in bounding box
@@ -104,14 +104,14 @@ namespace SnackerEngine
 
 	void GuiEditBox::computeTextOffsetAndCursorOffsetAdvanceCursor()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		// If the text width is small enough that the text can fit, call default procedure
 		if (!repositionTextToFitCursor || !active || getTextSize().x < getWidth() - getLeftBorder() - getRightBorder()) {
 			computeTextOffsetAndCursorOffset();
 			return;
 		}
 		// Compute the updated cursorOffset relative to text
-		Vec2f newCursorOffsetFromText = static_cast<EditableText&>(*dynamicText).getCursorPos() * static_cast<float>(scaleFactor);
+		Vec2f newCursorOffsetFromText = static_cast<EditableText&>(*textObject).getCursorPos() * static_cast<float>(scaleFactor);
 		newCursorOffsetFromText.x = pointsToPixels(newCursorOffsetFromText.x);
 		newCursorOffsetFromText.y = pointsToPixels(newCursorOffsetFromText.y);
 		// We want to advance the cursor position by the difference!
@@ -138,7 +138,7 @@ namespace SnackerEngine
 
 	void GuiEditBox::computeModelMatrixCursor()
 	{
-		Vec2f cursorSize = static_cast<EditableText&>(*dynamicText).getCursorSize();
+		Vec2f cursorSize = static_cast<EditableText&>(*textObject).getCursorSize();
 		cursorSize.x = pointsToPixels(cursorSize.x);
 		cursorSize.y = pointsToPixels(cursorSize.y) * scaleFactor;
 		modelMatrixCursor = Mat4f::TranslateAndScale(Vec3f(cursorPosition.x, cursorPosition.y * scaleFactor, 0.0f), cursorSize);
@@ -146,9 +146,9 @@ namespace SnackerEngine
 
 	void GuiEditBox::computeModelMatricesSelectionBoxes()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		modelMatricesSelectionBoxes.clear();
-		auto result = static_cast<EditableText&>(*dynamicText).getSelectionBoxes();
+		auto result = static_cast<EditableText&>(*textObject).getSelectionBoxes();
 		if (result.empty()) return;
 		for (const auto& selectionBox : result) {
 			modelMatricesSelectionBoxes.push_back(Mat4f::TranslateAndScale(textPosition + Vec2f(pointsToPixels(selectionBox.position.x), pointsToPixels(selectionBox.position.y)) * static_cast<float>(scaleFactor), Vec2f(pointsToPixels(selectionBox.size.x), pointsToPixels(selectionBox.size.y)) * static_cast<float>(scaleFactor)));
@@ -168,7 +168,7 @@ namespace SnackerEngine
 	void GuiEditBox::OnTextEdit()
 	{
 		eventTextWasEdited.trigger();
-		if (dynamicText) setText(dynamicText->getText());
+		if (textObject) setText(textObject->getText());
 	}
 
 	GuiEditBox::GuiEditBox(const Vec2i& position, const Vec2i& size, const std::string& text, const Font& font, const double& fontSize, double lineHeightMultiplier, const Color4f& backgroundColor)
@@ -225,7 +225,7 @@ namespace SnackerEngine
 	void GuiEditBox::setCursorWidth(float cursorWidth)
 	{
 		this->cursorWidth = cursorWidth;
-		if (dynamicText) static_cast<EditableText&>(*dynamicText).setCursorWidth(cursorWidth);
+		if (textObject) static_cast<EditableText&>(*textObject).setCursorWidth(cursorWidth);
 		computeModelMatrixCursor();
 	}
 
@@ -381,7 +381,7 @@ namespace SnackerEngine
 					signOffEvent(CallbackType::UPDATE);
 					signOffEvent(CallbackType::MOUSE_BUTTON);
 					signOffEvent(CallbackType::MOUSE_MOTION);
-					static_cast<EditableText&>(*dynamicText).setSelectionIndexToCursor();
+					static_cast<EditableText&>(*textObject).setSelectionIndexToCursor();
 					computeTextOffsetAndCursorOffset();
 					computeModelMatricesSelectionBoxes();
 					OnTextEdit();
@@ -396,7 +396,7 @@ namespace SnackerEngine
 	void GuiEditBox::callbackMouseMotion(const Vec2d& position)
 	{
 		Vec2d mousePos = getMouseOffsetToText();
-		static_cast<EditableText&>(*dynamicText).computeCursorPosFromMousePos(mousePos / scaleFactor, false);
+		static_cast<EditableText&>(*textObject).computeCursorPosFromMousePos(mousePos / scaleFactor, false);
 		computeTextOffsetAndCursorOffsetKeepTextOffset();
 		computeModelMatrixCursor();
 		computeModelMatricesSelectionBoxes();
@@ -410,14 +410,14 @@ namespace SnackerEngine
 		{
 			if (key == KEY_LEFT) {
 				if (mods & KEY_MOD_CONTROL) {
-					static_cast<EditableText&>(*dynamicText).moveCursorToLeftWordBeginning(!(mods & KEY_MOD_SHIFT));
+					static_cast<EditableText&>(*textObject).moveCursorToLeftWordBeginning(!(mods & KEY_MOD_SHIFT));
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 					computeTextOffsetAndCursorOffsetKeepTextOffset();
 					computeModelMatrixCursor();
 				}
 				else {
-					static_cast<EditableText&>(*dynamicText).moveCursorToLeft(!(mods & KEY_MOD_SHIFT));
+					static_cast<EditableText&>(*textObject).moveCursorToLeft(!(mods & KEY_MOD_SHIFT));
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 					computeTextOffsetAndCursorOffsetKeepTextOffset();
@@ -426,14 +426,14 @@ namespace SnackerEngine
 			}
 			else if (key == KEY_RIGHT) {
 				if (mods & KEY_MOD_CONTROL) {
-					static_cast<EditableText&>(*dynamicText).moveCursorToRightWordEnd(!(mods & KEY_MOD_SHIFT));
+					static_cast<EditableText&>(*textObject).moveCursorToRightWordEnd(!(mods & KEY_MOD_SHIFT));
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 					computeTextOffsetAndCursorOffsetKeepTextOffset();
 					computeModelMatrixCursor();
 				}
 				else {
-					static_cast<EditableText&>(*dynamicText).moveCursorToRight(!(mods & KEY_MOD_SHIFT));
+					static_cast<EditableText&>(*textObject).moveCursorToRight(!(mods & KEY_MOD_SHIFT));
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 					computeTextOffsetAndCursorOffsetKeepTextOffset();
@@ -442,12 +442,12 @@ namespace SnackerEngine
 			}
 			else if (key == KEY_BACKSPACE) {
 				if (mods & KEY_MOD_CONTROL) {
-					static_cast<EditableText&>(*dynamicText).deleteWordBeforeCursor();
+					static_cast<EditableText&>(*textObject).deleteWordBeforeCursor();
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 				}
 				else {
-					static_cast<EditableText&>(*dynamicText).deleteCharacterBeforeCursor();
+					static_cast<EditableText&>(*textObject).deleteCharacterBeforeCursor();
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 				}
@@ -457,12 +457,12 @@ namespace SnackerEngine
 			}
 			else if (key == KEY_DELETE) {
 				if (mods & KEY_MOD_CONTROL) {
-					static_cast<EditableText&>(*dynamicText).deleteWordAfterCursor();
+					static_cast<EditableText&>(*textObject).deleteWordAfterCursor();
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 				}
 				else {
-					static_cast<EditableText&>(*dynamicText).deleteCharacterAfterCursor();
+					static_cast<EditableText&>(*textObject).deleteCharacterAfterCursor();
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 				}
@@ -471,7 +471,7 @@ namespace SnackerEngine
 				computeModelMatrixCursor();
 			}
 			else if (key == KEY_ENTER) {
-				if (dynamicText->getParseMode() == StaticText::ParseMode::SINGLE_LINE) {
+				if (textObject->getParseMode() == Text::ParseMode::SINGLE_LINE) {
 					// Special single line-mode
 					eventEnterWasPressed.trigger();
 					if (deselectWhenEnterWasPressed) {
@@ -486,10 +486,10 @@ namespace SnackerEngine
 					OnTextEdit();
 					computeTextOffsetAndCursorOffset();
 					// Kill selection
-					static_cast<EditableText&>(*dynamicText).setSelectionIndexToCursor();
+					static_cast<EditableText&>(*textObject).setSelectionIndexToCursor();
 				}
 				else {
-					static_cast<EditableText&>(*dynamicText).inputNewlineAtCursor();
+					static_cast<EditableText&>(*textObject).inputNewlineAtCursor();
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 				}
@@ -506,19 +506,19 @@ namespace SnackerEngine
 				signOffEvent(CallbackType::MOUSE_BUTTON);
 				signOffEvent(CallbackType::MOUSE_MOTION);
 				// Kill selection
-				static_cast<EditableText&>(*dynamicText).setSelectionIndexToCursor();
+				static_cast<EditableText&>(*textObject).setSelectionIndexToCursor();
 				computeTextOffsetAndCursorOffset();
 			}
 			else if (key == KEY_C && mods & KEY_MOD_CONTROL) {
 				// Put selected text as UTF-8 encoded string into the clipboard
-				if (static_cast<EditableText&>(*dynamicText).isSelecting()) {
-					Engine::setClipboardString(static_cast<EditableText&>(*dynamicText).getSelectedText());
+				if (static_cast<EditableText&>(*textObject).isSelecting()) {
+					Engine::setClipboardString(static_cast<EditableText&>(*textObject).getSelectedText());
 				}
 			}
 			else if (key == KEY_V && mods & KEY_MOD_CONTROL) {
 				std::optional<std::string> clipboard = Engine::getClipboardString();
 				// Input (hopefully) UTF-8 encoded string into text object
-				if (clipboard.has_value()) static_cast<EditableText&>(*dynamicText).inputAtCursor(clipboard.value());
+				if (clipboard.has_value()) static_cast<EditableText&>(*textObject).inputAtCursor(clipboard.value());
 				cursorBlinkingTimer.reset();
 				cursorIsVisible = true;
 				recomputeText();
@@ -527,8 +527,8 @@ namespace SnackerEngine
 			}
 			else if (key == KEY_A && mods & KEY_MOD_CONTROL) {
 				// Select all
-				static_cast<EditableText&>(*dynamicText).setCursorPos(0);
-				static_cast<EditableText&>(*dynamicText).setCursorPos(static_cast<EditableText&>(*dynamicText).getNumCharacters(), false);
+				static_cast<EditableText&>(*textObject).setCursorPos(0);
+				static_cast<EditableText&>(*textObject).setCursorPos(static_cast<EditableText&>(*textObject).getNumCharacters(), false);
 				cursorBlinkingTimer.reset();
 				cursorIsVisible = true;
 				computeTextOffsetAndCursorOffset();
@@ -536,9 +536,9 @@ namespace SnackerEngine
 			}
 			else if (key == KEY_X && mods & KEY_MOD_CONTROL) {
 				// Delete selection and copy
-				if (static_cast<EditableText&>(*dynamicText).isSelecting()) {
-					Engine::setClipboardString(static_cast<EditableText&>(*dynamicText).getSelectedText());
-					static_cast<EditableText&>(*dynamicText).deleteWordAfterCursor();
+				if (static_cast<EditableText&>(*textObject).isSelecting()) {
+					Engine::setClipboardString(static_cast<EditableText&>(*textObject).getSelectedText());
+					static_cast<EditableText&>(*textObject).deleteWordAfterCursor();
 					cursorBlinkingTimer.reset();
 					cursorIsVisible = true;
 					recomputeText();
@@ -555,7 +555,7 @@ namespace SnackerEngine
 	{
 		if (active)
 		{
-			static_cast<EditableText&>(*dynamicText).inputAtCursor(codepoint);
+			static_cast<EditableText&>(*textObject).inputAtCursor(codepoint);
 			cursorBlinkingTimer.reset();
 			cursorIsVisible = true;
 			recomputeText();
@@ -579,7 +579,7 @@ namespace SnackerEngine
 				GuiTextBox::setText("");
 			}
 			Vec2d mousePos = getMouseOffsetToText();
-			static_cast<EditableText&>(*dynamicText).computeCursorPosFromMousePos(mousePos / scaleFactor);
+			static_cast<EditableText&>(*textObject).computeCursorPosFromMousePos(mousePos / scaleFactor);
 			computeTextOffsetAndCursorOffsetKeepTextOffset();
 			computeModelMatrixCursor();
 			computeModelMatricesSelectionBoxes();

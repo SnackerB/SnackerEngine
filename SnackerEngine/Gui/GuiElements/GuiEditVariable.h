@@ -106,7 +106,7 @@ namespace SnackerEngine
 		: GuiEditBox(position, size, "", font, fontSize), value( this )
 	{
 		setValue(value);
-		setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		setParseMode(Text::ParseMode::SINGLE_LINE);
 		setSizeHintModeMinSize(SizeHintMode::SET_TO_TEXT_SIZE);
 		setSizeHintModePreferredSize(SizeHintMode::SET_TO_TEXT_HEIGHT);
 		setSizeHintModeMaxSize(SizeHintMode::SET_TO_TEXT_HEIGHT);
@@ -128,7 +128,7 @@ namespace SnackerEngine
 		T temp{};
 		parseJson(temp, "value", json, parameterNameSet);
 		setValue(temp);
-		if (!json.contains("parseMode")) setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		if (!json.contains("parseMode")) setParseMode(Text::ParseMode::SINGLE_LINE);
 		if (!json.contains("alignmentHorizontal")) setAlignmentHorizontal(AlignmentHorizontal::CENTER);
 		if (!json.contains("alignmentVertical")) setAlignmentVertical(AlignmentVertical::CENTER);
 		updateText();

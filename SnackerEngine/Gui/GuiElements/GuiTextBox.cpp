@@ -18,7 +18,7 @@ namespace SnackerEngine
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::TextScaleMode> tag)
 	{
 		if (!json.is_string()) {
-			warningLogger << LOGGER::BEGIN << "GuiDynamicTextBox option \"textScaleMode\" has to be given as string." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "GuiTextBox option \"textScaleMode\" has to be given as string." << LOGGER::ENDL;
 			return false;
 		}
 		if (json == "DONT_SCALE" ||
@@ -45,7 +45,7 @@ namespace SnackerEngine
 	bool isOfType(const nlohmann::json& json, JsonTag<GuiTextBox::SizeHintMode> tag)
 	{
 		if (!json.is_string()) {
-			warningLogger << LOGGER::BEGIN << "GuiDynamicTextBox option \"sizeHintMode\" has to be given as string." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "GuiTextBox option \"sizeHintMode\" has to be given as string." << LOGGER::ENDL;
 			return false;
 		}
 		if (json == "ARBITRARY" ||
@@ -63,10 +63,10 @@ namespace SnackerEngine
 		if (json == "SET_TO_TEXT_HEIGHT") return GuiTextBox::SizeHintMode::SET_TO_TEXT_HEIGHT;
 		return GuiTextBox::SizeHintMode::ARBITRARY;
 	}
-	bool isOfType(const nlohmann::json& json, JsonTag<DynamicText::ParseMode> tag)
+	bool isOfType(const nlohmann::json& json, JsonTag<Text::ParseMode> tag)
 	{
 		if (!json.is_string()) {
-			warningLogger << LOGGER::BEGIN << "GuiDynamicTextBox option \"parseMode\" has to be given as string." << LOGGER::ENDL;
+			warningLogger << LOGGER::BEGIN << "GuiTextBox option \"parseMode\" has to be given as string." << LOGGER::ENDL;
 			return false;
 		}
 		if (json == "WORD_BY_WORD" ||
@@ -75,12 +75,12 @@ namespace SnackerEngine
 		warningLogger << LOGGER::BEGIN << "\"" << json << "\" is not a valid parseMode." << LOGGER::ENDL;
 		return false;
 	}
-	DynamicText::ParseMode parseJson(const nlohmann::json& json, JsonTag<DynamicText::ParseMode> tag)
+	Text::ParseMode parseJson(const nlohmann::json& json, JsonTag<Text::ParseMode> tag)
 	{
-		if (json == "WORD_BY_WORD") return DynamicText::ParseMode::WORD_BY_WORD;
-		if (json == "CHARACTERS") return DynamicText::ParseMode::CHARACTERS;
-		if (json == "SINGLE_LINE") return DynamicText::ParseMode::SINGLE_LINE;
-		return DynamicText::ParseMode::WORD_BY_WORD;
+		if (json == "WORD_BY_WORD") return Text::ParseMode::WORD_BY_WORD;
+		if (json == "CHARACTERS") return Text::ParseMode::CHARACTERS;
+		if (json == "SINGLE_LINE") return Text::ParseMode::SINGLE_LINE;
+		return Text::ParseMode::WORD_BY_WORD;
 	}
 	template<> std::string to_string(const GuiTextBox::SizeHintMode& sizeHintMode)
 	{
@@ -96,38 +96,38 @@ namespace SnackerEngine
 
 	void GuiTextBox::computeModelMatrices()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		scaleFactor = 1.0;
 		switch (textScaleMode)
 		{
 		case SnackerEngine::GuiTextBox::TextScaleMode::SCALE_UP:
 		{
-			double textWidth = pointsToPixels((dynamicText->getRight() - dynamicText->getLeft()));
+			double textWidth = pointsToPixels((textObject->getRight() - textObject->getLeft()));
 			if (textWidth > getWidth() - leftBorder - rightBorder) break;
-			double textHeight = pointsToPixels((dynamicText->getTop() - dynamicText->getBottom()));
+			double textHeight = pointsToPixels((textObject->getTop() - textObject->getBottom()));
 			if (textHeight > getHeight() - topBorder - bottomBorder) break;
 			scaleFactor = std::min((getWidth() - leftBorder - rightBorder) / textWidth, (getHeight() - topBorder - bottomBorder) / textHeight);
 			break;
 		}
 		case SnackerEngine::GuiTextBox::TextScaleMode::SCALE_DOWN:
 		{
-			double textWidth = pointsToPixels((dynamicText->getRight() - dynamicText->getLeft()));
-			double textHeight = pointsToPixels((dynamicText->getTop() - dynamicText->getBottom()));
+			double textWidth = pointsToPixels((textObject->getRight() - textObject->getLeft()));
+			double textHeight = pointsToPixels((textObject->getTop() - textObject->getBottom()));
 			if (textWidth < getWidth() - leftBorder - rightBorder && textHeight < getHeight() - topBorder - bottomBorder) break;
 			scaleFactor = std::min((getWidth() - leftBorder - rightBorder) / textWidth, (getHeight() - topBorder - bottomBorder) / textHeight);
 			break;
 		}
 		case SnackerEngine::GuiTextBox::TextScaleMode::SCALE_DOWN_HORIZONTAL:
 		{
-			double textWidth = pointsToPixels((dynamicText->getRight() - dynamicText->getLeft()));
+			double textWidth = pointsToPixels((textObject->getRight() - textObject->getLeft()));
 			if (textWidth < getWidth() - leftBorder - rightBorder) break;
 			scaleFactor = (getWidth() - leftBorder - rightBorder) / textWidth;
 			break;
 		}
 		case SnackerEngine::GuiTextBox::TextScaleMode::SCALE_UP_DOWN:
 		{
-			double textWidth = pointsToPixels((dynamicText->getRight() - dynamicText->getLeft()));
-			double textHeight = pointsToPixels((dynamicText->getTop() - dynamicText->getBottom()));
+			double textWidth = pointsToPixels((textObject->getRight() - textObject->getLeft()));
+			double textHeight = pointsToPixels((textObject->getTop() - textObject->getBottom()));
 			scaleFactor = std::min((getWidth() - leftBorder - rightBorder) / textWidth, (getHeight() - topBorder - bottomBorder) / textHeight);
 			break;
 		}
@@ -137,100 +137,100 @@ namespace SnackerEngine
 		}
 		}
 		Vec2f textPosition = computeTextPosition();
-		if (dynamicText) {
-			modelMatrixText = Mat4f::TranslateAndScale(Vec3f(textPosition.x, textPosition.y, 0), Vec3f(static_cast<float>(pointsToPixels(dynamicText->getFontSize()) * scaleFactor)));
-			scaleMatrixText = Mat4f::Scale(Vec3f(static_cast<float>(pointsToPixels(dynamicText->getFontSize()) * scaleFactor)));
+		if (textObject) {
+			modelMatrixText = Mat4f::TranslateAndScale(Vec3f(textPosition.x, textPosition.y, 0), Vec3f(static_cast<float>(pointsToPixels(textObject->getFontSize()) * scaleFactor)));
+			scaleMatrixText = Mat4f::Scale(Vec3f(static_cast<float>(pointsToPixels(textObject->getFontSize()) * scaleFactor)));
 			translateMatrixText = Mat4f::Translate(Vec3f(textPosition.x, textPosition.y, 0));
 		}
 	}
 
 	void GuiTextBox::recomputeText()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		if (textScaleMode == TextScaleMode::RECOMPUTE_DOWN) {
-			dynamicText->setTextWidth((getWidth() - leftBorder - rightBorder) / pointsToPixels(1.0f), false);
-			dynamicText->setFontSize(fontSize, false);
-			dynamicText->setLineHeightMultiplier(lineHeightMultiplier, false);
+			textObject->setMaxLineWidth((getWidth() - leftBorder - rightBorder) / pointsToPixels(1.0f), false);
+			textObject->setFontSize(fontSize, false);
+			textObject->setLineHeightMultiplier(lineHeightMultiplier, false);
 			double maxFontSize = 0.0;
 			double minFontSize = 0.0;
 			for (unsigned int i = 0; i < recomputeTries; ++i)
 			{
-				dynamicText->recompute();
-				double textHeight = pointsToPixels((dynamicText->getTop() - dynamicText->getBottom()));
+				textObject->recompute();
+				double textHeight = pointsToPixels((textObject->getTop() - textObject->getBottom()));
 				// Check text width only in single line parse mode!
-				if (textHeight < (getHeight() - topBorder - bottomBorder) && (getParseMode() != StaticText::ParseMode::SINGLE_LINE || pointsToPixels((dynamicText->getRight() - dynamicText->getLeft())) < getWidth() - leftBorder - rightBorder)) {
-					minFontSize = dynamicText->getFontSize();
+				if (textHeight < (getHeight() - topBorder - bottomBorder) && (getParseMode() != Text::ParseMode::SINGLE_LINE || pointsToPixels((textObject->getRight() - textObject->getLeft())) < getWidth() - leftBorder - rightBorder)) {
+					minFontSize = textObject->getFontSize();
 					if (minFontSize == fontSize) break;
 					if (maxFontSize == 0) {
-						dynamicText->setFontSize(std::min(minFontSize * 2.0, fontSize), false);
+						textObject->setFontSize(std::min(minFontSize * 2.0, fontSize), false);
 					}
 					else {
-						dynamicText->setFontSize((minFontSize + maxFontSize) / 2.0, false);
+						textObject->setFontSize((minFontSize + maxFontSize) / 2.0, false);
 					}
 				}
 				else {
-					maxFontSize = dynamicText->getFontSize();
+					maxFontSize = textObject->getFontSize();
 					if (minFontSize == 0) {
-						dynamicText->setFontSize(maxFontSize / 2.0, false);
+						textObject->setFontSize(maxFontSize / 2.0, false);
 					}
 					else {
-						dynamicText->setFontSize((minFontSize + maxFontSize) / 2.0, false);
+						textObject->setFontSize((minFontSize + maxFontSize) / 2.0, false);
 					}
 				}
 				//infoLogger << "font size:" << text->getFontSize() << ", minFontSize: " << minFontSize << LOGGER::ENDL;
 			}
-			dynamicText->setFontSize(minFontSize, false);
-			dynamicText->recompute();
+			textObject->setFontSize(minFontSize, false);
+			textObject->recompute();
 			computeModelMatrices();
 		}
 		else if (textScaleMode == TextScaleMode::RECOMPUTE_UP_DOWN) {
-			dynamicText->setTextWidth((getWidth() - leftBorder - rightBorder) / pointsToPixels(1.0f), false);
-			dynamicText->setFontSize(fontSize, false);
+			textObject->setMaxLineWidth((getWidth() - leftBorder - rightBorder) / pointsToPixels(1.0f), false);
+			textObject->setFontSize(fontSize, false);
 			double maxFontSize = 0.0;
 			double minFontSize = 0.0;
 			//infoLogger << "recomputing text, starting with font size " << text->getFontSize() << LOGGER::ENDL;
 			for (unsigned int i = 0; i < recomputeTries; ++i)
 			{
-				dynamicText->recompute();
-				double textHeight = pointsToPixels((dynamicText->getTop() - dynamicText->getBottom()));
+				textObject->recompute();
+				double textHeight = pointsToPixels((textObject->getTop() - textObject->getBottom()));
 				// Check text width only in single line parse mode!
-				if (textHeight < (getHeight() - topBorder - bottomBorder) && (getParseMode() != StaticText::ParseMode::SINGLE_LINE || pointsToPixels((dynamicText->getRight() - dynamicText->getLeft())) < (getHeight() - topBorder - bottomBorder))) {
-					minFontSize = dynamicText->getFontSize();
+				if (textHeight < (getHeight() - topBorder - bottomBorder) && (getParseMode() != Text::ParseMode::SINGLE_LINE || pointsToPixels((textObject->getRight() - textObject->getLeft())) < (getHeight() - topBorder - bottomBorder))) {
+					minFontSize = textObject->getFontSize();
 					if (maxFontSize == 0) {
-						dynamicText->setFontSize(minFontSize * 2.0, false);
+						textObject->setFontSize(minFontSize * 2.0, false);
 					}
 					else {
-						dynamicText->setFontSize((minFontSize + maxFontSize) / 2.0, false);
+						textObject->setFontSize((minFontSize + maxFontSize) / 2.0, false);
 					}
 				}
 				else {
-					maxFontSize = dynamicText->getFontSize();
+					maxFontSize = textObject->getFontSize();
 					if (minFontSize == 0) {
-						dynamicText->setFontSize(maxFontSize / 2.0, false);
+						textObject->setFontSize(maxFontSize / 2.0, false);
 					}
 					else {
-						dynamicText->setFontSize((minFontSize + maxFontSize) / 2.0, false);
+						textObject->setFontSize((minFontSize + maxFontSize) / 2.0, false);
 					}
 				}
 			}
-			dynamicText->setFontSize(minFontSize, false);
-			dynamicText->recompute();
+			textObject->setFontSize(minFontSize, false);
+			textObject->recompute();
 			computeModelMatrices();
 		}
 		else {
 			// Just compute the text with the size.x as textWidth:
-			dynamicText->setTextWidth((getWidth() - leftBorder - rightBorder) / pointsToPixels(1.0f), false);
-			dynamicText->recompute();
+			textObject->setMaxLineWidth((getWidth() - leftBorder - rightBorder) / pointsToPixels(1.0f), false);
+			textObject->recompute();
 			computeModelMatrices();
 		}
 		computeHeightHints();
 		computeWidthHints();
 	}
 
-	void GuiTextBox::onRegister(std::unique_ptr<DynamicText>&& dynamicText)
+	void GuiTextBox::onRegister(std::unique_ptr<Text>&& Text)
 	{
 		GuiPanel::onRegister();
-		this->dynamicText = std::move(dynamicText);
+		this->textObject = std::move(Text);
 		material = constructTextMaterial(font, textColor, getBackgroundColor());
 		computeModelMatrices();
 		computeHeightHints();
@@ -239,25 +239,25 @@ namespace SnackerEngine
 
 	double GuiTextBox::getScaledBottom()
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels(dynamicText->getBottom()) * scaleFactor;
+		if (!textObject) return 0;
+		return pointsToPixels(textObject->getBottom()) * scaleFactor;
 	}
 
 	double GuiTextBox::getScaledTop()
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels(dynamicText->getTop()) * scaleFactor;
+		if (!textObject) return 0;
+		return pointsToPixels(textObject->getTop()) * scaleFactor;
 	}
 
 	double GuiTextBox::getScaledTextVerticalMidpoint()
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels((dynamicText->getTop() + dynamicText->getBottom()) / 2.0) * scaleFactor;
+		if (!textObject) return 0;
+		return pointsToPixels((textObject->getTop() + textObject->getBottom()) / 2.0) * scaleFactor;
 	}
 
 	void GuiTextBox::recomputeTextOnSizeChange()
 	{
-		if (doRecomputeOnSizeChange && getParseMode() != StaticText::ParseMode::SINGLE_LINE && lastSizeOnRecomputeText != getSize())
+		if (doRecomputeOnSizeChange && getParseMode() != Text::ParseMode::SINGLE_LINE && lastSizeOnRecomputeText != getSize())
 		{
 			recomputeText();
 			computeWidthHints();
@@ -271,11 +271,11 @@ namespace SnackerEngine
 
 	Vec2f GuiTextBox::computeTextPosition()
 	{
-		if (!dynamicText) return Vec2f(0.0f, 0.0f);
+		if (!textObject) return Vec2f(0.0f, 0.0f);
 		// Compute offset due to centering
 		Vec2f textOffset = Vec2f(0.0f, 0.0f);
 		// Compute horizontal alignment
-		switch (dynamicText->getAlignment())
+		switch (textObject->getAlignment())
 		{
 		case AlignmentHorizontal::LEFT:
 		{
@@ -327,34 +327,34 @@ namespace SnackerEngine
 
 	void GuiTextBox::drawText(const Vec2i& worldPosition, std::optional<Color4f> textColor)
 	{
-		if (dynamicText) {
-			material.setFont(dynamicText->getFont());
-			material.set("u_pxRange", static_cast<float>(dynamicText->getFont().getPixelRange()));
+		if (textObject) {
+			material.setFont(textObject->getFont());
+			material.set("u_pxRange", static_cast<float>(textObject->getFont().getPixelRange()));
 			material.set("u_color", textColor.value_or(this->textColor));
 			Mat4f modelMatrix = 
 				Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f))
 				* modelMatrixText;
-			Renderer::draw(dynamicText->getModel(), material, modelMatrix);
+			Renderer::draw(textObject->getModel(), material, modelMatrix);
 		}
 	}
 
 	void GuiTextBox::drawText(const Vec2i& worldPosition, const Vec2f& translate, const Vec2f& scale, std::optional<Color4f> textColor)
 	{
-		if (dynamicText) {
-			material.setFont(dynamicText->getFont());
-			material.set("u_pxRange", static_cast<float>(dynamicText->getFont().getPixelRange()));
+		if (textObject) {
+			material.setFont(textObject->getFont());
+			material.set("u_pxRange", static_cast<float>(textObject->getFont().getPixelRange()));
 			material.set("u_color", textColor.value_or(this->textColor));
 			Mat4f modelMatrix =
 				Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f))
 				* Mat4f::Translate(Vec3f(translate.x, translate.y, 0.0f)) * modelMatrixText
 				* Mat4f::Scale(Vec3f(scale.x, scale.y, 0.0f));
-			Renderer::draw(dynamicText->getModel(), material, modelMatrix);
+			Renderer::draw(textObject->getModel(), material, modelMatrix);
 		}
 	}
 
 	void GuiTextBox::computeHeightHints()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		int textHeight = getTextHeightWithBorders();
 		switch (sizeHintModes.sizeHintModeMinSize)
 		{
@@ -388,13 +388,13 @@ namespace SnackerEngine
 
 	void GuiTextBox::computeWidthHints()
 	{
-		if (!dynamicText) return;
+		if (!textObject) return;
 		int textWidth{};
-		if (parseMode == StaticText::ParseMode::SINGLE_LINE) {
+		if (parseMode == Text::ParseMode::SINGLE_LINE) {
 			textWidth = getTextWidthWithBorders();
 		}
 		else {
-			DynamicText tempText(this->text, this->font, this->fontSize, 0.0f, this->lineHeightMultiplier, StaticText::ParseMode::SINGLE_LINE, this->alignmentHorizontal);
+			Text tempText(this->text, this->font, this->fontSize, 0.0f, this->lineHeightMultiplier, Text::ParseMode::SINGLE_LINE, this->alignmentHorizontal);
 			textWidth = static_cast<int>(std::ceil((tempText.getRight() - tempText.getLeft()) * pointsToPixels(1.0)));
 		}
 		switch (sizeHintModes.sizeHintModeMinSize)
@@ -507,7 +507,7 @@ namespace SnackerEngine
 	}
 
 	GuiTextBox::GuiTextBox(const GuiTextBox& other) noexcept
-		: GuiPanel(other), dynamicText(other.dynamicText ? std::make_unique<DynamicText>(*other.dynamicText) : nullptr),
+		: GuiPanel(other), textObject(other.textObject ? std::make_unique<Text>(*other.textObject) : nullptr),
 		material(other.material), textColor(other.textColor), scaleMatrixText(other.scaleMatrixText),
 		translateMatrixText(other.translateMatrixText), modelMatrixText(other.modelMatrixText), textScaleMode(other.textScaleMode),
 		sizeHintModes(other.sizeHintModes), leftBorder(other.leftBorder), rightBorder(other.rightBorder),
@@ -521,7 +521,7 @@ namespace SnackerEngine
 	GuiTextBox& GuiTextBox::operator=(const GuiTextBox& other) noexcept
 	{
 		GuiPanel::operator=(other);
-		dynamicText = other.dynamicText ? std::make_unique<DynamicText>(*other.dynamicText) : nullptr;
+		textObject = other.textObject ? std::make_unique<Text>(*other.textObject) : nullptr;
 		material = other.material;
 		textColor = other.textColor;
 		scaleMatrixText = other.scaleMatrixText;
@@ -549,26 +549,26 @@ namespace SnackerEngine
 
 	int GuiTextBox::getTextWidth() const 
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels(dynamicText->getTextWidth());
+		if (!textObject) return 0;
+		return pointsToPixels(textObject->getTextWidth());
 	}
 
 	int GuiTextBox::getTextWidthWithBorders() const
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels(dynamicText->getTextWidth()) + leftBorder + rightBorder;
+		if (!textObject) return 0;
+		return pointsToPixels(textObject->getTextWidth()) + leftBorder + rightBorder;
 	}
 
 	int GuiTextBox::getTextHeight() const
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels(dynamicText->getTextHeight());
+		if (!textObject) return 0;
+		return pointsToPixels(textObject->getTextHeight());
 	}
 
 	int GuiTextBox::getTextHeightWithBorders() const
 	{
-		if (!dynamicText) return 0;
-		return pointsToPixels(dynamicText->getTextHeight()) + topBorder + bottomBorder;
+		if (!textObject) return 0;
+		return pointsToPixels(textObject->getTextHeight()) + topBorder + bottomBorder;
 	}
 
 	int GuiTextBox::getMaxBorder() const
@@ -578,7 +578,7 @@ namespace SnackerEngine
 
 	double GuiTextBox::getLineHeight() const
 	{
-		if (dynamicText) return dynamicText->getLineHeight();
+		if (textObject) return textObject->getLineHeight();
 		return 0.0;
 	}
 
@@ -689,8 +689,8 @@ namespace SnackerEngine
 	{
 		if (this->fontSize != fontSize) {
 			this->fontSize = fontSize;
-			if (this->dynamicText) {
-				this->dynamicText->setFontSize(fontSize, false);
+			if (this->textObject) {
+				this->textObject->setFontSize(fontSize, false);
 				recomputeText();
 				computeWidthHints();
 				computeModelMatrices();
@@ -702,8 +702,8 @@ namespace SnackerEngine
 	{
 		if (this->lineHeightMultiplier != lineHeightMultiplier) {
 			this->lineHeightMultiplier = lineHeightMultiplier;
-			if (this->dynamicText) {
-				this->dynamicText->setLineHeightMultiplier(lineHeightMultiplier, false);
+			if (this->textObject) {
+				this->textObject->setLineHeightMultiplier(lineHeightMultiplier, false);
 				recomputeText();
 				computeWidthHints();
 				computeModelMatrices();
@@ -732,20 +732,20 @@ namespace SnackerEngine
 	void GuiTextBox::setText(const std::string& text)
 	{
 		this->text = text;
-		if (this->dynamicText) {
-			this->dynamicText->setText(text, false);
+		if (this->textObject) {
+			this->textObject->setText(text, false);
 			recomputeText();
 			computeWidthHints();
 			computeModelMatrices();
 		}
 	}
 
-	void GuiTextBox::setParseMode(const StaticText::ParseMode& parseMode)
+	void GuiTextBox::setParseMode(const Text::ParseMode& parseMode)
 	{
 		if (this->parseMode != parseMode) {
 			this->parseMode = parseMode;
-			if (dynamicText) {
-				dynamicText->setParseMode(parseMode, false);
+			if (textObject) {
+				textObject->setParseMode(parseMode, false);
 				recomputeText();
 				computeModelMatrices();
 			}
@@ -756,8 +756,8 @@ namespace SnackerEngine
 	{
 		if (this->alignmentHorizontal != alignmentHorizontal) {
 			this->alignmentHorizontal = alignmentHorizontal;
-			if (dynamicText) {
-				dynamicText->setAlignment(alignmentHorizontal, false);
+			if (textObject) {
+				textObject->setAlignment(alignmentHorizontal, false);
 				recomputeText();
 				computeModelMatrices();
 			}
@@ -777,8 +777,8 @@ namespace SnackerEngine
 	{
 		if (this->font != font) {
 			this->font = font;
-			if (this->dynamicText) {
-				this->dynamicText->setFont(font, false);
+			if (this->textObject) {
+				this->textObject->setFont(font, false);
 				material = constructTextMaterial(font, textColor, getBackgroundColor());
 				recomputeText();
 				computeWidthHints();
@@ -939,7 +939,7 @@ namespace SnackerEngine
 
 	void GuiTextBox::onRegister()
 	{
-		onRegister(std::move(std::make_unique<DynamicText>(text, font, fontSize, pixelsToPoints(static_cast<double>(getWidth() - leftBorder - rightBorder)), lineHeightMultiplier, parseMode, alignmentHorizontal)));
+		onRegister(std::move(std::make_unique<Text>(text, font, fontSize, pixelsToPoints(static_cast<double>(getWidth() - leftBorder - rightBorder)), lineHeightMultiplier, parseMode, alignmentHorizontal)));
 		computeWidthHints();
 		computeHeightHints();
 	}

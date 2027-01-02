@@ -219,9 +219,8 @@
     <ClCompile Include="Gui\SizeHints.cpp" />
     <ClCompile Include="Gui\Text\Font.cpp" />
     <ClCompile Include="Gui\Text\Glyph.cpp" />
-    <ClCompile Include="Gui\Text\Text.cpp" />
     <ClCompile Include="Gui\Text\TextMaterial.cpp" />
-    <ClCompile Include="Gui\Text\TextNew.cpp" />
+    <ClCompile Include="Gui\Text\Text.cpp" />
     <ClCompile Include="Gui\Text\Unicode.cpp" />
     <ClCompile Include="AssetManager\LoaderOBJ.cpp" />
     <ClCompile Include="SERP\SERPManager.cpp" />
@@ -295,9 +294,8 @@
     <ClInclude Include="Gui\SizeHints.h" />
     <ClInclude Include="Gui\Text\Font.h" />
     <ClInclude Include="Gui\Text\Glyph.h" />
-    <ClInclude Include="Gui\Text\Text.h" />
     <ClInclude Include="Gui\Text\TextMaterial.h" />
-    <ClInclude Include="Gui\Text\TextNew.h" />
+    <ClInclude Include="Gui\Text\Text.h" />
     <ClInclude Include="Gui\Text\Unicode.h" />
     <ClInclude Include="SERP\SERPManager.h" />
   </ItemGroup>

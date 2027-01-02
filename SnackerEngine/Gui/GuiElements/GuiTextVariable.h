@@ -71,7 +71,7 @@ namespace SnackerEngine
 		: GuiTextBox(position, size, "", font, fontSize)
 	{
 		this->value.set(value);
-		setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		setParseMode(Text::ParseMode::SINGLE_LINE);
 		setSizeHintModePreferredSize(SizeHintMode::SET_TO_TEXT_SIZE);
 		updateText();
 	}
@@ -83,7 +83,7 @@ namespace SnackerEngine
 		T temp{};
 		parseJson(temp, "value", json, parameterNameSet);
 		value.set(temp);
-		if (!json.contains("parseMode")) setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		if (!json.contains("parseMode")) setParseMode(Text::ParseMode::SINGLE_LINE);
 		if (!json.contains("sizeHintModeMinSize")) setSizeHintModeMinSize(SizeHintMode::SET_TO_TEXT_SIZE);
 		if (!json.contains("sizeHintModePreferredSize")) setSizeHintModePreferredSize(SizeHintMode::SET_TO_TEXT_SIZE);
 		if (!json.contains("alignmentHorizontal")) setAlignmentHorizontal(AlignmentHorizontal::LEFT);

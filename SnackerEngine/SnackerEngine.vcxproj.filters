@@ -147,9 +147,6 @@
     <ClCompile Include="Gui\Text\Glyph.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Gui\Text\Text.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Gui\Text\TextMaterial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -204,7 +201,7 @@
     <ClCompile Include="AssetManager\LoaderOBJ.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Gui\Text\TextNew.cpp">
+    <ClCompile Include="Gui\Text\Text.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -359,9 +356,6 @@
     <ClInclude Include="Gui\Text\Glyph.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Gui\Text\Text.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Gui\Text\TextMaterial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -425,7 +419,7 @@
     <ClInclude Include="AssetManager\LoaderOBJ.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Gui\Text\TextNew.h">
+    <ClInclude Include="Gui\Text\Text.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

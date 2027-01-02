@@ -173,7 +173,7 @@ namespace SnackerEngine
 	inline GuiSliderBox<T>::GuiSliderBox(const Vec2i& position, const Vec2i& size)
 		: GuiTextBox(position, size, "")
 	{
-		setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		setParseMode(Text::ParseMode::SINGLE_LINE);
 		if (size.y <= 0) {
 			setSizeHintModePreferredSize(SizeHintMode::SET_TO_TEXT_HEIGHT);
 			setSizeHintModeMinSize(SizeHintMode::SET_TO_TEXT_HEIGHT);
@@ -192,14 +192,14 @@ namespace SnackerEngine
 		:GuiTextBox(Vec2i{}, Vec2i{}, ""), value(this), minValue(minValue), maxValue(maxValue)
 	{
 		this->value.set(value);
-		setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		setParseMode(Text::ParseMode::SINGLE_LINE);
 		setSizeHintModePreferredSize(SizeHintMode::SET_TO_TEXT_HEIGHT);
 		setSizeHintModeMinSize(SizeHintMode::SET_TO_TEXT_SIZE);
 		setResizeMode(ResizeMode::RESIZE_RANGE);
 		setPreferredWidth(SIZE_HINT_AS_LARGE_AS_POSSIBLE);
 		setMaxWidth(SIZE_HINT_ARBITRARY);
-		setAlignmentHorizontal(StaticText::Alignment::CENTER);
-		setAlignmentVertical(StaticText::Alignment::CENTER);
+		setAlignmentHorizontal(Text::Alignment::CENTER);
+		setAlignmentVertical(Text::Alignment::CENTER);
 		setBackgroundColor(defaultBackgroundColor);
 		setSizeHintModes(defaultSizeHintModes);
 	}
@@ -208,7 +208,7 @@ namespace SnackerEngine
 	inline GuiSliderBox<T>::GuiSliderBox(const nlohmann::json& json, ParameterNameSet* parameterNameSet)
 		: GuiTextBox(json, parameterNameSet)
 	{
-		if (!json.contains("parseMode")) setParseMode(StaticText::ParseMode::SINGLE_LINE);
+		if (!json.contains("parseMode")) setParseMode(Text::ParseMode::SINGLE_LINE);
 		parseJson(sliderButtonWidth, "sliderButtonWidth", json, parameterNameSet);
 		parseJson(sliderButtonColor, "sliderButtonColor", json, parameterNameSet);
 		T temp{};
