@@ -2,9 +2,9 @@
 
 #include <optional>
 #include <string>
-#include <sstream>
 #include <vector>
 #include <cwctype>
+#include <climits>
 
 namespace SnackerEngine
 {
@@ -15,7 +15,7 @@ namespace SnackerEngine
 	std::optional<Unicode> getNextCodepointUTF8(const std::string& text, unsigned int& position);
 
 	/// Helper function that returns true if the given codepoint is considered a whitespace character
-	inline bool isWhiteSpace(const Unicode& codepoint)
+	inline bool isWhiteSpace(Unicode codepoint)
 	{
 		return
 			codepoint == 0x0020 ||	// space
@@ -24,14 +24,14 @@ namespace SnackerEngine
 			codepoint == 0x000A;	// newline
 	}
 
-	/// Helper function that resturns true if the given codepoint is the space character
-	inline bool isSpaceCharacter(const Unicode& codepoint)
+	/// Helper function that returns true if the given codepoint is the space character
+	inline bool isSpaceCharacter(Unicode codepoint)
 	{
 		return codepoint == 0x0020;
 	}
 
-	/// Helper function that returns true if the given codepoint is the newline character '\n'
-	inline bool isNewline(const Unicode& codepoint)
+	/// Helper function that returns true if the given codepoint is a newline character (e.g. '\n')
+	inline bool isNewline(Unicode codepoint)
 	{
 		return
 			codepoint == 0x0085 ||
@@ -47,27 +47,27 @@ namespace SnackerEngine
 	/// Creates a UTF8 encoded string from a std::u8string
 	std::string encodeUTF8(std::u8string input);
 
-	/// Converts a vector of unciode characters to an UTF8 encoded string
+	/// Converts a vector of unicode characters to an UTF8 encoded string
 	std::string encodeUTF8(const std::vector<Unicode>& codepoints);
 
 	/// Appends the UTF8 representation of the given codepoint to the chars vector
-	void appendUnicodeCharacter(std::vector<char>& charsUTF8, const Unicode& codepoint);
+	void appendUnicodeCharacter(std::vector<char>& charsUTF8, Unicode codepoint);
 
 	/// Returns true if the given unicode character is an alphabetic character
-	inline bool isAlpha(const Unicode& codepoint) 
+	inline bool isAlpha(Unicode codepoint) 
 	{
 		if (codepoint > USHRT_MAX) return false;
 		return std::iswalpha(static_cast<wint_t>(codepoint));
 	}
 
 	/// Returns true if the given unicode character is a numeric character
-	inline bool isNumeric(const Unicode& codepoint)
+	inline bool isNumeric(Unicode codepoint)
 	{
 		return std::isdigit(static_cast<int>(codepoint));
 	}
 
 	/// Returns true if the given unicode character is alphanumeric
-	inline bool isAlphaNumeric(const Unicode& codepoint)
+	inline bool isAlphaNumeric(Unicode codepoint)
 	{
 		if (codepoint > USHRT_MAX) return false;
 		return std::iswalnum(static_cast<wint_t>(codepoint));

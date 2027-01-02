@@ -52,15 +52,14 @@ namespace SnackerEngine
 		Text::Line currentLine{ 0.0, 0.0, 0, 0 };
 		unsigned i = 0;
 		while (i < characters.size()) {
+			// Compute position of current character
+			if (i == currentLine.begin) characters[i].x = 0.0;
+			else characters[i].x = characters[i - 1].x + font.getAdvance(characters[i - 1].codepoint, characters[i].codepoint);
+			// We need to handle newlines differently
 			if (isNewline(characters[i].codepoint)) {
-				if (i == currentLine.begin) characters[i].x = 0.0;
-				else characters[i].x = characters[i - 1].x + font.getGlyph(characters[i - 1].codepoint).advance;
 				startNewLine(lines, currentLine, wordBegin, lineHeight, i + 1);
 			}
 			else {
-				// Compute position of current character
-				if (i == currentLine.begin) characters[i].x = 0.0;
-				else characters[i].x = characters[i - 1].x + font.getAdvance(characters[i - 1].codepoint, characters[i].codepoint);
 				const bool isSpace = isWhiteSpace(characters[i].codepoint);
 				// The first space after a word may stick out, all others go to the next line
 				const bool canBreak = i > currentLine.begin && (!isSpace || isWhiteSpace(characters[i - 1].codepoint));
@@ -102,7 +101,7 @@ namespace SnackerEngine
 					break;
 				}
 			}
-			// Temporarily store width of each line in offsetX, s.t. we dont need to 
+			// Temporarily store width of each line in offsetX, s.t. we don't need to 
 			// introduce a new variable for each line
 			if (alignment != AlignmentHorizontal::LEFT) line.offsetX = width;
 			maxWidth = std::max(maxWidth, width);
@@ -260,7 +259,7 @@ namespace SnackerEngine
 		return line.offsetX + last.x + (isNewline(last.codepoint) ? 0.0 : font.getGlyph(last.codepoint).advance);
 	}
 
-	double EditableText::computeLineY(const Line& line) const
+	double EditableText::computeLineBottom(const Line& line) const
 	{
 		return line.baselineY + (font.getDescender() + font.getAscender() - font.getLineHeight() * lineHeightMultiplier) / 2.0;
 	}
@@ -268,8 +267,10 @@ namespace SnackerEngine
 	EditableText::SelectionBox EditableText::computeSelectionBox(unsigned startCharacterIndex, unsigned endCharacterIndex, const Line& line) const
 	{
 		const double left = computeCursorX(startCharacterIndex, line);
-		const double right = computeCursorX(endCharacterIndex, line);
-		double bottom = computeLineY(line);
+		double right = computeCursorX(endCharacterIndex, line);
+		// Add a small width if the character is a newline character (otherwise it would give an empty selectionBox in some cases)
+		if (isNewline(layout.characters[endCharacterIndex - 1].codepoint)) right += font.getGlyph(' ').advance;
+		double bottom = computeLineBottom(line);
 		SelectionBox result{};
 		result.position = Vec2f(static_cast<float>(left * fontSize), static_cast<float>(bottom * fontSize));
 		result.size = Vec2f(static_cast<float>((right - left) * fontSize), static_cast<float>(getLineHeight()));
@@ -279,7 +280,7 @@ namespace SnackerEngine
 	Vec2f EditableText::computeCursorPosition(unsigned characterIndex) const
 	{
 		const Line& line = layout.lines[getLineNumber(characterIndex)];
-		return Vec2f(static_cast<float>(computeCursorX(characterIndex, line)), static_cast<float>(computeLineY(line)));
+		return Vec2f(static_cast<float>(computeCursorX(characterIndex, line)), static_cast<float>(computeLineBottom(line)));
 	}
 
 	unsigned EditableText::findWordEnd() const
@@ -301,7 +302,7 @@ namespace SnackerEngine
 		if (isNewline(characters[index].codepoint)) return index;
 		// Skip spaces and punctuation before the cursor, but stop at a line break
 		while (index > 0 && !isAlphaNumeric(characters[index].codepoint) && !isNewline(characters[index].codepoint)) --index;
-		// Dont skip a newline
+		// Don't skip a newline
 		if (isNewline(characters[index].codepoint)) return index + 1;
 		// Go to the beginning of the word
 		while (index > 0 && isAlphaNumeric(characters[index - 1].codepoint)) --index;
@@ -313,6 +314,15 @@ namespace SnackerEngine
 		if (!isSelecting()) return false;
 		deleteCharacters(std::min(cursorPosIndex, selectionIndex), std::max(cursorPosIndex, selectionIndex));
 		return true;
+	}
+
+	void EditableText::insertAtCursor(const std::vector<Character>& newCharacters)
+	{
+		deleteSelection();
+		layout.characters.insert(layout.characters.begin() + cursorPosIndex, newCharacters.begin(), newCharacters.end());
+		cursorPosIndex += static_cast<unsigned>(newCharacters.size());
+		recompute(); // also updates the cursor position
+		setSelectionIndexToCursor();
 	}
 
 	EditableText::EditableText(const std::string& text, const Font& font, double fontSize, double maxLineWidth, float cursorWidth, double lineHeightMultiplier, ParseMode parseMode, AlignmentHorizontal alignment)
@@ -359,14 +369,14 @@ namespace SnackerEngine
 
 	void EditableText::moveCursorToLeft(bool moveSelection)
 	{
-		if (cursorPosIndex != 0) setCursorPos(cursorPosIndex - 1, moveSelection);
-		if (moveSelection) setSelectionIndexToCursor();
+		if (moveSelection && isSelecting()) setCursorPos(std::min(cursorPosIndex, selectionIndex));
+		else setCursorPos(cursorPosIndex > 0 ? cursorPosIndex - 1 : 0, moveSelection);
 	}
 
 	void EditableText::moveCursorToRight(bool moveSelection)
 	{
-		if (cursorPosIndex != layout.characters.size()) setCursorPos(cursorPosIndex + 1, moveSelection);
-		if (moveSelection) setSelectionIndexToCursor();
+		if (moveSelection && isSelecting()) setCursorPos(std::max(cursorPosIndex + 1, selectionIndex));
+		else setCursorPos(cursorPosIndex + 1, moveSelection);
 	}
 
 	void EditableText::moveCursorToLeftWordBeginning(bool moveSelection)
@@ -383,8 +393,8 @@ namespace SnackerEngine
 	{
 		std::vector<SelectionBox> result;
 		// Start with the lower of the two indices
-		unsigned startIndex = std::min(static_cast<unsigned>(layout.characters.size()), std::min(cursorPosIndex, selectionIndex));
-		unsigned endIndex = std::min(static_cast<unsigned>(layout.characters.size()), std::max(cursorPosIndex, selectionIndex));
+		unsigned startIndex = std::min(cursorPosIndex, selectionIndex);
+		unsigned endIndex = std::max(cursorPosIndex, selectionIndex);
 		if (startIndex == endIndex) return result;
 		// Go through all lines. Exit early when we hit endIndex.
 		for (const Line& line : layout.lines) {
@@ -395,23 +405,9 @@ namespace SnackerEngine
 		return result;
 	}
 
-	void EditableText::inputAtCursor(Unicode codepoint)
+	void EditableText::inputAtCursor(const std::string& text)
 	{
-		deleteSelection();
-		layout.characters.insert(layout.characters.begin() + cursorPosIndex, { codepoint, 0.0 });
-		recompute();
-		setCursorPos(cursorPosIndex + 1);
-		setSelectionIndexToCursor();
-	}
-
-	void EditableText::inputAtCursor(const std::string & text)
-	{
-		deleteSelection();
-		const std::vector<Character> newCharacters = decodeUTF8(text);
-		layout.characters.insert(layout.characters.begin() + cursorPosIndex, newCharacters.begin(), newCharacters.end());
-		cursorPosIndex += static_cast<unsigned>(newCharacters.size());
-		recompute(); // also updates the cursor position
-		setSelectionIndexToCursor();
+		insertAtCursor(decodeUTF8(text));
 	}
 
 	void EditableText::deleteCharacters(unsigned int beginIndex, unsigned int endIndex)
@@ -439,9 +435,7 @@ namespace SnackerEngine
 
 	void EditableText::deleteCharacterAfterCursor()
 	{
-		if (!deleteSelection() && cursorPosIndex < layout.characters.size()) {
-			deleteCharacters(cursorPosIndex, cursorPosIndex + 1);
-		}
+		if (!deleteSelection()) deleteCharacters(cursorPosIndex, cursorPosIndex + 1);
 	}
 
 	void EditableText::deleteWordAfterCursor()
@@ -460,7 +454,6 @@ namespace SnackerEngine
 	void EditableText::recompute()
 	{
 		Text::recompute(); // layout, model and needRecompute
-		cursorPosIndex = std::min(cursorPosIndex, static_cast<unsigned int>(layout.characters.size()));
 		selectionIndex = std::min(selectionIndex, static_cast<unsigned>(layout.characters.size()));
 		setCursorPos(cursorPosIndex, false);
 	}

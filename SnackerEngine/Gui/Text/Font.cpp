@@ -72,7 +72,7 @@ namespace SnackerEngine
 		bool loadExistingFontData(const std::string& path);
 		/// Writes this fontData to a file. Returns true on success. Path can be relative to
 		/// resource directory or absolute.
-		bool writeToFile(const std::string& path);
+		bool writeToFile(const std::string& fontDataPath);
 
 	public:
 		/// Constructor
@@ -201,6 +201,8 @@ namespace SnackerEngine
 					warningLogger << LOGGER::BEGIN << "Could not load glyph with codepoint " << codepoint << " for font \"" << this->path << "\"." << LOGGER::ENDL;
 					return false;
 				}
+				// Advance not matching means the font file got replaced and doesn't match anymore!
+				if (std::abs(glyph.getAdvance() - it["advance"].get<double>()) > 1e-6) return false;
 				glyph.edgeColoring(&msdfgen::edgeColoringInkTrap, maxCornerAngle, 0);
 				// Finalize glyph box size based on the parameters
 				glyph.wrapBox(glyphScale, pixelRange / glyphScale, miterLimit);
@@ -257,7 +259,8 @@ namespace SnackerEngine
 			loadDefaultCharset();
 			if (!fontDataPath.empty()) {
 				// Save the font, st. it can be loaded faster next time!
-				writeToFile(fontDataPath);
+				bool success = writeToFile(fontDataPath);
+				if (!success) warningLogger << LOGGER::BEGIN << "Failed to write font \"" << path << "\" to file for faster loading." << LOGGER::ENDL;
 			}
 		}
 		setupMissingCharacterReplacement();
@@ -265,6 +268,12 @@ namespace SnackerEngine
 
 	Glyph FontData::getGlyph(Unicode codepoint)
 	{
+		if (codepoint == '\t') {
+			// Most fonts have no tab: use four spaces instead!
+			Glyph tab = getGlyph(' ');
+			tab.advance *= 4.0;
+			return tab;
+		}
 		const msdf_atlas::GlyphGeometry* glyph = fontGeometry.getGlyph(codepoint);
 		if (glyph == nullptr) {
 			// The requested glyph is not in the atlas yet. Add it!
@@ -289,8 +298,7 @@ namespace SnackerEngine
 			return Glyph();
 		}
 		// Now we have loaded our glyph
-		msdfgen::BitmapConstRef<msdfgen::byte, 3> bitmap = dynamicAtlas.atlasGenerator().atlasStorage();
-		return Glyph(*glyph, Vec2i(bitmap.width, bitmap.height));
+		return Glyph(*glyph);
 	}
 
 	bool FontData::isValidCodepoint(Unicode codepoint) const
@@ -406,7 +414,8 @@ namespace SnackerEngine
 
 	bool isOfType(const nlohmann::json& json, JsonTag<Font> tag)
 	{
-		return json.is_string() && std::string(json).ends_with(".ttf");
+		return json.is_string() && 
+			(std::string(json).ends_with(".ttf") || std::string(json).ends_with(".otf") || std::string(json).ends_with(".TTF"));
 	}
 
 	Font parseJson(const nlohmann::json& json, JsonTag<Font> tag)

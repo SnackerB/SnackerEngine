@@ -95,7 +95,7 @@ namespace SnackerEngine
 		std::size_t getNumCharacters() const { return layout.characters.size(); }
 		/// Note: All setters below recompute the text. To change several values at once, 
 		/// set recompute to false and call recompute() at the end.
-		/// Until then, sizes and positions still belong to the old text.
+		/// Until then, sizes and positions may be wrong.
 		void setText(const std::string& text, bool recompute = true);
 		void setMaxLineWidth(double maxLineWidth, bool recompute = true);
 		void setFontSize(double fontSize, bool recompute = true);
@@ -115,9 +115,9 @@ namespace SnackerEngine
 		/// Struct that is used as a return type for getSelectionBoxes().
 		struct SelectionBox
 		{
-			/// position of the lower left corner of the selection box
+			/// position of the lower left corner of the selection box, in pt
 			Vec2f position;
-			/// size of the selection box
+			/// size of the selection box, in pt
 			Vec2f size;
 		};
 	private:
@@ -125,7 +125,7 @@ namespace SnackerEngine
 		unsigned cursorPosIndex = 0;
 		/// index of one end of a text selection. Text selection goes from selectionIndex to cursorPosIndex
 		unsigned selectionIndex = 0;
-		/// Position of the cursor
+		/// Position of the cursor, in em
 		Vec2f cursorPos{ 0.0f, 0.0f };
 		float cursorWidth = 0.0f; // in em
 		/// Helper function that finds the line number of the given character
@@ -134,7 +134,7 @@ namespace SnackerEngine
 		/// character. characterIndex may be at most line.end (= right edge of the line).
 		double computeCursorX(unsigned characterIndex, const Line& line) const;
 		/// Helper function that computes the bottom of the given line (in em)
-		double computeLineY(const Line& line) const;
+		double computeLineBottom(const Line& line) const;
 		/// Helper function used in getSelectionBoxes(), which computes the selection box for two
 		/// characters [startCharacterIndex, endCharacterIndex) in the same line. It assumes the range
 		/// is not empty.
@@ -150,6 +150,8 @@ namespace SnackerEngine
 		unsigned findWordBegin() const;
 		/// Helper function that deletes the current selection. Returns false if nothing was selected.
 		bool deleteSelection();
+		/// Helper function for inputAtCursor() that inserts a vector of characters at the current cursorPos
+		void insertAtCursor(const std::vector<Character>& newCharacters);
 	public:
 		EditableText() = default;
 		EditableText(const std::string& text, const Font& font, double fontSize, double maxLineWidth, float cursorWidth, double lineHeightMultiplier = 1.0, ParseMode parseMode = ParseMode::WORD_BY_WORD, AlignmentHorizontal alignment = AlignmentHorizontal::LEFT);
@@ -175,11 +177,12 @@ namespace SnackerEngine
 		/// Sets the selectionIndex to the cursorPosIndex
 		void setSelectionIndexToCursor() { selectionIndex = cursorPosIndex; }
 		/// Computes and returns a vector of selection boxes using the current selection.
+		/// Lengths are in pt.
 		std::vector<SelectionBox> getSelectionBoxes() const;
 		Vec2f getCursorPos() const { return Vec2f(cursorPos.x - cursorWidth, cursorPos.y) * static_cast<float>(fontSize); }
 		/// Inputs a unicode character at the current cursor position. If a selection
 		/// was made, it is replaced by the character instead.
-		void inputAtCursor(Unicode codepoint);
+		void inputAtCursor(Unicode codepoint) { insertAtCursor({ { codepoint } }); }
 		/// Inputs the given UTF-8 encoded string at the current cursor position. If a selection
 		/// was made, it is replaced by the string instead.
 		void inputAtCursor(const std::string& text);

@@ -13,6 +13,7 @@ namespace SnackerEngine
 	void TextMaterial::setFont(const Font& font)
 	{
 		set("u_msdf", font.getMsdfTexture());
+		set("u_pxRange", static_cast<float>(font.getPixelRange()));
 		set("u_msdfDims", font.getMsdfDims());
 	}
 	

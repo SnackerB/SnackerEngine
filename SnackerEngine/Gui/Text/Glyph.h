@@ -15,7 +15,7 @@ namespace SnackerEngine
 		/// Default Constructor (whitespace with 0 advance)
 		Glyph();
 		/// Constructor using GlyphGeometry
-		Glyph(const msdf_atlas::GlyphGeometry& glyphGeometry, const Vec2i& bitmapSize);
+		Glyph(const msdf_atlas::GlyphGeometry& glyphGeometry);
 		/// Advance from this glyph to the next one
 		double advance;
 		/// distance of the four edges of the glyph bounding box to the baseline
