@@ -144,7 +144,7 @@ namespace SnackerEngine
 				}
 			}
 		}
-		// Create layout and model
+		// Create model
 		VertexBufferLayout vertexBufferLayout;
 		vertexBufferLayout.push<Vec2f>(1);
 		vertexBufferLayout.push<Vec2f>(1);
@@ -375,7 +375,7 @@ namespace SnackerEngine
 
 	void EditableText::moveCursorToRight(bool moveSelection)
 	{
-		if (moveSelection && isSelecting()) setCursorPos(std::max(cursorPosIndex + 1, selectionIndex));
+		if (moveSelection && isSelecting()) setCursorPos(std::max(cursorPosIndex, selectionIndex));
 		else setCursorPos(cursorPosIndex + 1, moveSelection);
 	}
 

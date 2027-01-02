@@ -42,7 +42,7 @@ namespace SnackerEngine
 		return std::nullopt;
 	}
 
-	std::string encodeUTF8(std::u8string input)
+	std::string encodeUTF8(const std::u8string& input)
 	{
 		return std::string(input.begin(), input.end());
 	}
@@ -57,7 +57,7 @@ namespace SnackerEngine
 		return std::string(chars.begin(), chars.end());
 	}
 
-	void appendUnicodeCharacter(std::vector<char>& charsUTF8, const Unicode& codepoint)
+	void appendUnicodeCharacter(std::vector<char>& charsUTF8, Unicode codepoint)
 	{
 		if (codepoint < 128) {
 			// one UTF8 character

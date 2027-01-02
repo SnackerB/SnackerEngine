@@ -45,7 +45,7 @@ namespace SnackerEngine
 	}
 
 	/// Creates a UTF8 encoded string from a std::u8string
-	std::string encodeUTF8(std::u8string input);
+	std::string encodeUTF8(const std::u8string& input);
 
 	/// Converts a vector of unicode characters to an UTF8 encoded string
 	std::string encodeUTF8(const std::vector<Unicode>& codepoints);
@@ -60,10 +60,10 @@ namespace SnackerEngine
 		return std::iswalpha(static_cast<wint_t>(codepoint));
 	}
 
-	/// Returns true if the given unicode character is a numeric character
+	/// Returns true if the given unicode character is one of the digits 0-9
 	inline bool isNumeric(Unicode codepoint)
 	{
-		return std::isdigit(static_cast<int>(codepoint));
+		return codepoint >= '0' && codepoint <= '9';
 	}
 
 	/// Returns true if the given unicode character is alphanumeric

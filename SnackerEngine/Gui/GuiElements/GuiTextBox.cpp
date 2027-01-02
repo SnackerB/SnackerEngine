@@ -329,7 +329,6 @@ namespace SnackerEngine
 	{
 		if (textObject) {
 			material.setFont(textObject->getFont());
-			material.set("u_pxRange", static_cast<float>(textObject->getFont().getPixelRange()));
 			material.set("u_color", textColor.value_or(this->textColor));
 			Mat4f modelMatrix = 
 				Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f))
@@ -342,7 +341,6 @@ namespace SnackerEngine
 	{
 		if (textObject) {
 			material.setFont(textObject->getFont());
-			material.set("u_pxRange", static_cast<float>(textObject->getFont().getPixelRange()));
 			material.set("u_color", textColor.value_or(this->textColor));
 			Mat4f modelMatrix =
 				Mat4f::Translate(Vec3f(static_cast<float>(worldPosition.x), static_cast<float>(-worldPosition.y), 0.0f))

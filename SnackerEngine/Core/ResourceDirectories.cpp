@@ -82,16 +82,18 @@ namespace SnackerEngine
 		return std::nullopt;
 	}
 
-	std::string ResourceDirectories::getFullPathForWriting(std::string_view path)
+	std::string ResourceDirectories::getFullPathForWriting(std::string_view path, bool createMissingDirs)
 	{
 		// The file already exists (find also works for absolute paths)
 		if (std::optional<std::string> existing = find(path)) return *existing;
 		const bool isAbsolute = std::filesystem::path(path).is_absolute();
 		const std::string fullPath = isAbsolute ? std::string(path) : getDefaultDirectory() + std::string(path);
-		// Create missing directories
-		std::error_code error;
-		std::filesystem::create_directories(std::filesystem::path(fullPath).parent_path(), error);
-		if (error) warningLogger << LOGGER::BEGIN << "Could not create the directory for \"" << fullPath << "\": " << error.message() << LOGGER::ENDL;
+		if (createMissingDirs) {
+			// Create missing directories
+			std::error_code error;
+			std::filesystem::create_directories(std::filesystem::path(fullPath).parent_path(), error);
+			if (error) warningLogger << LOGGER::BEGIN << "Could not create the directory for \"" << fullPath << "\": " << error.message() << LOGGER::ENDL;
+		}
 		return fullPath;
 	}
 

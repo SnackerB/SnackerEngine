@@ -198,8 +198,8 @@ namespace SnackerEngine
 		setResizeMode(ResizeMode::RESIZE_RANGE);
 		setPreferredWidth(SIZE_HINT_AS_LARGE_AS_POSSIBLE);
 		setMaxWidth(SIZE_HINT_ARBITRARY);
-		setAlignmentHorizontal(Text::Alignment::CENTER);
-		setAlignmentVertical(Text::Alignment::CENTER);
+		setAlignmentHorizontal(AlignmentHorizontal::CENTER);
+		setAlignmentVertical(AlignmentVertical::CENTER);
 		setBackgroundColor(defaultBackgroundColor);
 		setSizeHintModes(defaultSizeHintModes);
 	}

@@ -32,7 +32,7 @@ namespace SnackerEngine
 		static std::optional<std::string> getFullPath(std::string_view path);
 		/// Returns the full path for writing a file. If the file already exists in one of the resource directories, this is
 		/// its path, otherwise it's a path in the default resource directory. Absolute paths are returned unchanged.
-		static std::string getFullPathForWriting(std::string_view path);
+		static std::string getFullPathForWriting(std::string_view path, bool createMissingDirs = true);
 		/// Returns the default resource directory (the first of the known resource directories)
 		static const std::string& getDefaultDirectory();
 		/// Loads a file relative to the resource directory. Returns an empty optional if anything fails

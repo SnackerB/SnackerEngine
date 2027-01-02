@@ -90,7 +90,7 @@ namespace SnackerEngine
 		/// Returns the x coordinate of the left-most point in the text (in pt)
 		double getLeft() const { return 0.0; }
 		/// Returns the x coordinate of the right-most point in the text (in pt)
-		double getRight() const { return layout.width * fontSize; }
+		double getRight() const { return getTextWidth(); }
 		/// Returns the number of characters
 		std::size_t getNumCharacters() const { return layout.characters.size(); }
 		/// Note: All setters below recompute the text. To change several values at once, 
@@ -179,6 +179,7 @@ namespace SnackerEngine
 		/// Computes and returns a vector of selection boxes using the current selection.
 		/// Lengths are in pt.
 		std::vector<SelectionBox> getSelectionBoxes() const;
+		/// Returns the lower left corner of the cursor, in pt.
 		Vec2f getCursorPos() const { return Vec2f(cursorPos.x - cursorWidth, cursorPos.y) * static_cast<float>(fontSize); }
 		/// Inputs a unicode character at the current cursor position. If a selection
 		/// was made, it is replaced by the character instead.

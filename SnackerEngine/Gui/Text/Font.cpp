@@ -69,7 +69,7 @@ namespace SnackerEngine
 		void setupMissingCharacterReplacement();
 		/// Loads already existing fontData from a file. Returns true on success. Path can be relative to
 		/// resource directory or absolute.
-		bool loadExistingFontData(const std::string& path);
+		bool loadExistingFontData(const std::string& fontDataPath);
 		/// Writes this fontData to a file. Returns true on success. Path can be relative to
 		/// resource directory or absolute.
 		bool writeToFile(const std::string& fontDataPath);
@@ -259,8 +259,8 @@ namespace SnackerEngine
 			loadDefaultCharset();
 			if (!fontDataPath.empty()) {
 				// Save the font, st. it can be loaded faster next time!
-				bool success = writeToFile(fontDataPath);
-				if (!success) warningLogger << LOGGER::BEGIN << "Failed to write font \"" << path << "\" to file for faster loading." << LOGGER::ENDL;
+				if (!writeToFile(fontDataPath)) 
+					warningLogger << LOGGER::BEGIN << "Failed to write font \"" << path << "\" to file for faster loading." << LOGGER::ENDL;
 			}
 		}
 		setupMissingCharacterReplacement();
@@ -315,10 +315,10 @@ namespace SnackerEngine
 	}
 
 	/// Helper function that takes a string in the format "directory1/directory2/directory3/data.suffix" and returns
-	/// a string of the format "directory1/directory2/directory3/loaded/data"
+	/// a string of the format "directory1/directory2/directory3/loaded/data.suffix"
 	static std::string getLoadedFontPath(const std::string& path) {
 		const std::filesystem::path fontPath(path);
-		return (fontPath.parent_path() / "loaded" / fontPath.stem()).generic_string();
+		return (fontPath.parent_path() / "loaded" / fontPath.filename()).generic_string();
 	}
 
 	void Font::initialize()
