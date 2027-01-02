@@ -293,7 +293,7 @@ namespace SnackerEngine
 		return Glyph(*glyph, Vec2i(bitmap.width, bitmap.height));
 	}
 
-	bool FontData::isValidCodepoint(Unicode codepoint)
+	bool FontData::isValidCodepoint(Unicode codepoint) const
 	{
 		return fontGeometry.getGlyph(codepoint) != nullptr;
 	}
